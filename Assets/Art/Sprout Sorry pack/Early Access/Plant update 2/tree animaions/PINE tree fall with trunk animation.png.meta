@@ -1,0 +1,555 @@
+fileFormatVersion: 2
+guid: 04a0f967cb864834781b978a345c6315
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2480795739877587443
+    second: PINE tree fall with trunk animation_0
+  - first:
+      213: -6428469818861598629
+    second: PINE tree fall with trunk animation_1
+  - first:
+      213: 3853548803387169573
+    second: PINE tree fall with trunk animation_2
+  - first:
+      213: 5325144400847940245
+    second: PINE tree fall with trunk animation_3
+  - first:
+      213: 4126195126041436934
+    second: PINE tree fall with trunk animation_4
+  - first:
+      213: 7727148661573578099
+    second: PINE tree fall with trunk animation_5
+  - first:
+      213: -3488716806583476691
+    second: PINE tree fall with trunk animation_6
+  - first:
+      213: -7208161101490239253
+    second: PINE tree fall with trunk animation_7
+  - first:
+      213: 3650529715579696657
+    second: PINE tree fall with trunk animation_8
+  - first:
+      213: -6332345999710920954
+    second: PINE tree fall with trunk animation_9
+  - first:
+      213: -8139743127014827206
+    second: PINE tree fall with trunk animation_10
+  - first:
+      213: 127055183487491562
+    second: PINE tree fall with trunk animation_11
+  - first:
+      213: 4900994494612340822
+    second: PINE tree fall with trunk animation_12
+  - first:
+      213: -3351289543750523078
+    second: PINE tree fall with trunk animation_13
+  - first:
+      213: 6333590005554576791
+    second: PINE tree fall with trunk animation_14
+  - first:
+      213: 8443977074487897259
+    second: PINE tree fall with trunk animation_15
+  - first:
+      213: -7128493164086429478
+    second: PINE tree fall with trunk animation_16
+  - first:
+      213: 5339794806122262574
+    second: PINE tree fall with trunk animation_17
+  - first:
+      213: -690572031270802084
+    second: PINE tree fall with trunk animation_18
+  - first:
+      213: -5012863098205869
+    second: PINE tree fall with trunk animation_19
+  - first:
+      213: 2788334594907894031
+    second: PINE tree fall with trunk animation_20
+  - first:
+      213: 7295153786829380885
+    second: PINE tree fall with trunk animation_21
+  - first:
+      213: 4434519714697088640
+    second: PINE tree fall with trunk animation_22
+  - first:
+      213: -2549120990164551180
+    second: PINE tree fall with trunk animation_23
+  - first:
+      213: -591953718493643956
+    second: PINE tree fall with trunk animation_24
+  - first:
+      213: -3538445729065678887
+    second: PINE tree fall with trunk animation_25
+  - first:
+      213: 365370035680224093
+    second: PINE tree fall with trunk animation_26
+  - first:
+      213: -6468018981831561039
+    second: PINE tree fall with trunk animation_27
+  - first:
+      213: 94666729545253883
+    second: PINE tree fall with trunk animation_28
+  - first:
+      213: -355425931707852704
+    second: PINE tree fall with trunk animation_29
+  - first:
+      213: -8294942438868673205
+    second: PINE tree fall with trunk animation_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Tree_Pine_fall_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62305a4a7bd2a7e41b4ee2ef2396b15c
+      internalID: 632512402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_01
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d95fe97f3f21650418ac91838780d380
+      internalID: 1187663242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_02
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57e15dd4f6cb24643b948eb7c7cebf68
+      internalID: -1152736399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_03
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ececf2ce4be66545a6fe949402007cf
+      internalID: -281329531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_04
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4303cbc2a64f92147b2dab5636d0d4bc
+      internalID: -2077985544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53b5c57d1a1d19944b5166730b8295be
+      internalID: -941936671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_06
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be9155a32513d9d4aa6355dd8906940c
+      internalID: 1858826274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_07
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c112e90c194d53540bfdcbce802c952c
+      internalID: -1206661130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_08
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91637b07b15d3174bb6aee08752b8ef8
+      internalID: 1766349245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_09
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85325987269b5fd4b9954b82fea7c401
+      internalID: 292534271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_10
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c028435e24e52245abeb0281932a978
+      internalID: -903444119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b3f9969397a57c4aa8cb859cbc02c1a
+      internalID: -1741343727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Pine_fall_12
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 146ce509b7c22bd4f811dd95468f25f6
+      internalID: -805044841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a325ffef5262fb044bb0d0b1d8b566bd
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PINE tree fall with trunk animation_0: 2480795739877587443
+      PINE tree fall with trunk animation_1: -6428469818861598629
+      PINE tree fall with trunk animation_10: -8139743127014827206
+      PINE tree fall with trunk animation_11: 127055183487491562
+      PINE tree fall with trunk animation_12: 4900994494612340822
+      PINE tree fall with trunk animation_13: -3351289543750523078
+      PINE tree fall with trunk animation_14: 6333590005554576791
+      PINE tree fall with trunk animation_15: 8443977074487897259
+      PINE tree fall with trunk animation_16: -7128493164086429478
+      PINE tree fall with trunk animation_17: 5339794806122262574
+      PINE tree fall with trunk animation_18: -690572031270802084
+      PINE tree fall with trunk animation_19: -5012863098205869
+      PINE tree fall with trunk animation_2: 3853548803387169573
+      PINE tree fall with trunk animation_20: 2788334594907894031
+      PINE tree fall with trunk animation_21: 7295153786829380885
+      PINE tree fall with trunk animation_22: 4434519714697088640
+      PINE tree fall with trunk animation_23: -2549120990164551180
+      PINE tree fall with trunk animation_24: -591953718493643956
+      PINE tree fall with trunk animation_25: -3538445729065678887
+      PINE tree fall with trunk animation_26: 365370035680224093
+      PINE tree fall with trunk animation_27: -6468018981831561039
+      PINE tree fall with trunk animation_28: 94666729545253883
+      PINE tree fall with trunk animation_29: -355425931707852704
+      PINE tree fall with trunk animation_3: 5325144400847940245
+      PINE tree fall with trunk animation_30: -8294942438868673205
+      PINE tree fall with trunk animation_4: 4126195126041436934
+      PINE tree fall with trunk animation_5: 7727148661573578099
+      PINE tree fall with trunk animation_6: -3488716806583476691
+      PINE tree fall with trunk animation_7: -7208161101490239253
+      PINE tree fall with trunk animation_8: 3650529715579696657
+      PINE tree fall with trunk animation_9: -6332345999710920954
+      Tree_Pine_fall_00: 632512402
+      Tree_Pine_fall_01: 1187663242
+      Tree_Pine_fall_02: -1152736399
+      Tree_Pine_fall_03: -281329531
+      Tree_Pine_fall_04: -2077985544
+      Tree_Pine_fall_05: -941936671
+      Tree_Pine_fall_06: 1858826274
+      Tree_Pine_fall_07: -1206661130
+      Tree_Pine_fall_08: 1766349245
+      Tree_Pine_fall_09: 292534271
+      Tree_Pine_fall_10: -903444119
+      Tree_Pine_fall_11: -1741343727
+      Tree_Pine_fall_12: -805044841
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

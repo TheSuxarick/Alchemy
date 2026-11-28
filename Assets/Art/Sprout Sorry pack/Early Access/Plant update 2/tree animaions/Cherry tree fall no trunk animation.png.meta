@@ -1,0 +1,1120 @@
+fileFormatVersion: 2
+guid: 9861b37f4cd2fec408e7f16ae5405fcc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7695773648461374197
+    second: Cherry tree fall no trunk animation_0
+  - first:
+      213: 355087754022922056
+    second: Cherry tree fall no trunk animation_1
+  - first:
+      213: 4022036736123753602
+    second: Cherry tree fall no trunk animation_2
+  - first:
+      213: -3100179886450798163
+    second: Cherry tree fall no trunk animation_3
+  - first:
+      213: -5417165718332871332
+    second: Cherry tree fall no trunk animation_4
+  - first:
+      213: 1994156900030903221
+    second: Cherry tree fall no trunk animation_5
+  - first:
+      213: 306997722898045599
+    second: Cherry tree fall no trunk animation_6
+  - first:
+      213: 4849817003989159890
+    second: Cherry tree fall no trunk animation_7
+  - first:
+      213: -4498800114018026070
+    second: Cherry tree fall no trunk animation_8
+  - first:
+      213: 6943312201799943575
+    second: Cherry tree fall no trunk animation_9
+  - first:
+      213: 1963485222625940720
+    second: Cherry tree fall no trunk animation_10
+  - first:
+      213: -2120842978248433770
+    second: Cherry tree fall no trunk animation_11
+  - first:
+      213: -1922138994226980954
+    second: Cherry tree fall no trunk animation_12
+  - first:
+      213: -4520192090889544317
+    second: Cherry tree fall no trunk animation_13
+  - first:
+      213: 1894313680478646321
+    second: Cherry tree fall no trunk animation_14
+  - first:
+      213: -2126718980289439858
+    second: Cherry tree fall no trunk animation_15
+  - first:
+      213: -6600841077378037738
+    second: Cherry tree fall no trunk animation_16
+  - first:
+      213: -7251375441456274230
+    second: Cherry tree fall no trunk animation_17
+  - first:
+      213: -623418326679435628
+    second: Cherry tree fall no trunk animation_18
+  - first:
+      213: 2996608558791815531
+    second: Cherry tree fall no trunk animation_19
+  - first:
+      213: -37486366321830036
+    second: Cherry tree fall no trunk animation_20
+  - first:
+      213: 7958938946829102273
+    second: Cherry tree fall no trunk animation_21
+  - first:
+      213: -1311874522639376416
+    second: Cherry tree fall no trunk animation_22
+  - first:
+      213: -3359066611970375250
+    second: Cherry tree fall no trunk animation_23
+  - first:
+      213: 1204255127838360649
+    second: Cherry tree fall no trunk animation_24
+  - first:
+      213: 1157551081759160757
+    second: Cherry tree fall no trunk animation_25
+  - first:
+      213: 299486801103283456
+    second: Cherry tree fall no trunk animation_26
+  - first:
+      213: -6849595362816469251
+    second: Cherry tree fall no trunk animation_27
+  - first:
+      213: -2655845635418183209
+    second: Cherry tree fall no trunk animation_28
+  - first:
+      213: 8142701126384186238
+    second: Cherry tree fall no trunk animation_29
+  - first:
+      213: -4205473931230633185
+    second: Cherry tree fall no trunk animation_30
+  - first:
+      213: -9010272529794223970
+    second: Cherry tree fall no trunk animation_31
+  - first:
+      213: 3845768459802259339
+    second: Cherry tree fall no trunk animation_32
+  - first:
+      213: 7761115092172312087
+    second: Cherry tree fall no trunk animation_33
+  - first:
+      213: -992672896889105855
+    second: Cherry tree fall no trunk animation_34
+  - first:
+      213: -2588895134252486146
+    second: Cherry tree fall no trunk animation_35
+  - first:
+      213: -5447474755765490539
+    second: Cherry tree fall no trunk animation_36
+  - first:
+      213: 7999471378390859006
+    second: Cherry tree fall no trunk animation_37
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_0
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 3
+        width: 26
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0dd5a304ae133590800000000000000
+      internalID: -7695773648461374197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_1
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 3
+        width: 26
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 847a0a25e668de400800000000000000
+      internalID: 355087754022922056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_2
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 3
+        width: 27
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2845a321a1521d730800000000000000
+      internalID: 4022036736123753602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_3
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 3
+        width: 31
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da11a4891d2f9f4d0800000000000000
+      internalID: -3100179886450798163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_4
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 2
+        width: 30
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5d68550b7c52d4b0800000000000000
+      internalID: -5417165718332871332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_5
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 1
+        width: 40
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b37cb4922bacab10800000000000000
+      internalID: 1994156900030903221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_6
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 28
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9a113c6dcca24400800000000000000
+      internalID: 306997722898045599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_7
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 20
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2df4c64aed20e4340800000000000000
+      internalID: 4849817003989159890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_8
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 2
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aadf778c12d0191c0800000000000000
+      internalID: -4498800114018026070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_9
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 32
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 795cbe809a99b5060800000000000000
+      internalID: 6943312201799943575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_10
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 22
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f419503863bf3b10800000000000000
+      internalID: 1963485222625940720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_11
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 26
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69fde194c804192e0800000000000000
+      internalID: -2120842978248433770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_12
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 0
+        width: 31
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a79c28c4c03355e0800000000000000
+      internalID: -1922138994226980954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_13
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 0
+        width: 31
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38d9ff90e3d0541c0800000000000000
+      internalID: -4520192090889544317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_14
+      rect:
+        serializedVersion: 2
+        x: 451
+        y: 0
+        width: 36
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 130b7128144f94a10800000000000000
+      internalID: 1894313680478646321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_15
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 24
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8754c2fa506c72e0800000000000000
+      internalID: -2126718980289439858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_16
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 10
+        width: 19
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 618431c430a1564a0800000000000000
+      internalID: -6600841077378037738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_17
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 14
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac4e1079470fd5b90800000000000000
+      internalID: -7251375441456274230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_18
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 21
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 496cdcbb55c2957f0800000000000000
+      internalID: -623418326679435628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_19
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 24
+        width: 20
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b617ea58b97169920800000000000000
+      internalID: 2996608558791815531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_20
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 19
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6797733952da7ff0800000000000000
+      internalID: -37486366321830036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_21
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 7
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cc25cacdc4d37e60800000000000000
+      internalID: 7958938946829102273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_22
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 1
+        width: 14
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0efd13082194bcde0800000000000000
+      internalID: -1311874522639376416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_23
+      rect:
+        serializedVersion: 2
+        x: 703
+        y: 0
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea181a8a6b23261d0800000000000000
+      internalID: -3359066611970375250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_24
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 11
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9448fb988af56b010800000000000000
+      internalID: 1204255127838360649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_25
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 13
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b9bf9d6392701010800000000000000
+      internalID: 1157551081759160757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_26
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 2
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 005edaaa8adf72400800000000000000
+      internalID: 299486801103283456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_27
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 16
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df65928ee4951f0a0800000000000000
+      internalID: -6849595362816469251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_28
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 2
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d9a0a2477a842bd0800000000000000
+      internalID: -2655845635418183209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_29
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 1
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e737d46588fa00170800000000000000
+      internalID: 8142701126384186238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_30
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 1
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1325d8bdb723a5c0800000000000000
+      internalID: -4205473931230633185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_31
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 1
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e90b7246fd415f280800000000000000
+      internalID: -9010272529794223970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_32
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 4
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8f2ae6d90aee5530800000000000000
+      internalID: 3845768459802259339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_33
+      rect:
+        serializedVersion: 2
+        x: 655
+        y: 0
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71e8ad16e0505bb60800000000000000
+      internalID: 7761115092172312087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_34
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 2
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14254ca72415932f0800000000000000
+      internalID: -992672896889105855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_35
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 2
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef1b42a8795621cd0800000000000000
+      internalID: -2588895134252486146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_36
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 3
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59ca0b3529ea664b0800000000000000
+      internalID: -5447474755765490539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cherry tree fall no trunk animation_37
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 0
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efc34ebe5d4d30f60800000000000000
+      internalID: 7999471378390859006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Cherry tree fall no trunk animation_0: -7695773648461374197
+      Cherry tree fall no trunk animation_1: 355087754022922056
+      Cherry tree fall no trunk animation_10: 1963485222625940720
+      Cherry tree fall no trunk animation_11: -2120842978248433770
+      Cherry tree fall no trunk animation_12: -1922138994226980954
+      Cherry tree fall no trunk animation_13: -4520192090889544317
+      Cherry tree fall no trunk animation_14: 1894313680478646321
+      Cherry tree fall no trunk animation_15: -2126718980289439858
+      Cherry tree fall no trunk animation_16: -6600841077378037738
+      Cherry tree fall no trunk animation_17: -7251375441456274230
+      Cherry tree fall no trunk animation_18: -623418326679435628
+      Cherry tree fall no trunk animation_19: 2996608558791815531
+      Cherry tree fall no trunk animation_2: 4022036736123753602
+      Cherry tree fall no trunk animation_20: -37486366321830036
+      Cherry tree fall no trunk animation_21: 7958938946829102273
+      Cherry tree fall no trunk animation_22: -1311874522639376416
+      Cherry tree fall no trunk animation_23: -3359066611970375250
+      Cherry tree fall no trunk animation_24: 1204255127838360649
+      Cherry tree fall no trunk animation_25: 1157551081759160757
+      Cherry tree fall no trunk animation_26: 299486801103283456
+      Cherry tree fall no trunk animation_27: -6849595362816469251
+      Cherry tree fall no trunk animation_28: -2655845635418183209
+      Cherry tree fall no trunk animation_29: 8142701126384186238
+      Cherry tree fall no trunk animation_3: -3100179886450798163
+      Cherry tree fall no trunk animation_30: -4205473931230633185
+      Cherry tree fall no trunk animation_31: -9010272529794223970
+      Cherry tree fall no trunk animation_32: 3845768459802259339
+      Cherry tree fall no trunk animation_33: 7761115092172312087
+      Cherry tree fall no trunk animation_34: -992672896889105855
+      Cherry tree fall no trunk animation_35: -2588895134252486146
+      Cherry tree fall no trunk animation_36: -5447474755765490539
+      Cherry tree fall no trunk animation_37: 7999471378390859006
+      Cherry tree fall no trunk animation_4: -5417165718332871332
+      Cherry tree fall no trunk animation_5: 1994156900030903221
+      Cherry tree fall no trunk animation_6: 306997722898045599
+      Cherry tree fall no trunk animation_7: 4849817003989159890
+      Cherry tree fall no trunk animation_8: -4498800114018026070
+      Cherry tree fall no trunk animation_9: 6943312201799943575
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

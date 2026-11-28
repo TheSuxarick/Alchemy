@@ -15,6 +15,7 @@ namespace Alchemy.EditorTools
     public static class ArtAndAnimationSetup
     {
         private const string SproutCharSheetPath = "Assets/Art/Sprout Lands - Sprites - Basic pack/Sprout Lands - Sprites - Basic pack/Characters/Basic Charakter Spritesheet.png";
+        private const string SproutSwimSheetPath = "Assets/Art/Sprout Sorry pack/Early Access/Ocean Pack/swimming.png";
         private const string SlimeFolder = "Assets/Art/Slimes";
         private const string PvfxEffectsFolder = "Assets/Art/pvfx-foundry-thirteen-spritesheets/effects";
         private const string SproutObjectsSource = "Assets/Art/Sprout Lands - Sprites - Basic pack/Sprout Lands - Sprites - Basic pack/Objects/Basic_Grass_Biom_things.png";
@@ -77,7 +78,14 @@ namespace Alchemy.EditorTools
             var worldGen = UnityEngine.Object.FindFirstObjectByType<SimpleWorldGenerator2D>();
             if (worldGen != null)
             {
-                worldGen.GenerateWorld();
+                if (worldGen.generateOnAwake)
+                {
+                    worldGen.GenerateWorld();
+                }
+                else
+                {
+                    worldGen.EnsureGroundExists();
+                }
                 EditorUtility.SetDirty(worldGen);
             }
 
@@ -111,8 +119,23 @@ namespace Alchemy.EditorTools
             }
         }
 
+        [MenuItem("Tools/Alchemy/Rebuild Wizard Animations (With Swimming)")]
+        public static void RebuildWizardAnimationsMenu()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("[Alchemy] Please exit Play Mode first!");
+                return;
+            }
+            EnsureDirectories();
+            SetupSproutPlayer();
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Alchemy] Wizard.controller rebuilt with Walk, Idle, SwimIdle & SwimMove animations!");
+        }
+
         // ------------------------------------------------------------------
-        // 1. SPROUT LANDS PLAYER (192x192 -> 48x48 grid, 4 cols x 4 rows)
+        // 1. SPROUT LANDS PLAYER (192x192 -> 48x48 grid, 4 cols x 4 rows) + SWIMMING (384x384 -> 8x8)
         // ------------------------------------------------------------------
         private static void SetupSproutPlayer()
         {
@@ -148,6 +171,7 @@ namespace Alchemy.EditorTools
             ctrl.AddParameter("MoveX", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("MoveY", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("IsMoving", AnimatorControllerParameterType.Bool);
+            ctrl.AddParameter("IsSwimming", AnimatorControllerParameterType.Bool);
 
             var root = ctrl.layers[0].stateMachine;
             var idleState = CreateDirectionalBlendState(ctrl, root, "Idle", idleDown, idleUp, idleLeft, idleRight);
@@ -163,6 +187,57 @@ namespace Alchemy.EditorTools
             toIdle.hasExitTime = false;
             toIdle.duration = 0f;
             toIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsMoving");
+
+            // Swimming animations from Ocean Pack/swimming.png (384x384 -> 8 cols x 8 rows of 48x48)
+            // Rows 0..3 = SwimIdle (Down, Up, Left, Right), Rows 4..7 = SwimMove (Down, Up, Left, Right)
+            if (File.Exists(SproutSwimSheetPath))
+            {
+                var swimRects = BuildGridRects("SproutSwim", 384, 384, 48, 48, new Vector2(0.5f, 0.35f));
+                SliceTexture(SproutSwimSheetPath, swimRects, ppu: 16f);
+                var swimSprites = LoadOrderedSprites(SproutSwimSheetPath, "SproutSwim_");
+                if (swimSprites.Count >= 64)
+                {
+                    var swimIdleDown  = CreateClip("Sprout_SwimIdle_Down",  swimSprites, 0,  8, 6f, true);
+                    var swimIdleUp    = CreateClip("Sprout_SwimIdle_Up",    swimSprites, 8,  8, 6f, true);
+                    var swimIdleLeft  = CreateClip("Sprout_SwimIdle_Left",  swimSprites, 16, 8, 6f, true);
+                    var swimIdleRight = CreateClip("Sprout_SwimIdle_Right", swimSprites, 24, 8, 6f, true);
+
+                    var swimMoveDown  = CreateClip("Sprout_SwimMove_Down",  swimSprites, 32, 8, 9f, true);
+                    var swimMoveUp    = CreateClip("Sprout_SwimMove_Up",    swimSprites, 40, 8, 9f, true);
+                    var swimMoveLeft  = CreateClip("Sprout_SwimMove_Left",  swimSprites, 48, 8, 9f, true);
+                    var swimMoveRight = CreateClip("Sprout_SwimMove_Right", swimSprites, 56, 8, 9f, true);
+
+                    var swimIdleState = CreateDirectionalBlendState(ctrl, root, "SwimIdle", swimIdleDown, swimIdleUp, swimIdleLeft, swimIdleRight);
+                    var swimMoveState = CreateDirectionalBlendState(ctrl, root, "SwimMove", swimMoveDown, swimMoveUp, swimMoveLeft, swimMoveRight);
+
+                    // Idle <-> SwimIdle
+                    var idleToSwim = idleState.AddTransition(swimIdleState);
+                    idleToSwim.hasExitTime = false; idleToSwim.duration = 0f;
+                    idleToSwim.AddCondition(AnimatorConditionMode.If, 0f, "IsSwimming");
+
+                    var swimToIdle = swimIdleState.AddTransition(idleState);
+                    swimToIdle.hasExitTime = false; swimToIdle.duration = 0f;
+                    swimToIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsSwimming");
+
+                    // Walk <-> SwimMove
+                    var walkToSwim = walkState.AddTransition(swimMoveState);
+                    walkToSwim.hasExitTime = false; walkToSwim.duration = 0f;
+                    walkToSwim.AddCondition(AnimatorConditionMode.If, 0f, "IsSwimming");
+
+                    var swimToWalk = swimMoveState.AddTransition(walkState);
+                    swimToWalk.hasExitTime = false; swimToWalk.duration = 0f;
+                    swimToWalk.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsSwimming");
+
+                    // SwimIdle <-> SwimMove
+                    var swimIdleToMove = swimIdleState.AddTransition(swimMoveState);
+                    swimIdleToMove.hasExitTime = false; swimIdleToMove.duration = 0f;
+                    swimIdleToMove.AddCondition(AnimatorConditionMode.If, 0f, "IsMoving");
+
+                    var swimMoveToIdle = swimMoveState.AddTransition(swimIdleState);
+                    swimMoveToIdle.hasExitTime = false; swimMoveToIdle.duration = 0f;
+                    swimMoveToIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsMoving");
+                }
+            }
 
             EditorUtility.SetDirty(ctrl);
         }

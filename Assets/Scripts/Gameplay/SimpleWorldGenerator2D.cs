@@ -5,6 +5,10 @@ namespace Alchemy.Gameplay
 {
     public class SimpleWorldGenerator2D : MonoBehaviour
     {
+        [Header("Generation Mode")]
+        [Tooltip("If false, keeps objects you placed manually in the scene and only ensures the ground exists.")]
+        public bool generateOnAwake = false;
+
         [Header("Map Dimensions")]
         public int mapWidthTiles = 48;
         public int mapHeightTiles = 48;
@@ -24,8 +28,38 @@ namespace Alchemy.Gameplay
 
         private void Awake()
         {
-            LoadSproutLandsSprites();
-            GenerateWorld();
+            if (generateOnAwake)
+            {
+                LoadSproutLandsSprites();
+                GenerateWorld();
+            }
+            else
+            {
+                EnsureGroundExists();
+            }
+        }
+
+        [ContextMenu("Ensure Ground Exists (Keep My Objects)")]
+        public void EnsureGroundExists()
+        {
+            // If the scene uses a manual Unity Tilemap Grid, do not spawn procedural PixelGround over it.
+            if (Object.FindAnyObjectByType<UnityEngine.Tilemaps.Tilemap>() != null)
+            {
+                return;
+            }
+
+            Transform existing = transform.Find("PixelGround");
+            if (existing != null)
+            {
+                var existingSr = existing.GetComponent<SpriteRenderer>();
+                if (existingSr != null && existingSr.sprite != null)
+                {
+                    return;
+                }
+                DestroyImmediate(existing.gameObject);
+            }
+
+            CreateGroundOnly();
         }
 
         private void LoadSproutLandsSprites()
@@ -64,6 +98,34 @@ namespace Alchemy.Gameplay
             Random.InitState(randomSeed);
 
             // 1. Soft, seamless Sprout-Lands-palette meadow + winding river + wooden bridge
+            CreateGroundOnly();
+
+            // 2. Scatter Sprout Lands trees, rocks, and soft meadow decor
+            if (_sproutTrees.Count == 0) _fallbackTreeSprite = CreatePixelTreeSprite();
+            if (_sproutRocks.Count == 0) _fallbackRockSprite = CreatePixelRockSprite();
+
+            SpawnProps("Tree", _sproutTrees, _fallbackTreeSprite, treeCount, 0.42f, 1.35f, addCollider: true);
+            SpawnProps("Rock", _sproutRocks, _fallbackRockSprite, rockCount, 0.32f, 1.0f, addCollider: true);
+            if (_sproutDecor.Count > 0)
+            {
+                SpawnProps("Decor", _sproutDecor, null, decorCount, 0.2f, 1.0f, addCollider: false);
+            }
+
+            // 3. Spawn animated Slime test enemies
+            SpawnSlimes(slimeCount);
+
+            Random.state = prevState;
+        }
+
+        [ContextMenu("Regenerate Ground Only (Keep My Objects)")]
+        public void CreateGroundOnly()
+        {
+            Transform oldGround = transform.Find("PixelGround");
+            if (oldGround != null)
+            {
+                DestroyImmediate(oldGround.gameObject);
+            }
+
             const int ppu = 16;
             int texW = mapWidthTiles * ppu;
             int texH = mapHeightTiles * ppu;
@@ -150,22 +212,6 @@ namespace Alchemy.Gameplay
             var groundSr = groundGo.AddComponent<SpriteRenderer>();
             groundSr.sprite = _worldGroundSprite;
             groundSr.sortingOrder = -10000;
-
-            // 2. Scatter Sprout Lands trees, rocks, and soft meadow decor
-            if (_sproutTrees.Count == 0) _fallbackTreeSprite = CreatePixelTreeSprite();
-            if (_sproutRocks.Count == 0) _fallbackRockSprite = CreatePixelRockSprite();
-
-            SpawnProps("Tree", _sproutTrees, _fallbackTreeSprite, treeCount, 0.42f, 1.35f, addCollider: true);
-            SpawnProps("Rock", _sproutRocks, _fallbackRockSprite, rockCount, 0.32f, 1.0f, addCollider: true);
-            if (_sproutDecor.Count > 0)
-            {
-                SpawnProps("Decor", _sproutDecor, null, decorCount, 0.2f, 1.0f, addCollider: false);
-            }
-
-            // 3. Spawn animated Slime test enemies
-            SpawnSlimes(slimeCount);
-
-            Random.state = prevState;
         }
 
         private void SpawnProps(

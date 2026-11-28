@@ -1,0 +1,289 @@
+fileFormatVersion: 2
+guid: fe711181d8775624f9f0179a3ba7f4b4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8970511824121977005
+    second: Birch wood Biom_0
+  - first:
+      213: -4307721801000814238
+    second: Birch wood Biom_1
+  - first:
+      213: -7692936588607558400
+    second: Birch wood Biom_2
+  - first:
+      213: -4766293336989501157
+    second: Birch wood Biom_3
+  - first:
+      213: -5557392880670858700
+    second: Birch wood Biom_4
+  - first:
+      213: 8031213758277211180
+    second: Birch wood Biom_5
+  - first:
+      213: -113287501753214558
+    second: Birch wood Biom_6
+  - first:
+      213: -5235760679350156922
+    second: Birch wood Biom_7
+  - first:
+      213: -5456172580295597297
+    second: Birch wood Biom_8
+  - first:
+      213: 414269475500437085
+    second: Birch wood Biom_9
+  - first:
+      213: -8537336425425703603
+    second: Birch wood Biom_10
+  - first:
+      213: 1044518904729987294
+    second: Birch wood Biom_11
+  - first:
+      213: -256730930573181023
+    second: Birch wood Biom_12
+  - first:
+      213: 5587888664176077517
+    second: Birch wood Biom_13
+  - first:
+      213: 5703695015962110699
+    second: Birch wood Biom_14
+  - first:
+      213: -2386988021301607238
+    second: Birch wood Biom_15
+  - first:
+      213: -5246934944379537845
+    second: Birch wood Biom_16
+  - first:
+      213: -101937679568756773
+    second: Birch wood Biom_17
+  - first:
+      213: 7597106221787093253
+    second: Birch wood Biom_18
+  - first:
+      213: -7837824489289456178
+    second: Birch wood Biom_19
+  - first:
+      213: 6853321930076421689
+    second: Birch wood Biom_20
+  - first:
+      213: 550531509126084815
+    second: Birch wood Biom_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: p2_birch_tall
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 17
+        width: 14
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5db40db16ecf6e429c77f85738b4274
+      internalID: -1816938895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: p2_birch_giant
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 16
+        width: 44
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e36c5499f82ba1a458959c6bc12cda99
+      internalID: -799315859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: p2_stump_birch
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 2
+        width: 10
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: 0.556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5771f6173f8b144b93f2ab260db6702
+      internalID: -1432508296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6c1973d87cb63ee40a8d230181c1ad9a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Birch wood Biom_0: -8970511824121977005
+      Birch wood Biom_1: -4307721801000814238
+      Birch wood Biom_10: -8537336425425703603
+      Birch wood Biom_11: 1044518904729987294
+      Birch wood Biom_12: -256730930573181023
+      Birch wood Biom_13: 5587888664176077517
+      Birch wood Biom_14: 5703695015962110699
+      Birch wood Biom_15: -2386988021301607238
+      Birch wood Biom_16: -5246934944379537845
+      Birch wood Biom_17: -101937679568756773
+      Birch wood Biom_18: 7597106221787093253
+      Birch wood Biom_19: -7837824489289456178
+      Birch wood Biom_2: -7692936588607558400
+      Birch wood Biom_20: 6853321930076421689
+      Birch wood Biom_21: 550531509126084815
+      Birch wood Biom_3: -4766293336989501157
+      Birch wood Biom_4: -5557392880670858700
+      Birch wood Biom_5: 8031213758277211180
+      Birch wood Biom_6: -113287501753214558
+      Birch wood Biom_7: -5235760679350156922
+      Birch wood Biom_8: -5456172580295597297
+      Birch wood Biom_9: 414269475500437085
+      p2_birch_giant: -799315859
+      p2_birch_tall: -1816938895
+      p2_stump_birch: -1432508296
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

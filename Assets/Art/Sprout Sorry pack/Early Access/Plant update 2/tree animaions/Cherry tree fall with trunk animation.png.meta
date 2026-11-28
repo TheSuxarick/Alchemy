@@ -1,0 +1,579 @@
+fileFormatVersion: 2
+guid: 88aad6e56438c5f49b9c0e40b2a29b1f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -902942342679599863
+    second: Cherry tree fall with trunk animation_0
+  - first:
+      213: 6093411367785361242
+    second: Cherry tree fall with trunk animation_1
+  - first:
+      213: -178330996022570447
+    second: Cherry tree fall with trunk animation_2
+  - first:
+      213: 566237244109961987
+    second: Cherry tree fall with trunk animation_3
+  - first:
+      213: -1305306862274177604
+    second: Cherry tree fall with trunk animation_4
+  - first:
+      213: -7842512612443265381
+    second: Cherry tree fall with trunk animation_5
+  - first:
+      213: -512685334498251184
+    second: Cherry tree fall with trunk animation_6
+  - first:
+      213: 1242856190523530976
+    second: Cherry tree fall with trunk animation_7
+  - first:
+      213: -833219420859863
+    second: Cherry tree fall with trunk animation_8
+  - first:
+      213: 8652313011589997674
+    second: Cherry tree fall with trunk animation_9
+  - first:
+      213: 8646307418784069673
+    second: Cherry tree fall with trunk animation_10
+  - first:
+      213: 7606838095085931827
+    second: Cherry tree fall with trunk animation_11
+  - first:
+      213: -345547374334649807
+    second: Cherry tree fall with trunk animation_12
+  - first:
+      213: -2892679401675146940
+    second: Cherry tree fall with trunk animation_13
+  - first:
+      213: -5403019349965593950
+    second: Cherry tree fall with trunk animation_14
+  - first:
+      213: 384428370434915647
+    second: Cherry tree fall with trunk animation_15
+  - first:
+      213: 7311969362806825431
+    second: Cherry tree fall with trunk animation_16
+  - first:
+      213: 2061887271934080788
+    second: Cherry tree fall with trunk animation_17
+  - first:
+      213: -401381810366258377
+    second: Cherry tree fall with trunk animation_18
+  - first:
+      213: 8173420873911751414
+    second: Cherry tree fall with trunk animation_19
+  - first:
+      213: 4515078385712508457
+    second: Cherry tree fall with trunk animation_20
+  - first:
+      213: 1531460510156277735
+    second: Cherry tree fall with trunk animation_21
+  - first:
+      213: 6346936050765243112
+    second: Cherry tree fall with trunk animation_22
+  - first:
+      213: 4952969830531933998
+    second: Cherry tree fall with trunk animation_23
+  - first:
+      213: 6252228015567187330
+    second: Cherry tree fall with trunk animation_24
+  - first:
+      213: 7306715351219128862
+    second: Cherry tree fall with trunk animation_25
+  - first:
+      213: 1068991671801342545
+    second: Cherry tree fall with trunk animation_26
+  - first:
+      213: 1393873956614476596
+    second: Cherry tree fall with trunk animation_27
+  - first:
+      213: -6259335269495454194
+    second: Cherry tree fall with trunk animation_28
+  - first:
+      213: -8853016649952533674
+    second: Cherry tree fall with trunk animation_29
+  - first:
+      213: 644152375660651217
+    second: Cherry tree fall with trunk animation_30
+  - first:
+      213: 6706479628458188612
+    second: Cherry tree fall with trunk animation_31
+  - first:
+      213: 2242183032448170927
+    second: Cherry tree fall with trunk animation_32
+  - first:
+      213: -3831068683178586290
+    second: Cherry tree fall with trunk animation_33
+  - first:
+      213: 3397941247523576047
+    second: Cherry tree fall with trunk animation_34
+  - first:
+      213: -1060503025829194574
+    second: Cherry tree fall with trunk animation_35
+  - first:
+      213: 5077245813744776066
+    second: Cherry tree fall with trunk animation_36
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3c19d159b6d0c24194aec1694b134e4
+      internalID: -1439341509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_01
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a51beae69d3a9843a9581e3ba38afaa
+      internalID: -325719738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_02
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcd9aceb95cd16e4299eaeed142b0abe
+      internalID: 2024498573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_03
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55d32e52e9a98f944a46e5990ec50cb9
+      internalID: 1782058640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_04
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eed433f70747f2847b4177cdc51b9e39
+      internalID: 1076338383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 204c6a9a72a253048979f72b9113e013
+      internalID: 1153979117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_06
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efe7548e1e82c66438ebd6aa490ceb2d
+      internalID: 1477000544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_07
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5e726ce3c11f5549aa4925979a18a53
+      internalID: 179111137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_08
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88be81b381e23cb4890d7b318620a8ea
+      internalID: 1706537805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_09
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4eec5bb06e8da34fba5722504cb4dfe
+      internalID: -467858005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_10
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e70a6705482744646b618b8155860b14
+      internalID: 1765936208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cda6054dabf8ebc4aa5eca49af531da2
+      internalID: -803817085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Cherry_fall_12
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 384fd05054464904981e604bec1addd9
+      internalID: 366829436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5b60bb1ee1969e443a6605a7c94d6643
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Cherry tree fall with trunk animation_0: -902942342679599863
+      Cherry tree fall with trunk animation_1: 6093411367785361242
+      Cherry tree fall with trunk animation_10: 8646307418784069673
+      Cherry tree fall with trunk animation_11: 7606838095085931827
+      Cherry tree fall with trunk animation_12: -345547374334649807
+      Cherry tree fall with trunk animation_13: -2892679401675146940
+      Cherry tree fall with trunk animation_14: -5403019349965593950
+      Cherry tree fall with trunk animation_15: 384428370434915647
+      Cherry tree fall with trunk animation_16: 7311969362806825431
+      Cherry tree fall with trunk animation_17: 2061887271934080788
+      Cherry tree fall with trunk animation_18: -401381810366258377
+      Cherry tree fall with trunk animation_19: 8173420873911751414
+      Cherry tree fall with trunk animation_2: -178330996022570447
+      Cherry tree fall with trunk animation_20: 4515078385712508457
+      Cherry tree fall with trunk animation_21: 1531460510156277735
+      Cherry tree fall with trunk animation_22: 6346936050765243112
+      Cherry tree fall with trunk animation_23: 4952969830531933998
+      Cherry tree fall with trunk animation_24: 6252228015567187330
+      Cherry tree fall with trunk animation_25: 7306715351219128862
+      Cherry tree fall with trunk animation_26: 1068991671801342545
+      Cherry tree fall with trunk animation_27: 1393873956614476596
+      Cherry tree fall with trunk animation_28: -6259335269495454194
+      Cherry tree fall with trunk animation_29: -8853016649952533674
+      Cherry tree fall with trunk animation_3: 566237244109961987
+      Cherry tree fall with trunk animation_30: 644152375660651217
+      Cherry tree fall with trunk animation_31: 6706479628458188612
+      Cherry tree fall with trunk animation_32: 2242183032448170927
+      Cherry tree fall with trunk animation_33: -3831068683178586290
+      Cherry tree fall with trunk animation_34: 3397941247523576047
+      Cherry tree fall with trunk animation_35: -1060503025829194574
+      Cherry tree fall with trunk animation_36: 5077245813744776066
+      Cherry tree fall with trunk animation_4: -1305306862274177604
+      Cherry tree fall with trunk animation_5: -7842512612443265381
+      Cherry tree fall with trunk animation_6: -512685334498251184
+      Cherry tree fall with trunk animation_7: 1242856190523530976
+      Cherry tree fall with trunk animation_8: -833219420859863
+      Cherry tree fall with trunk animation_9: 8652313011589997674
+      Tree_Cherry_fall_00: -1439341509
+      Tree_Cherry_fall_01: -325719738
+      Tree_Cherry_fall_02: 2024498573
+      Tree_Cherry_fall_03: 1782058640
+      Tree_Cherry_fall_04: 1076338383
+      Tree_Cherry_fall_05: 1153979117
+      Tree_Cherry_fall_06: 1477000544
+      Tree_Cherry_fall_07: 179111137
+      Tree_Cherry_fall_08: 1706537805
+      Tree_Cherry_fall_09: -467858005
+      Tree_Cherry_fall_10: 1765936208
+      Tree_Cherry_fall_11: -803817085
+      Tree_Cherry_fall_12: 366829436
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

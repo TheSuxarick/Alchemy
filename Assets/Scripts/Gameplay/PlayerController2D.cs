@@ -1,6 +1,7 @@
 using Alchemy.SpellDrawing;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Tilemaps;
 
 namespace Alchemy.Gameplay
 {
@@ -13,12 +14,15 @@ namespace Alchemy.Gameplay
 
         [Header("Movement")]
         public float moveSpeed = 5.5f;
+        public float swimSpeedMultiplier = 0.62f;
         public float mapBoundsHalfExtent = 22.5f;
 
         [Header("Dash (Left Shift)")]
         public float dashSpeed = 16.5f;
         public float dashDuration = 0.16f;
         public float dashCooldown = 0.75f;
+        [Tooltip("Multiplier for Dash speed when dashing inside water (swim surge).")]
+        public float swimDashSpeedMultiplier = 0.68f;
 
         // Runtime state
         private Rigidbody2D _rb;
@@ -35,6 +39,18 @@ namespace Alchemy.Gameplay
         private static readonly int MoveXHash = Animator.StringToHash("MoveX");
         private static readonly int MoveYHash = Animator.StringToHash("MoveY");
         private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+        private static readonly int IsSwimmingHash = Animator.StringToHash("IsSwimming");
+
+        // Cached Tilemap layers for automatic water/bridge/ice detection
+        private Tilemap _waterTilemap;
+        private Tilemap _groundTilemap;
+        private Tilemap _bridgeTilemap;
+        private bool _isInWater;
+        private bool _isSwimming;
+        private bool _startedDashOnLand;
+        private float _activeDashSpeed;
+        private float _shoreHopTimer;
+        private float _waterEntryHopTimer;
 
         private Vector2 _moveInput;
         private Vector2 _dashDirection = Vector2.right;
@@ -46,6 +62,7 @@ namespace Alchemy.Gameplay
         private Vector2 _damageKnockbackVel;
 
         public bool IsDashing => _dashTimeRemaining > 0f;
+        public bool IsSwimming => _isSwimming;
         public bool IsInvincible => IsDashing || _invincibilityTimer > 0f;
         public float DashCooldownNormalized => dashCooldown > 0f ? Mathf.Clamp01(_dashCooldownRemaining / dashCooldown) : 0f;
         public Vector3 WandTipWorldPosition => _wandTip != null ? _wandTip.position : transform.position;
@@ -69,7 +86,40 @@ namespace Alchemy.Gameplay
 
         private void Start()
         {
-            _spellController = Object.FindFirstObjectByType<SpellDrawingController>();
+            _spellController = Object.FindAnyObjectByType<SpellDrawingController>();
+            CacheWorldTilemaps();
+        }
+
+        private void CacheWorldTilemaps()
+        {
+            var worldGrid = GameObject.Find("WorldGrid");
+            if (worldGrid == null) return;
+
+            Transform w = worldGrid.transform.Find("1_Water") ?? worldGrid.transform.Find("Water");
+            Transform g = worldGrid.transform.Find("2_Ground") ?? worldGrid.transform.Find("Ground");
+            Transform b = worldGrid.transform.Find("5_Bridges") ?? worldGrid.transform.Find("Bridges");
+
+            if (w != null) _waterTilemap = w.GetComponent<Tilemap>();
+            if (g != null) _groundTilemap = g.GetComponent<Tilemap>();
+            if (b != null) _bridgeTilemap = b.GetComponent<Tilemap>();
+        }
+
+        private bool IsPositionInWater(Vector2 worldPos)
+        {
+            if (_waterTilemap == null || _groundTilemap == null) return false;
+
+            Vector3Int cell = _groundTilemap.WorldToCell(new Vector3(worldPos.x, worldPos.y - 0.15f, 0f));
+
+            // Standing on island Ground or Bridge -> NOT swimming
+            if (_groundTilemap.HasTile(cell)) return false;
+            if (_bridgeTilemap != null && _bridgeTilemap.HasTile(cell)) return false;
+
+            // Standing on Water tile (and NOT Ice!) -> Swimming!
+            TileBase waterTile = _waterTilemap.GetTile(cell);
+            if (waterTile == null) return false;
+            if (waterTile.name.IndexOf("ice", System.StringComparison.OrdinalIgnoreCase) >= 0) return false;
+
+            return true;
         }
 
         public void BuildCharacterAndWandVisuals()
@@ -159,6 +209,35 @@ namespace Alchemy.Gameplay
                 _damageKnockbackVel = Vector2.Lerp(_damageKnockbackVel, Vector2.zero, dt * 10f);
             }
 
+            // Check water / swimming state (airborne land-dash leaps OVER narrow water!)
+            bool wasInWater = _isInWater;
+            bool wasSwimming = _isSwimming;
+            _isInWater = IsPositionInWater(transform.position);
+
+            // Stepping from land into water triggers a cute short dive/hop arc before splashing into swim!
+            if (!wasInWater && _isInWater && _dashTimeRemaining <= 0f)
+            {
+                _waterEntryHopTimer = 0.20f;
+            }
+            if (_waterEntryHopTimer > 0f)
+            {
+                _waterEntryHopTimer = Mathf.Max(0f, _waterEntryHopTimer - dt);
+                if (!_isInWater) _waterEntryHopTimer = 0f;
+            }
+
+            bool leapingOverWater = (_dashTimeRemaining > 0f && _startedDashOnLand) || _waterEntryHopTimer > 0f;
+            _isSwimming = _isInWater && !leapingOverWater;
+
+            // Hop smoothly onto land when exiting water (especially when dashing out onto the shore!)
+            if (wasSwimming && !_isInWater)
+            {
+                _shoreHopTimer = 0.18f;
+            }
+            if (_shoreHopTimer > 0f)
+            {
+                _shoreHopTimer = Mathf.Max(0f, _shoreHopTimer - dt);
+            }
+
             // Trigger Dash on Left Shift
             if (dashPressed && _dashTimeRemaining <= 0f && _dashCooldownRemaining <= 0f)
             {
@@ -174,6 +253,13 @@ namespace Alchemy.Gameplay
                     _ghostSpawnTimer = 0.035f;
                     SpawnDashGhost();
                 }
+
+                // If dashing out of water onto land, boost onto the shore and end swim state cleanly
+                if (!_startedDashOnLand && !_isInWater)
+                {
+                    _startedDashOnLand = true;
+                    _shoreHopTimer = 0.18f;
+                }
             }
 
             UpdateVisualsAndWandAim(dt);
@@ -181,13 +267,14 @@ namespace Alchemy.Gameplay
 
         private void FixedUpdate()
         {
+            float currentMoveSpeed = _isSwimming ? moveSpeed * swimSpeedMultiplier : moveSpeed;
             Vector2 velocity = _dashTimeRemaining > 0f
-                ? _dashDirection * dashSpeed
-                : (_moveInput * moveSpeed + _damageKnockbackVel);
+                ? _dashDirection * _activeDashSpeed
+                : (_moveInput * currentMoveSpeed + _damageKnockbackVel);
 
             Vector2 nextPos = _rb.position + velocity * Time.fixedDeltaTime;
             nextPos.x = Mathf.Clamp(nextPos.x, -mapBoundsHalfExtent, mapBoundsHalfExtent);
-            nextPos.y = Mathf.Clamp(nextPos.x == nextPos.x ? nextPos.y : 0f, -mapBoundsHalfExtent, mapBoundsHalfExtent);
+            nextPos.y = Mathf.Clamp(nextPos.y, -mapBoundsHalfExtent, mapBoundsHalfExtent);
 
             _rb.MovePosition(nextPos);
         }
@@ -238,8 +325,21 @@ namespace Alchemy.Gameplay
                 _dashDirection = toMouse.sqrMagnitude > 0.001f ? toMouse.normalized : Vector2.right;
             }
 
-            _dashTimeRemaining = dashDuration;
-            _dashCooldownRemaining = dashCooldown;
+            _startedDashOnLand = !_isSwimming;
+            if (_isSwimming)
+            {
+                // Swim surge: shorter, slightly slower dash with water drag
+                _activeDashSpeed = dashSpeed * swimDashSpeedMultiplier;
+                _dashTimeRemaining = dashDuration * 0.85f;
+                _dashCooldownRemaining = dashCooldown * 1.25f;
+            }
+            else
+            {
+                // Land dash: full speed (can leap over narrow water streams!)
+                _activeDashSpeed = dashSpeed;
+                _dashTimeRemaining = dashDuration;
+                _dashCooldownRemaining = dashCooldown;
+            }
             _ghostSpawnTimer = 0f;
             SpawnDashGhost();
         }
@@ -312,11 +412,38 @@ namespace Alchemy.Gameplay
                 }
             }
 
+            // Leap arc visual when dashing over water, hopping INTO water, or hopping OUT onto the shore
+            if (_visualRoot != null)
+            {
+                if (_dashTimeRemaining > 0f && _startedDashOnLand && _isInWater)
+                {
+                    float t = 1f - Mathf.Clamp01(_dashTimeRemaining / Mathf.Max(0.01f, dashDuration));
+                    _visualRoot.localPosition = new Vector3(0f, Mathf.Sin(t * Mathf.PI) * 0.28f, 0f);
+                }
+                else if (_waterEntryHopTimer > 0f)
+                {
+                    float t = 1f - Mathf.Clamp01(_waterEntryHopTimer / 0.20f);
+                    _visualRoot.localPosition = new Vector3(0f, Mathf.Sin(t * Mathf.PI) * 0.26f, 0f);
+                }
+                else if (_shoreHopTimer > 0f)
+                {
+                    float t = 1f - Mathf.Clamp01(_shoreHopTimer / 0.18f);
+                    _visualRoot.localPosition = new Vector3(0f, Mathf.Sin(t * Mathf.PI) * 0.22f, 0f);
+                }
+                else if (_usingAnimatedWizard)
+                {
+                    _visualRoot.localPosition = Vector3.Lerp(_visualRoot.localPosition, Vector3.zero, dt * 16f);
+                }
+            }
+
             if (_usingAnimatedWizard && _bodyAnimator != null)
             {
-                bool isMoving = _moveInput.sqrMagnitude > 0.01f;
-                Vector2 facing = isMoving ? _moveInput.normalized : (aimDir.sqrMagnitude > 0.001f ? aimDir.normalized : Vector2.down);
+                bool isMoving = _moveInput.sqrMagnitude > 0.01f || _dashTimeRemaining > 0f;
+                Vector2 facing = isMoving
+                    ? (_dashTimeRemaining > 0f ? _dashDirection : _moveInput.normalized)
+                    : (aimDir.sqrMagnitude > 0.001f ? aimDir.normalized : Vector2.down);
                 _bodyAnimator.SetBool(IsMovingHash, isMoving);
+                _bodyAnimator.SetBool(IsSwimmingHash, _isSwimming);
                 _bodyAnimator.SetFloat(MoveXHash, facing.x);
                 _bodyAnimator.SetFloat(MoveYHash, facing.y);
             }
