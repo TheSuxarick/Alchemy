@@ -10,6 +10,7 @@ public class SettingsController : MonoBehaviour
     private const float VolumeSteps = 20f; // sliders move in 5% steps
 
     [Header("Book")]
+    [SerializeField] private float turnSeconds = 0.45f;
     [SerializeField] private GameObject root;
     [SerializeField] private GameObject soundPage;
     [SerializeField] private GameObject controlsPage;
@@ -35,8 +36,11 @@ public class SettingsController : MonoBehaviour
     private static readonly Color TabActive = new Color(0.72f, 0.26f, 0.31f, 0.14f);
     private static readonly Color TabHover = new Color(0.23f, 0.16f, 0.29f, 0.08f);
 
+    private BookPageTurn _turn;
+
     private void Awake()
     {
+        _turn = new BookPageTurn((RectTransform)transform, root);
         soundTab.onClick.AddListener(() => { Click(); ShowSound(); });
         controlsTab.onClick.AddListener(() => { Click(); ShowControls(); });
         backButton.onClick.AddListener(() => { Click(); Close(); });
@@ -62,7 +66,7 @@ public class SettingsController : MonoBehaviour
 
     private void Update()
     {
-        if (root.activeSelf && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (root.activeSelf && !_turn.IsTurning && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             Click();
             Close();
@@ -71,12 +75,20 @@ public class SettingsController : MonoBehaviour
 
     public void Open()
     {
+        if (_turn.IsTurning || root.activeSelf) return;
         root.SetActive(true);
         Refresh();
         ShowSound();
+        StartCoroutine(_turn.Turn(forward: true, turnSeconds, null));
     }
 
-    public void Close() => root.SetActive(false);
+    public void Close()
+    {
+        if (_turn.IsTurning || !root.activeSelf) return;
+        StartCoroutine(_turn.Turn(forward: false, turnSeconds, () => root.SetActive(false)));
+    }
+
+    private void OnDisable() => _turn?.Hide();
 
     public void ShowSound() => ShowPage(true);
 
