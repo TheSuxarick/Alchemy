@@ -16,6 +16,10 @@ namespace Alchemy.SpellDrawing
         [Range(0.3f, 0.85f)]
         public float overlayDarkness = 0.68f;
 
+        [Header("HUD")]
+        [Tooltip("Sprout Lands UI pack: Inventory_Light_Herat_Spritesheet")]
+        public Texture2D heartSheet;
+
         [Header("Active Wand State (Read-Only Preview)")]
         public SpellData activeSpell;
         public int remainingCharges;
@@ -44,7 +48,6 @@ namespace Alchemy.SpellDrawing
         private GUIStyle _cardTitleStyle;
         private GUIStyle _liveCursorStyle;
         private GUIStyle _chargeCountStyle;
-        private GUIStyle _hpCountStyle;
         private GUIStyle _pillLabelStyle;
 
         private void Awake()
@@ -413,14 +416,6 @@ namespace Alchemy.SpellDrawing
             };
             _chargeCountStyle.normal.textColor = Color.white;
 
-            _hpCountStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 18,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-            _hpCountStyle.normal.textColor = Color.white;
-
             _pillLabelStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 13,
@@ -624,48 +619,18 @@ namespace Alchemy.SpellDrawing
             float baseY = Screen.height - orbSize - margin;
 
             // --------------------------------------------------------------
-            // 1. LEFT ORB: Diablo-Style Red Health Orb (Vertical Liquid Fill)
+            // 1. HEALTH: Sprout Lands heart panel (5 hearts, each 20% of max HP)
             // --------------------------------------------------------------
             float hpPct = _player != null ? _player.HealthNormalized : 1f;
-            int hpInt = _player != null ? Mathf.CeilToInt(_player.currentHealth) : 100;
-
-            Rect hpOuterRect = new Rect(margin, baseY, orbSize, orbSize);
-            Rect hpInnerRect = new Rect(hpOuterRect.x + 5f, hpOuterRect.y + 5f, orbSize - 10f, orbSize - 10f);
-
-            // Outer dark-gold / bronze rim + dark empty glass interior
-            DrawCircle(hpOuterRect, new Color(0.28f, 0.22f, 0.20f, 0.95f));
-            DrawCircle(hpInnerRect, new Color(0.14f, 0.04f, 0.05f, 0.94f));
-
-            // Clip vertically from bottom to top based on current HP %
-            if (hpPct > 0.001f)
-            {
-                float fillH = hpInnerRect.height * hpPct;
-                Rect clipRect = new Rect(hpInnerRect.x, hpInnerRect.y + (hpInnerRect.height - fillH), hpInnerRect.width, fillH);
-                GUI.BeginGroup(clipRect);
-                // Draw full circle shifted relative to clip group so only bottom hpPct% of circle appears!
-                Rect shiftedCircle = new Rect(0f, -(hpInnerRect.height - fillH), hpInnerRect.width, hpInnerRect.height);
-                DrawCircle(shiftedCircle, new Color(0.86f, 0.14f, 0.18f, 0.96f));
-                // Subtle bright liquid surface line at the top of the blood level
-                if (hpPct < 0.97f)
-                {
-                    DrawRect(new Rect(0f, 0f, hpInnerRect.width, 2f), new Color(1f, 0.52f, 0.52f, 0.85f));
-                }
-                GUI.EndGroup();
-            }
-
-            _hpCountStyle.normal.textColor = Color.white;
-            GUI.Label(hpOuterRect, hpInt.ToString(), _hpCountStyle);
-
-            // Pill label above HP Orb (dark background + constant white text)
-            DrawPillTag(new Rect(hpOuterRect.x + 8f, hpOuterRect.y - 24f, orbSize - 16f, 20f), "HP");
+            float heartsWidth = DrawHeartsPanel(margin, Screen.height, hpPct); // flat-bottomed tab: sits on the screen edge
 
             // --------------------------------------------------------------
-            // 2. RIGHT ORB: Spell Charge Orb (Element Outer Ring + Dark Navy Inner)
+            // 2. Spell Charge Orb (Element Outer Ring + Dark Navy Inner)
             // --------------------------------------------------------------
             bool hasSpell = activeSpell != null && remainingCharges > 0;
             Color elemColor = hasSpell ? activeSpell.spellColor : new Color(0.42f, 0.48f, 0.58f, 1f);
 
-            Rect spellOuterRect = new Rect(margin + orbSize + orbSpacing, baseY, orbSize, orbSize);
+            Rect spellOuterRect = new Rect(margin + heartsWidth + orbSpacing, baseY, orbSize, orbSize);
             Rect spellInnerRect = new Rect(spellOuterRect.x + 5f, spellOuterRect.y + 5f, orbSize - 10f, orbSize - 10f);
 
             // Outer ring changes to active element color; inner orb is rich dark navy-blue!
@@ -682,6 +647,50 @@ namespace Alchemy.SpellDrawing
                 Rect pillRect = new Rect(spellOuterRect.center.x - pillW * 0.5f, spellOuterRect.y - 24f, pillW, 20f);
                 DrawPillTag(pillRect, spellTag);
             }
+        }
+
+        // Pixel rects (top-left origin) inside Inventory_Light_Herat_Spritesheet.png
+        private static readonly RectInt HeartPanelPx = new RectInt(8, 217, 95, 23);
+        private static readonly RectInt HeartFullPx = new RectInt(0, 2, 15, 14);
+        private static readonly RectInt HeartEmptyPx = new RectInt(32, 2, 15, 14);
+        private const int HeartCount = 5;
+        private const int HeartPitchPx = 17;
+        private const int HeartInsetPx = 6;
+        private const float HeartScale = 3f;
+
+        /// <summary>Draws the heart panel with its bottom-left corner at (left, bottom). Returns its width.</summary>
+        private float DrawHeartsPanel(float left, float bottom, float healthNormalized)
+        {
+            if (heartSheet == null) return 0f;
+
+            float width = HeartPanelPx.width * HeartScale;
+            float top = bottom - HeartPanelPx.height * HeartScale;
+            DrawSheetRegion(left, top, HeartPanelPx);
+
+            for (int i = 0; i < HeartCount; i++)
+            {
+                float x = left + (HeartInsetPx + i * HeartPitchPx) * HeartScale;
+                float y = top + HeartInsetPx * HeartScale;
+                DrawSheetRegion(x, y, HeartEmptyPx);
+
+                // Each heart covers 1/5 of max HP and fills left to right, snapped to whole art pixels.
+                float fill = Mathf.Clamp01(healthNormalized * HeartCount - i);
+                int filledPx = Mathf.CeilToInt(fill * HeartFullPx.width - 0.001f);
+                if (filledPx > 0)
+                {
+                    DrawSheetRegion(x, y, new RectInt(HeartFullPx.x, HeartFullPx.y, filledPx, HeartFullPx.height));
+                }
+            }
+
+            return width;
+        }
+
+        private void DrawSheetRegion(float x, float y, RectInt px)
+        {
+            float w = heartSheet.width;
+            float h = heartSheet.height;
+            var uv = new Rect(px.x / w, 1f - (px.y + px.height) / h, px.width / w, px.height / h);
+            GUI.DrawTextureWithTexCoords(new Rect(x, y, px.width * HeartScale, px.height * HeartScale), heartSheet, uv);
         }
 
         private void DrawPillTag(Rect rect, string text)
