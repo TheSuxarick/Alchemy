@@ -78,6 +78,8 @@ public class PauseMenuController : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
+        // The grimoire owns Esc while it is open (and on the frame it closes).
+        if (GrimoireController.IsOpen || GrimoireController.ClosedFrame == Time.frameCount) return;
 
         if (!_paused)
         {

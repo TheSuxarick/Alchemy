@@ -107,6 +107,10 @@ namespace Alchemy.SpellDrawing
 
         private void Update()
         {
+            // A menu (pause or grimoire) has frozen the game: no drawing or shooting, and
+            // never let right-click time-slow un-freeze it.
+            if (Time.timeScale == 0f) return;
+
             ReadMouseState(
                 out Vector2 mouseGuiPos,
                 out bool rmbHeld,
@@ -437,7 +441,8 @@ namespace Alchemy.SpellDrawing
                 DrawAllUserStrokes();
             }
 
-            DrawWandHud();
+            // IMGUI draws above uGUI, so hide the HUD while a menu is open.
+            if (Time.timeScale > 0f) DrawWandHud();
         }
 
         private void DrawPinnedSpellsBar()
