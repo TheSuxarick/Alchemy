@@ -8,7 +8,7 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private string playScene = "SampleScene";
     [Tooltip("Leave empty until a practice scene exists.")]
     [SerializeField] private string spellPracticeScene = "";
-    [Tooltip("Leave empty until an options scene exists.")]
+    [Tooltip("Fallback only: Options opens the SettingsController in this scene when there is one.")]
     [SerializeField] private string optionsScene = "";
 
     public void Play()
@@ -26,7 +26,9 @@ public class MainMenuController : MonoBehaviour
     public void Options()
     {
         AudioManager.Instance.PlayUi("ui_click");
-        Load(optionsScene);
+        var settings = FindAnyObjectByType<SettingsController>();
+        if (settings != null) settings.Open();
+        else Load(optionsScene);
     }
 
     public void Quit()

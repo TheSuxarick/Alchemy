@@ -26,18 +26,15 @@ public static class MainMenuAssetGenerator
         }
         Save(Render(32, 32, 3, 3f, new List<List<Vector2>> { circle }, null), "rune_air");
 
-        // Extra runes for the pause-menu spellbook.
-        var spiral = new List<Vector2>();
-        for (int i = 0; i < 48; i++)
+        // Runes traced from the spell templates, so the books show what the recognizer expects.
+        GenerateFromSpell("Air", "rune_air_spiral", 3, 3f);
+        GenerateFromSpell("Lightning", "rune_lightning", 3, 3f);
+        GenerateFromSpell("Darkness", "rune_darkness", 3, 3f);
+        foreach (var spell in new[] { "Fire", "Water", "Earth", "Air", "Lightning", "Darkness" })
         {
-            float t = i / 47f;
-            float a = t * Mathf.PI * 3.8f;
-            float r = Mathf.Lerp(0.05f, 0.40f, t) * 32f;
-            spiral.Add(V(16 + Mathf.Cos(a) * r, 16 + Mathf.Sin(a) * r));
+            GenerateFromSpell(spell, "glyph_" + spell.ToLowerInvariant(), 8, 1.4f);   // large page drawing
+            GenerateFromSpell(spell, "icon_" + spell.ToLowerInvariant(), 3, 2.6f);    // small rune buttons
         }
-        Save(Render(32, 32, 3, 3f, new List<List<Vector2>> { spiral }, null), "rune_air_spiral");
-        Save(Render(32, 32, 3, 3f, new List<List<Vector2>> { new() { V(19, 3), V(8, 18), V(16, 18), V(13, 29), V(24, 13), V(16, 13), V(19, 3), V(8, 18) } }, null), "rune_lightning");
-        Save(Render(32, 32, 3, 3f, new List<List<Vector2>> { circle }, new List<(Vector2, float)> { (V(16, 16), 3.5f) }), "rune_darkness");
 
         // Dotted wavy path: stroke-dasharray "1 10" with round caps = 4px dots every 11 units, plus end dot r=7.
         var path = new List<Vector2>();
@@ -67,6 +64,35 @@ public static class MainMenuAssetGenerator
         Save(leader, "dot_leader", true);
         AssetDatabase.Refresh();
     }
+
+    /// <summary>Strokes of a spell's first ideal template, fitted into a 32x32 box (y down).</summary>
+    public static List<List<Vector2>> SpellStrokes(string spellName)
+    {
+        var spell = AssetDatabase.LoadAssetAtPath<Alchemy.SpellDrawing.SpellData>("Assets/Resources/Spells/" + spellName + ".asset");
+        var strokes = spell.idealTemplates[0].GetStrokes();
+        Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = -min;
+        foreach (var stroke in strokes)
+            foreach (var p in stroke)
+            {
+                min = Vector2.Min(min, p);
+                max = Vector2.Max(max, p);
+            }
+        float scale = 26f / Mathf.Max(max.x - min.x, max.y - min.y);
+        var centre = (min + max) * 0.5f;
+
+        var result = new List<List<Vector2>>();
+        foreach (var stroke in strokes)
+        {
+            var line = new List<Vector2>();
+            foreach (var p in stroke)
+                line.Add(new Vector2(16f + (p.x - centre.x) * scale, 16f - (p.y - centre.y) * scale));
+            result.Add(line);
+        }
+        return result;
+    }
+
+    private static void GenerateFromSpell(string spellName, string file, int pixelsPerUnit, float width) =>
+        Save(Render(32, 32, pixelsPerUnit, width, SpellStrokes(spellName), null), file);
 
     private static Vector2 V(float x, float y) => new Vector2(x, y);
 
