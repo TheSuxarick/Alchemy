@@ -12,6 +12,8 @@ namespace Alchemy.Audio
     public class AudioManager : MonoBehaviour
     {
         public const string MasterVolumePrefsKey = "MasterVolume";
+        public const string MusicVolumePrefsKey = "MusicVolume";
+        public const string SfxVolumePrefsKey = "SfxVolume";
         private const int SfxPoolSize = 14;
         private const float BaseMusicVolume = 0.42f;
         private const float TimeSlowDuckMultiplier = 0.35f;
@@ -28,6 +30,12 @@ namespace Alchemy.Audio
         private float _musicFadeT = 1f;
         private float _duckMultiplier = 1f;
         private float _targetDuckMultiplier = 1f;
+
+        /// <summary>Player's music level (0..1), applied on top of the master volume.</summary>
+        public float MusicVolume { get; private set; } = 1f;
+
+        /// <summary>Player's sound-effects level (0..1), applied on top of the master volume.</summary>
+        public float SfxVolume { get; private set; } = 1f;
 
         public static AudioManager Instance
         {
@@ -76,6 +84,8 @@ namespace Alchemy.Audio
 
             float savedVol = PlayerPrefs.GetFloat(MasterVolumePrefsKey, 1f);
             AudioListener.volume = Mathf.Clamp01(savedVol);
+            MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumePrefsKey, 1f));
+            SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumePrefsKey, 1f));
 
             _musicPrimary = CreateSource("MusicPrimary", loop: true);
             _musicSecondary = CreateSource("MusicSecondary", loop: true);
@@ -138,7 +148,7 @@ namespace Alchemy.Audio
                 }
             }
 
-            float targetVol = BaseMusicVolume * _duckMultiplier;
+            float targetVol = BaseMusicVolume * _duckMultiplier * MusicVolume;
             _musicPrimary.volume = targetVol * _musicFadeT;
             _musicSecondary.volume = targetVol * (1f - _musicFadeT);
         }
@@ -148,6 +158,20 @@ namespace Alchemy.Audio
             float clamped = Mathf.Clamp01(volume);
             AudioListener.volume = clamped;
             PlayerPrefs.SetFloat(MasterVolumePrefsKey, clamped);
+            PlayerPrefs.Save();
+        }
+
+        public void SetMusicVolume(float volume)
+        {
+            MusicVolume = Mathf.Clamp01(volume);
+            PlayerPrefs.SetFloat(MusicVolumePrefsKey, MusicVolume);
+            PlayerPrefs.Save();
+        }
+
+        public void SetSfxVolume(float volume)
+        {
+            SfxVolume = Mathf.Clamp01(volume);
+            PlayerPrefs.SetFloat(SfxVolumePrefsKey, SfxVolume);
             PlayerPrefs.Save();
         }
 
@@ -195,7 +219,7 @@ namespace Alchemy.Audio
 
             AudioSource src = AcquireSfxSource();
             src.pitch = pitchJitter > 0f ? 1f + UnityEngine.Random.Range(-pitchJitter, pitchJitter) : 1f;
-            src.PlayOneShot(clip, Mathf.Clamp01(volume));
+            src.PlayOneShot(clip, Mathf.Clamp01(volume) * SfxVolume);
         }
 
         private AudioSource AcquireSfxSource()

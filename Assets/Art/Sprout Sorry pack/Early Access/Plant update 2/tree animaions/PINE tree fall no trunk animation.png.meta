@@ -1,0 +1,938 @@
+fileFormatVersion: 2
+guid: c9186b42e10f94941beefd0bb6033310
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6473028608701481681
+    second: PINE tree fall no trunk animation_0
+  - first:
+      213: -1185901044579214213
+    second: PINE tree fall no trunk animation_1
+  - first:
+      213: 2663333854742606259
+    second: PINE tree fall no trunk animation_2
+  - first:
+      213: -6000287017183867322
+    second: PINE tree fall no trunk animation_3
+  - first:
+      213: 6094371826011728300
+    second: PINE tree fall no trunk animation_4
+  - first:
+      213: -1646265993098314222
+    second: PINE tree fall no trunk animation_5
+  - first:
+      213: -1580008291683476513
+    second: PINE tree fall no trunk animation_6
+  - first:
+      213: -8320195704399990813
+    second: PINE tree fall no trunk animation_7
+  - first:
+      213: -6476507899935147541
+    second: PINE tree fall no trunk animation_8
+  - first:
+      213: -7420483216620687023
+    second: PINE tree fall no trunk animation_9
+  - first:
+      213: -4819483835640350055
+    second: PINE tree fall no trunk animation_10
+  - first:
+      213: 4555618154018623541
+    second: PINE tree fall no trunk animation_11
+  - first:
+      213: -868191974501429257
+    second: PINE tree fall no trunk animation_12
+  - first:
+      213: -4822954454718864127
+    second: PINE tree fall no trunk animation_13
+  - first:
+      213: -4793357796296378004
+    second: PINE tree fall no trunk animation_14
+  - first:
+      213: -2876662962028023776
+    second: PINE tree fall no trunk animation_15
+  - first:
+      213: 3258388870563653268
+    second: PINE tree fall no trunk animation_16
+  - first:
+      213: 2057163518980103191
+    second: PINE tree fall no trunk animation_17
+  - first:
+      213: 5545402140644242682
+    second: PINE tree fall no trunk animation_18
+  - first:
+      213: 6082891942545251122
+    second: PINE tree fall no trunk animation_19
+  - first:
+      213: -3683425833504346163
+    second: PINE tree fall no trunk animation_20
+  - first:
+      213: 3261210774918023016
+    second: PINE tree fall no trunk animation_21
+  - first:
+      213: -889527619291162426
+    second: PINE tree fall no trunk animation_22
+  - first:
+      213: -4824993369900928622
+    second: PINE tree fall no trunk animation_23
+  - first:
+      213: -1681766815185438323
+    second: PINE tree fall no trunk animation_24
+  - first:
+      213: -8722570395628127887
+    second: PINE tree fall no trunk animation_25
+  - first:
+      213: 5891608429125131444
+    second: PINE tree fall no trunk animation_26
+  - first:
+      213: -2383457517693444085
+    second: PINE tree fall no trunk animation_27
+  - first:
+      213: -2859858906650606970
+    second: PINE tree fall no trunk animation_28
+  - first:
+      213: 3740519166935669574
+    second: PINE tree fall no trunk animation_29
+  - first:
+      213: -5326797980049343897
+    second: PINE tree fall no trunk animation_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 3
+        width: 28
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2d3865a6ce2b26a0800000000000000
+      internalID: -6473028608701481681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_1
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 3
+        width: 28
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7c571b7845da8fe0800000000000000
+      internalID: -1185901044579214213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_2
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 3
+        width: 28
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b1743aa70016f420800000000000000
+      internalID: 2663333854742606259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_3
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 3
+        width: 32
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64e0e5eafb2babca0800000000000000
+      internalID: -6000287017183867322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_4
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 1
+        width: 32
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca9e39ae2ee839450800000000000000
+      internalID: 6094371826011728300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_5
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 1
+        width: 41
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21eb1933dc94729e0800000000000000
+      internalID: -1646265993098314222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_6
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 28
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdbd80874dea21ae0800000000000000
+      internalID: -1580008291683476513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_7
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 20
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3efe181d61ab88c80800000000000000
+      internalID: -8320195704399990813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_8
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 23
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be9ba570162de16a0800000000000000
+      internalID: -6476507899935147541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_9
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 32
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 151739374d5250990800000000000000
+      internalID: -7420483216620687023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_10
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 22
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99a7be77cf0cd1db0800000000000000
+      internalID: -4819483835640350055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_11
+      rect:
+        serializedVersion: 2
+        x: 664
+        y: 26
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 530d99a039ec83f30800000000000000
+      internalID: 4555618154018623541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_12
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 0
+        width: 31
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ff4ff2cfff83f3f0800000000000000
+      internalID: -868191974501429257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_13
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 0
+        width: 31
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 105289ef97c611db0800000000000000
+      internalID: -4822954454718864127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_14
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 0
+        width: 35
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c69b7660b729a7db0800000000000000
+      internalID: -4793357796296378004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_15
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 24
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 020fbc9f64a0418d0800000000000000
+      internalID: -2876662962028023776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_16
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 13
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49668020a6f183d20800000000000000
+      internalID: 3258388870563653268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_17
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 9
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71c93b932538c8c10800000000000000
+      internalID: 2057163518980103191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_18
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 23
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af47ac9bdd935fc40800000000000000
+      internalID: 5545402140644242682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_19
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 14
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23bde724ef5ca6450800000000000000
+      internalID: 6082891942545251122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_20
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 21
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcfe97558b7d1ecc0800000000000000
+      internalID: -3683425833504346163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_21
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 24
+        width: 20
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8674aa0dbe5224d20800000000000000
+      internalID: 3261210774918023016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_22
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 19
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c8504ad753c7a3f0800000000000000
+      internalID: -889527619291162426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_23
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 3
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 291b07f081e2a0db0800000000000000
+      internalID: -4824993369900928622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_24
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 1
+        width: 23
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d89f4d1fdf929a8e0800000000000000
+      internalID: -1681766815185438323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_25
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 1
+        width: 21
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1793f38707433f680800000000000000
+      internalID: -8722570395628127887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_26
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 4
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bc53b5b6a233c150800000000000000
+      internalID: 5891608429125131444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_27
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 2
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b00e5a804024ceed0800000000000000
+      internalID: -2383457517693444085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_28
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 1
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6828a510a7dbf48d0800000000000000
+      internalID: -2859858906650606970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_29
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 9
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64b9dbc3d5ef8e330800000000000000
+      internalID: 3740519166935669574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PINE tree fall no trunk animation_30
+      rect:
+        serializedVersion: 2
+        x: 655
+        y: 0
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76af3e0b5796316b0800000000000000
+      internalID: -5326797980049343897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PINE tree fall no trunk animation_0: -6473028608701481681
+      PINE tree fall no trunk animation_1: -1185901044579214213
+      PINE tree fall no trunk animation_10: -4819483835640350055
+      PINE tree fall no trunk animation_11: 4555618154018623541
+      PINE tree fall no trunk animation_12: -868191974501429257
+      PINE tree fall no trunk animation_13: -4822954454718864127
+      PINE tree fall no trunk animation_14: -4793357796296378004
+      PINE tree fall no trunk animation_15: -2876662962028023776
+      PINE tree fall no trunk animation_16: 3258388870563653268
+      PINE tree fall no trunk animation_17: 2057163518980103191
+      PINE tree fall no trunk animation_18: 5545402140644242682
+      PINE tree fall no trunk animation_19: 6082891942545251122
+      PINE tree fall no trunk animation_2: 2663333854742606259
+      PINE tree fall no trunk animation_20: -3683425833504346163
+      PINE tree fall no trunk animation_21: 3261210774918023016
+      PINE tree fall no trunk animation_22: -889527619291162426
+      PINE tree fall no trunk animation_23: -4824993369900928622
+      PINE tree fall no trunk animation_24: -1681766815185438323
+      PINE tree fall no trunk animation_25: -8722570395628127887
+      PINE tree fall no trunk animation_26: 5891608429125131444
+      PINE tree fall no trunk animation_27: -2383457517693444085
+      PINE tree fall no trunk animation_28: -2859858906650606970
+      PINE tree fall no trunk animation_29: 3740519166935669574
+      PINE tree fall no trunk animation_3: -6000287017183867322
+      PINE tree fall no trunk animation_30: -5326797980049343897
+      PINE tree fall no trunk animation_4: 6094371826011728300
+      PINE tree fall no trunk animation_5: -1646265993098314222
+      PINE tree fall no trunk animation_6: -1580008291683476513
+      PINE tree fall no trunk animation_7: -8320195704399990813
+      PINE tree fall no trunk animation_8: -6476507899935147541
+      PINE tree fall no trunk animation_9: -7420483216620687023
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

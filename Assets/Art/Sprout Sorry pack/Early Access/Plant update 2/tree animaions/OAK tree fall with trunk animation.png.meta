@@ -1,0 +1,575 @@
+fileFormatVersion: 2
+guid: 67c2f427a052bca4295530ebeada8991
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7409555036565208449
+    second: OAK tree fall with trunk animation_0
+  - first:
+      213: -6820225086591963387
+    second: OAK tree fall with trunk animation_1
+  - first:
+      213: -2823126817217434492
+    second: OAK tree fall with trunk animation_2
+  - first:
+      213: 3497952060276146377
+    second: OAK tree fall with trunk animation_3
+  - first:
+      213: 5934021319301504326
+    second: OAK tree fall with trunk animation_4
+  - first:
+      213: -2960719254033479026
+    second: OAK tree fall with trunk animation_5
+  - first:
+      213: -3699430577682256532
+    second: OAK tree fall with trunk animation_6
+  - first:
+      213: 8277718262940353255
+    second: OAK tree fall with trunk animation_7
+  - first:
+      213: 7766711320719994038
+    second: OAK tree fall with trunk animation_8
+  - first:
+      213: 4317729602997142248
+    second: OAK tree fall with trunk animation_9
+  - first:
+      213: -7620621185958354742
+    second: OAK tree fall with trunk animation_10
+  - first:
+      213: -4388162079804031857
+    second: OAK tree fall with trunk animation_11
+  - first:
+      213: -1975507616047903381
+    second: OAK tree fall with trunk animation_12
+  - first:
+      213: -3801147719287321363
+    second: OAK tree fall with trunk animation_13
+  - first:
+      213: 7556009874519232562
+    second: OAK tree fall with trunk animation_14
+  - first:
+      213: -6144067497435860187
+    second: OAK tree fall with trunk animation_15
+  - first:
+      213: -9015799669840085796
+    second: OAK tree fall with trunk animation_16
+  - first:
+      213: -8968022706083204474
+    second: OAK tree fall with trunk animation_17
+  - first:
+      213: 1564296927300790947
+    second: OAK tree fall with trunk animation_18
+  - first:
+      213: 7762210359089608591
+    second: OAK tree fall with trunk animation_19
+  - first:
+      213: 2680101655647939357
+    second: OAK tree fall with trunk animation_20
+  - first:
+      213: -9072657966066338964
+    second: OAK tree fall with trunk animation_21
+  - first:
+      213: 6452257279160737993
+    second: OAK tree fall with trunk animation_22
+  - first:
+      213: 9085160795011830952
+    second: OAK tree fall with trunk animation_23
+  - first:
+      213: 4321669690732553231
+    second: OAK tree fall with trunk animation_24
+  - first:
+      213: 5000046940435708995
+    second: OAK tree fall with trunk animation_25
+  - first:
+      213: 8686791880598634177
+    second: OAK tree fall with trunk animation_26
+  - first:
+      213: -1217170714785766525
+    second: OAK tree fall with trunk animation_27
+  - first:
+      213: -7900292670055949788
+    second: OAK tree fall with trunk animation_28
+  - first:
+      213: -343462862072268781
+    second: OAK tree fall with trunk animation_29
+  - first:
+      213: -2435685709037673468
+    second: OAK tree fall with trunk animation_30
+  - first:
+      213: 5556500964777347414
+    second: OAK tree fall with trunk animation_31
+  - first:
+      213: 5048112465637535725
+    second: OAK tree fall with trunk animation_32
+  - first:
+      213: 5760457009437570936
+    second: OAK tree fall with trunk animation_33
+  - first:
+      213: 3206701314817624419
+    second: OAK tree fall with trunk animation_34
+  - first:
+      213: -2247930369245031396
+    second: OAK tree fall with trunk animation_35
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Tree_Oak_fall_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f326a01db1f5ca40bb75b4fc1650614
+      internalID: 265717705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_01
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dfb58ebcdabb3e42879c2e15f26e6e6
+      internalID: -342762060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_02
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bb356443f2580e429aa37ad24ade97b
+      internalID: -1413764908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_03
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e3a93a84e0d0e24ea60b3777dcfda58
+      internalID: -929252174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_04
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7132187e24f95e54fb3a9d849b4f6640
+      internalID: 694530553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f719773835aa4854c9410f2a1652434c
+      internalID: 1716475488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_06
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68d6858e73ae396439fc3ab9f54611fa
+      internalID: -1614960319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_07
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2c31ae7d2ce9f94b9d68591885b4a60
+      internalID: -176872712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_08
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af554c2312b8e1e49b500c3a11398280
+      internalID: -1642052429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_09
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfb405f50a132ef48adbf047502e51ab
+      internalID: -1159036394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_10
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f8ac1c0cbe0c464abd6df4a1d1a47ef
+      internalID: -1831976786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ff93e60c3448844d84e381cdebee4a5
+      internalID: -322771856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Oak_fall_12
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68ac3a1ea357eb644967de1e689b2c5e
+      internalID: -1375983948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 07c451c914cd64747b968a8061311107
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      OAK tree fall with trunk animation_0: -7409555036565208449
+      OAK tree fall with trunk animation_1: -6820225086591963387
+      OAK tree fall with trunk animation_10: -7620621185958354742
+      OAK tree fall with trunk animation_11: -4388162079804031857
+      OAK tree fall with trunk animation_12: -1975507616047903381
+      OAK tree fall with trunk animation_13: -3801147719287321363
+      OAK tree fall with trunk animation_14: 7556009874519232562
+      OAK tree fall with trunk animation_15: -6144067497435860187
+      OAK tree fall with trunk animation_16: -9015799669840085796
+      OAK tree fall with trunk animation_17: -8968022706083204474
+      OAK tree fall with trunk animation_18: 1564296927300790947
+      OAK tree fall with trunk animation_19: 7762210359089608591
+      OAK tree fall with trunk animation_2: -2823126817217434492
+      OAK tree fall with trunk animation_20: 2680101655647939357
+      OAK tree fall with trunk animation_21: -9072657966066338964
+      OAK tree fall with trunk animation_22: 6452257279160737993
+      OAK tree fall with trunk animation_23: 9085160795011830952
+      OAK tree fall with trunk animation_24: 4321669690732553231
+      OAK tree fall with trunk animation_25: 5000046940435708995
+      OAK tree fall with trunk animation_26: 8686791880598634177
+      OAK tree fall with trunk animation_27: -1217170714785766525
+      OAK tree fall with trunk animation_28: -7900292670055949788
+      OAK tree fall with trunk animation_29: -343462862072268781
+      OAK tree fall with trunk animation_3: 3497952060276146377
+      OAK tree fall with trunk animation_30: -2435685709037673468
+      OAK tree fall with trunk animation_31: 5556500964777347414
+      OAK tree fall with trunk animation_32: 5048112465637535725
+      OAK tree fall with trunk animation_33: 5760457009437570936
+      OAK tree fall with trunk animation_34: 3206701314817624419
+      OAK tree fall with trunk animation_35: -2247930369245031396
+      OAK tree fall with trunk animation_4: 5934021319301504326
+      OAK tree fall with trunk animation_5: -2960719254033479026
+      OAK tree fall with trunk animation_6: -3699430577682256532
+      OAK tree fall with trunk animation_7: 8277718262940353255
+      OAK tree fall with trunk animation_8: 7766711320719994038
+      OAK tree fall with trunk animation_9: 4317729602997142248
+      Tree_Oak_fall_00: 265717705
+      Tree_Oak_fall_01: -342762060
+      Tree_Oak_fall_02: -1413764908
+      Tree_Oak_fall_03: -929252174
+      Tree_Oak_fall_04: 694530553
+      Tree_Oak_fall_05: 1716475488
+      Tree_Oak_fall_06: -1614960319
+      Tree_Oak_fall_07: -176872712
+      Tree_Oak_fall_08: -1642052429
+      Tree_Oak_fall_09: -1159036394
+      Tree_Oak_fall_10: -1831976786
+      Tree_Oak_fall_11: -322771856
+      Tree_Oak_fall_12: -1375983948
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

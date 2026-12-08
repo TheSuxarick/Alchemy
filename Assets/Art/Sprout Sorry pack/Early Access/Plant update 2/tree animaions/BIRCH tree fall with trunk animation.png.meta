@@ -1,0 +1,571 @@
+fileFormatVersion: 2
+guid: 0d6618aaa4d9225478644f17f9b63d03
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6438147274140183633
+    second: BIRCH tree fall with trunk animation_0
+  - first:
+      213: -8922572610014923411
+    second: BIRCH tree fall with trunk animation_1
+  - first:
+      213: -8219211144879990406
+    second: BIRCH tree fall with trunk animation_2
+  - first:
+      213: -3225355461629175562
+    second: BIRCH tree fall with trunk animation_3
+  - first:
+      213: -2798101733867360678
+    second: BIRCH tree fall with trunk animation_4
+  - first:
+      213: -6643357912027224745
+    second: BIRCH tree fall with trunk animation_5
+  - first:
+      213: 1472375822520526914
+    second: BIRCH tree fall with trunk animation_6
+  - first:
+      213: -3581337226734635920
+    second: BIRCH tree fall with trunk animation_7
+  - first:
+      213: -3969742787898218865
+    second: BIRCH tree fall with trunk animation_8
+  - first:
+      213: 2682378678677185713
+    second: BIRCH tree fall with trunk animation_9
+  - first:
+      213: 6801066138074962874
+    second: BIRCH tree fall with trunk animation_10
+  - first:
+      213: -8773334460763495324
+    second: BIRCH tree fall with trunk animation_11
+  - first:
+      213: -8742551718083844236
+    second: BIRCH tree fall with trunk animation_12
+  - first:
+      213: 3005144593014791954
+    second: BIRCH tree fall with trunk animation_13
+  - first:
+      213: -7580175707281832698
+    second: BIRCH tree fall with trunk animation_14
+  - first:
+      213: 4116026005594583287
+    second: BIRCH tree fall with trunk animation_15
+  - first:
+      213: 1408167567605554549
+    second: BIRCH tree fall with trunk animation_16
+  - first:
+      213: -967956088556237171
+    second: BIRCH tree fall with trunk animation_17
+  - first:
+      213: 7444053202239815123
+    second: BIRCH tree fall with trunk animation_18
+  - first:
+      213: 2503675181155204976
+    second: BIRCH tree fall with trunk animation_19
+  - first:
+      213: -4118530121072150607
+    second: BIRCH tree fall with trunk animation_20
+  - first:
+      213: -5988225176807423172
+    second: BIRCH tree fall with trunk animation_21
+  - first:
+      213: -8523830698407717254
+    second: BIRCH tree fall with trunk animation_22
+  - first:
+      213: 2432773830218843492
+    second: BIRCH tree fall with trunk animation_23
+  - first:
+      213: -5721103790402031760
+    second: BIRCH tree fall with trunk animation_24
+  - first:
+      213: -2911344400396046673
+    second: BIRCH tree fall with trunk animation_25
+  - first:
+      213: 6821974569753973953
+    second: BIRCH tree fall with trunk animation_26
+  - first:
+      213: 7270259897832393298
+    second: BIRCH tree fall with trunk animation_27
+  - first:
+      213: 2943168500963108376
+    second: BIRCH tree fall with trunk animation_28
+  - first:
+      213: -4396959039357755446
+    second: BIRCH tree fall with trunk animation_29
+  - first:
+      213: -2455674515001508546
+    second: BIRCH tree fall with trunk animation_30
+  - first:
+      213: 665905467152450890
+    second: BIRCH tree fall with trunk animation_31
+  - first:
+      213: 7170339985141957402
+    second: BIRCH tree fall with trunk animation_32
+  - first:
+      213: -342914334729817950
+    second: BIRCH tree fall with trunk animation_33
+  - first:
+      213: 2362090168925327824
+    second: BIRCH tree fall with trunk animation_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Tree_Birch_fall_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 930e12d2ee547414fbb86b2ade0b9de9
+      internalID: 206524659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_01
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9000763ef899ee04ba0cde432c1d11d7
+      internalID: 958280272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_02
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f30db643513f8094cb0050901e521c5b
+      internalID: 1209348379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_03
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56f6f1bde5066914986fe51b866fdde4
+      internalID: -831300435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_04
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2381d106f6e2c61478e8dec070c673a4
+      internalID: -921295902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_05
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5251482cd6611b49af06cdc8c9682ea
+      internalID: -1317717064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_06
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab010df2e3ced2a42ad888b55fcfbf3d
+      internalID: -1643456103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_07
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83ea68dc9cfe144419a68e5f7e06c7d5
+      internalID: 1444057659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_08
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e2d34ae9eb945144862eca22e91793c
+      internalID: 1463478916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_09
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d0f5d29db5a8d747b4eeca5211393ad
+      internalID: 35819483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_10
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0156f33a3b2b2ab4ca562514a65a1254
+      internalID: 1585749029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b83330f29a1bca4418f1b22faa946ec1
+      internalID: -974728978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tree_Birch_fall_12
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 64
+        height: 48
+      alignment: 9
+      pivot: {x: 0.625, y: 0.22}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00f854f64cdbac548be936ecb63bc652
+      internalID: -250470891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c605a85a56613b94da8e342915c9fa91
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      BIRCH tree fall with trunk animation_0: 6438147274140183633
+      BIRCH tree fall with trunk animation_1: -8922572610014923411
+      BIRCH tree fall with trunk animation_10: 6801066138074962874
+      BIRCH tree fall with trunk animation_11: -8773334460763495324
+      BIRCH tree fall with trunk animation_12: -8742551718083844236
+      BIRCH tree fall with trunk animation_13: 3005144593014791954
+      BIRCH tree fall with trunk animation_14: -7580175707281832698
+      BIRCH tree fall with trunk animation_15: 4116026005594583287
+      BIRCH tree fall with trunk animation_16: 1408167567605554549
+      BIRCH tree fall with trunk animation_17: -967956088556237171
+      BIRCH tree fall with trunk animation_18: 7444053202239815123
+      BIRCH tree fall with trunk animation_19: 2503675181155204976
+      BIRCH tree fall with trunk animation_2: -8219211144879990406
+      BIRCH tree fall with trunk animation_20: -4118530121072150607
+      BIRCH tree fall with trunk animation_21: -5988225176807423172
+      BIRCH tree fall with trunk animation_22: -8523830698407717254
+      BIRCH tree fall with trunk animation_23: 2432773830218843492
+      BIRCH tree fall with trunk animation_24: -5721103790402031760
+      BIRCH tree fall with trunk animation_25: -2911344400396046673
+      BIRCH tree fall with trunk animation_26: 6821974569753973953
+      BIRCH tree fall with trunk animation_27: 7270259897832393298
+      BIRCH tree fall with trunk animation_28: 2943168500963108376
+      BIRCH tree fall with trunk animation_29: -4396959039357755446
+      BIRCH tree fall with trunk animation_3: -3225355461629175562
+      BIRCH tree fall with trunk animation_30: -2455674515001508546
+      BIRCH tree fall with trunk animation_31: 665905467152450890
+      BIRCH tree fall with trunk animation_32: 7170339985141957402
+      BIRCH tree fall with trunk animation_33: -342914334729817950
+      BIRCH tree fall with trunk animation_34: 2362090168925327824
+      BIRCH tree fall with trunk animation_4: -2798101733867360678
+      BIRCH tree fall with trunk animation_5: -6643357912027224745
+      BIRCH tree fall with trunk animation_6: 1472375822520526914
+      BIRCH tree fall with trunk animation_7: -3581337226734635920
+      BIRCH tree fall with trunk animation_8: -3969742787898218865
+      BIRCH tree fall with trunk animation_9: 2682378678677185713
+      Tree_Birch_fall_00: 206524659
+      Tree_Birch_fall_01: 958280272
+      Tree_Birch_fall_02: 1209348379
+      Tree_Birch_fall_03: -831300435
+      Tree_Birch_fall_04: -921295902
+      Tree_Birch_fall_05: -1317717064
+      Tree_Birch_fall_06: -1643456103
+      Tree_Birch_fall_07: 1444057659
+      Tree_Birch_fall_08: 1463478916
+      Tree_Birch_fall_09: 35819483
+      Tree_Birch_fall_10: 1585749029
+      Tree_Birch_fall_11: -974728978
+      Tree_Birch_fall_12: -250470891
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

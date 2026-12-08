@@ -1,0 +1,470 @@
+fileFormatVersion: 2
+guid: f472c9c5cbf4d5344a36a280563c5729
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3128478705714098976
+    second: Trees, stumps and bushes v2_0
+  - first:
+      213: 8489060286172067861
+    second: Trees, stumps and bushes v2_1
+  - first:
+      213: 4103618100243859917
+    second: Trees, stumps and bushes v2_2
+  - first:
+      213: -5865426290923149820
+    second: Trees, stumps and bushes v2_3
+  - first:
+      213: -1857491210380713501
+    second: Trees, stumps and bushes v2_4
+  - first:
+      213: 509929010327197913
+    second: Trees, stumps and bushes v2_5
+  - first:
+      213: -7653795218869659092
+    second: Trees, stumps and bushes v2_6
+  - first:
+      213: -7461928362730483864
+    second: Trees, stumps and bushes v2_7
+  - first:
+      213: -5920580490567960842
+    second: Trees, stumps and bushes v2_8
+  - first:
+      213: 39140470914123622
+    second: Trees, stumps and bushes v2_9
+  - first:
+      213: 4212471275057705372
+    second: Trees, stumps and bushes v2_10
+  - first:
+      213: -49853601452053041
+    second: Trees, stumps and bushes v2_11
+  - first:
+      213: -9064281236261196348
+    second: Trees, stumps and bushes v2_12
+  - first:
+      213: 6364599057450559764
+    second: Trees, stumps and bushes v2_13
+  - first:
+      213: 7522494063116525456
+    second: Trees, stumps and bushes v2_14
+  - first:
+      213: -1433220198444623434
+    second: Trees, stumps and bushes v2_15
+  - first:
+      213: -9031634516553397989
+    second: Trees, stumps and bushes v2_16
+  - first:
+      213: -889231467741931485
+    second: Trees, stumps and bushes v2_17
+  - first:
+      213: -7843785602379611133
+    second: Trees, stumps and bushes v2_18
+  - first:
+      213: -1643284994971525322
+    second: Trees, stumps and bushes v2_19
+  - first:
+      213: 147251455926624584
+    second: Trees, stumps and bushes v2_20
+  - first:
+      213: 2330213914499141897
+    second: Trees, stumps and bushes v2_21
+  - first:
+      213: 6373614825945791549
+    second: Trees, stumps and bushes v2_22
+  - first:
+      213: -395634844767201999
+    second: Trees, stumps and bushes v2_23
+  - first:
+      213: -761894047815576324
+    second: Trees, stumps and bushes v2_24
+  - first:
+      213: 9175473865926228708
+    second: Trees, stumps and bushes v2_25
+  - first:
+      213: -6675746893526838880
+    second: Trees, stumps and bushes v2_26
+  - first:
+      213: 5131299268532580538
+    second: Trees, stumps and bushes v2_27
+  - first:
+      213: -4052659334694873580
+    second: Trees, stumps and bushes v2_28
+  - first:
+      213: -2576772144238203822
+    second: Trees, stumps and bushes v2_29
+  - first:
+      213: 3669910698521620204
+    second: Trees, stumps and bushes v2_30
+  - first:
+      213: -3797447138228684702
+    second: Trees, stumps and bushes v2_31
+  - first:
+      213: -8687767532498954356
+    second: Trees, stumps and bushes v2_32
+  - first:
+      213: -3396266523914877293
+    second: Trees, stumps and bushes v2_33
+  - first:
+      213: -9121352000770953901
+    second: Trees, stumps and bushes v2_34
+  - first:
+      213: 6401507297319289315
+    second: Trees, stumps and bushes v2_35
+  - first:
+      213: -2582143252509422149
+    second: Trees, stumps and bushes v2_36
+  - first:
+      213: -2080601574717055088
+    second: Trees, stumps and bushes v2_37
+  - first:
+      213: -8287287162980388966
+    second: Trees, stumps and bushes v2_38
+  - first:
+      213: 5370770808718362256
+    second: Trees, stumps and bushes v2_39
+  - first:
+      213: -7795248050156675400
+    second: Trees, stumps and bushes v2_40
+  - first:
+      213: -1537699124627482517
+    second: Trees, stumps and bushes v2_41
+  - first:
+      213: 7921257850717547093
+    second: Trees, stumps and bushes v2_42
+  - first:
+      213: -1635531710276135265
+    second: Trees, stumps and bushes v2_43
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: p2_oak_giant
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 80
+        width: 44
+        height: 48
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 892187d110bd597469f1b7957af49ca3
+      internalID: 433549528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: p2_oak_tall
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 82
+        width: 14
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a249a6a4d6002845ad481ea368a0bf9
+      internalID: -393349994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: p2_oak_apple
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 17
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3267a0edfb47b9440a52ea5b2cea3313
+      internalID: 1793120538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: p2_oak_orange
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 17
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1744ea1f836963546836be1822f6aa63
+      internalID: 1014866618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: p2_oak_pear
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 17
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb1551c16a97f4349ba02d5c077cf3d9
+      internalID: -164879107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: p2_oak_peach
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 17
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0.15}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0c6933427c454341a53bb4f2cd8408c
+      internalID: -2010203649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: p2_stump_oak
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 2
+        width: 10
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: 0.556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9c66b5336524e44bbc51169f3b88a40
+      internalID: 1492591319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4a8cfc671012fd048914a280b2400024
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Trees, stumps and bushes v2_0: 3128478705714098976
+      Trees, stumps and bushes v2_1: 8489060286172067861
+      Trees, stumps and bushes v2_10: 4212471275057705372
+      Trees, stumps and bushes v2_11: -49853601452053041
+      Trees, stumps and bushes v2_12: -9064281236261196348
+      Trees, stumps and bushes v2_13: 6364599057450559764
+      Trees, stumps and bushes v2_14: 7522494063116525456
+      Trees, stumps and bushes v2_15: -1433220198444623434
+      Trees, stumps and bushes v2_16: -9031634516553397989
+      Trees, stumps and bushes v2_17: -889231467741931485
+      Trees, stumps and bushes v2_18: -7843785602379611133
+      Trees, stumps and bushes v2_19: -1643284994971525322
+      Trees, stumps and bushes v2_2: 4103618100243859917
+      Trees, stumps and bushes v2_20: 147251455926624584
+      Trees, stumps and bushes v2_21: 2330213914499141897
+      Trees, stumps and bushes v2_22: 6373614825945791549
+      Trees, stumps and bushes v2_23: -395634844767201999
+      Trees, stumps and bushes v2_24: -761894047815576324
+      Trees, stumps and bushes v2_25: 9175473865926228708
+      Trees, stumps and bushes v2_26: -6675746893526838880
+      Trees, stumps and bushes v2_27: 5131299268532580538
+      Trees, stumps and bushes v2_28: -4052659334694873580
+      Trees, stumps and bushes v2_29: -2576772144238203822
+      Trees, stumps and bushes v2_3: -5865426290923149820
+      Trees, stumps and bushes v2_30: 3669910698521620204
+      Trees, stumps and bushes v2_31: -3797447138228684702
+      Trees, stumps and bushes v2_32: -8687767532498954356
+      Trees, stumps and bushes v2_33: -3396266523914877293
+      Trees, stumps and bushes v2_34: -9121352000770953901
+      Trees, stumps and bushes v2_35: 6401507297319289315
+      Trees, stumps and bushes v2_36: -2582143252509422149
+      Trees, stumps and bushes v2_37: -2080601574717055088
+      Trees, stumps and bushes v2_38: -8287287162980388966
+      Trees, stumps and bushes v2_39: 5370770808718362256
+      Trees, stumps and bushes v2_4: -1857491210380713501
+      Trees, stumps and bushes v2_40: -7795248050156675400
+      Trees, stumps and bushes v2_41: -1537699124627482517
+      Trees, stumps and bushes v2_42: 7921257850717547093
+      Trees, stumps and bushes v2_43: -1635531710276135265
+      Trees, stumps and bushes v2_5: 509929010327197913
+      Trees, stumps and bushes v2_6: -7653795218869659092
+      Trees, stumps and bushes v2_7: -7461928362730483864
+      Trees, stumps and bushes v2_8: -5920580490567960842
+      Trees, stumps and bushes v2_9: 39140470914123622
+      p2_oak_apple: 1793120538
+      p2_oak_apple_v2: -1561380856
+      p2_oak_giant: 433549528
+      p2_oak_orange: 1014866618
+      p2_oak_peach: -2010203649
+      p2_oak_pear: -164879107
+      p2_oak_tall: -393349994
+      p2_stump_oak: 1492591319
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

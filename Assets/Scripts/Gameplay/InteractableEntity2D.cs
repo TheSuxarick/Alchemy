@@ -14,8 +14,17 @@ namespace Alchemy.Gameplay
         public bool isFlammable = true;
         public bool isShatterable = true;
         public float durability = 45f;
+        public bool sortByY = true;
+
+        [Header("Tree Fall Animation")]
+        public bool fallOnDestroy = false;
+        public Sprite[] fallFrames;
+        public float fallFps = 12f;
+        public bool leaveStumpAfterFall = true;
+        public GameObject stumpPrefab;
 
         private SpriteRenderer _sr;
+        private Animator _animator;
         private Texture2D _runtimeTex;
         private Color[] _originalPixels;
         private Color[] _workingPixels;
@@ -26,6 +35,16 @@ namespace Alchemy.Gameplay
         private bool _isBurning;
         private float _burnTimeRemaining;
         private float _pixelStepTimer;
+
+        // Tree fall state (either sprite-based 13-frame fall or procedural 90-degree tip-over)
+        private bool _isFalling;
+        private bool _hasFallen;
+        private float _fallTimer;
+        private int _fallFrameIndex;
+        private float _procFallDir = 1f;
+        private float _procFallAngle;
+        private float _procFallSpeed;
+        private float _procFadeTimer;
 
         // Stacking Wetness (0..1+) -> deeper blue tint & buffs Lightning damage/shatter
         private float _wetLevel;
@@ -40,11 +59,38 @@ namespace Alchemy.Gameplay
         private void Awake()
         {
             _sr = GetComponent<SpriteRenderer>();
+            _animator = GetComponent<Animator>();
+            UpdateYSortingOrder();
         }
+
+        private void Start()
+        {
+            // Desync tree/prop idle wind animations so nearby trees sway naturally instead of in lockstep
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+            {
+                _animator.Play(0, 0, Random.value);
+            }
+        }
+
+        private void UpdateYSortingOrder()
+        {
+            if (sortByY && _sr != null)
+            {
+                _sr.sortingOrder = Mathf.RoundToInt(-transform.position.y * 10f);
+            }
+        }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (_sr == null) _sr = GetComponent<SpriteRenderer>();
+            UpdateYSortingOrder();
+        }
+#endif
 
         public void ApplySpellHit(SpellData spell, Vector2 hitDir, float boostMultiplier)
         {
-            if (spell == null) return;
+            if (spell == null || _isFalling || _hasFallen) return;
             if (_sr == null) _sr = GetComponent<SpriteRenderer>();
 
             SpellAttributeFlags attrs = spell.GetEffectiveAttributes();
@@ -100,18 +146,26 @@ namespace Alchemy.Gameplay
                 }
             }
 
-            // 4. Lightning / Earth -> Shatter objects! (Wetness heavily amplifies Lightning shatter!)
+            // 4. Lightning / Earth / Heavy Air -> Shatter or Fall trees! (Wetness amplifies Lightning shatter!)
             bool isLightning = (attrs & SpellAttributeFlags.LightningShock) != 0;
             bool isEarth = (attrs & SpellAttributeFlags.EarthHeavy) != 0;
-            if (isShatterable && (isLightning || isEarth))
+            bool isAir = (attrs & SpellAttributeFlags.AirKnockback) != 0;
+            if (isShatterable && (isLightning || isEarth || (fallOnDestroy && isAir)))
             {
                 float wetLightningBonus = isLightning ? (1f + _wetLevel * 1.75f) : 1f;
-                float shatterDamage = spell.baseDamage * boost * 1.4f * wetLightningBonus;
+                float mult = isEarth ? 1.4f : (isLightning ? 1.4f * wetLightningBonus : 0.65f);
+                float shatterDamage = spell.baseDamage * boost * mult;
                 durability -= shatterDamage;
 
                 if (durability <= 0f)
                 {
                     AudioManager.Instance.PlaySfx("env_rock_crack", 0.85f, 0.08f);
+                    if (fallOnDestroy && !isLightning)
+                    {
+                        BeginTreeFall(normDir);
+                        return;
+                    }
+
                     PixelShatterVfx.Spawn(_sr, normDir, isLightning);
                     Destroy(gameObject);
                     return;
@@ -126,9 +180,46 @@ namespace Alchemy.Gameplay
             spell.OnCustomHit(gameObject, normDir, boost);
         }
 
+        private void BeginTreeFall(Vector2 hitDir)
+        {
+            _isFalling = true;
+            _isBurning = false;
+            _fallTimer = 0f;
+            _fallFrameIndex = 0;
+
+            if (_animator != null) _animator.enabled = false;
+            var col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = false;
+
+            if (fallFrames != null && fallFrames.Length > 0 && _sr != null)
+            {
+                // Original fall sheets tip to the LEFT; flipX when hit from left-to-right so it falls RIGHT
+                _sr.flipX = hitDir.x > 0.05f;
+                transform.localRotation = Quaternion.identity;
+                _sr.color = Color.white;
+                _sr.sprite = fallFrames[0];
+            }
+            else
+            {
+                // Procedural fall direction (rotate clockwise for right fall, counter-clockwise for left fall)
+                _procFallDir = hitDir.x >= 0f ? -1f : 1f;
+                _procFallAngle = _swayAngle;
+                _procFallSpeed = 40f;
+                _procFadeTimer = 0f;
+            }
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
+
+            if (_hasFallen) return;
+
+            if (_isFalling)
+            {
+                UpdateTreeFall(dt);
+                return;
+            }
 
             // 1. Sliding knockback physics for thrown rocks / movable props
             if (canBePushed && _knockbackVel.sqrMagnitude > 0.01f)
@@ -206,9 +297,83 @@ namespace Alchemy.Gameplay
             }
         }
 
+        private void UpdateTreeFall(float dt)
+        {
+            // Mode A: Native 13-frame Sprout Lands fall animation (leaves a stump on the last frame)
+            if (fallFrames != null && fallFrames.Length > 0 && _sr != null)
+            {
+                _fallTimer += dt;
+                float frameDur = 1f / Mathf.Max(4f, fallFps);
+                int idx = Mathf.FloorToInt(_fallTimer / frameDur);
+                if (idx >= fallFrames.Length)
+                {
+                    _isFalling = false;
+                    _hasFallen = true;
+                    if (leaveStumpAfterFall && stumpPrefab != null)
+                    {
+                        Instantiate(stumpPrefab, transform.position, Quaternion.identity, transform.parent);
+                        Destroy(gameObject);
+                    }
+                    else if (leaveStumpAfterFall)
+                    {
+                        _sr.sprite = fallFrames[fallFrames.Length - 1];
+                        _sr.sortingOrder = -9000;
+                    }
+                    else
+                    {
+                        Destroy(gameObject);
+                    }
+                    return;
+                }
+
+                if (idx != _fallFrameIndex)
+                {
+                    _fallFrameIndex = idx;
+                    _sr.sprite = fallFrames[idx];
+                }
+                return;
+            }
+
+            // Mode B: Smooth procedural 88-degree gravity tip-over for Giant / Tall / Fruit trees
+            if (Mathf.Abs(_procFallAngle) < 88f)
+            {
+                _procFallSpeed += 420f * dt;
+                _procFallAngle += _procFallDir * _procFallSpeed * dt;
+                if (Mathf.Abs(_procFallAngle) >= 88f)
+                {
+                    _procFallAngle = _procFallDir * 88f;
+                }
+                transform.localRotation = Quaternion.Euler(0f, 0f, _procFallAngle);
+            }
+            else
+            {
+                _procFadeTimer += dt;
+                float alpha = 1f - Mathf.Clamp01(_procFadeTimer / 0.45f);
+                if (_sr != null)
+                {
+                    Color c = _sr.color;
+                    _sr.color = new Color(c.r, c.g, c.b, alpha);
+                }
+                if (_procFadeTimer >= 0.45f)
+                {
+                    if (leaveStumpAfterFall && stumpPrefab != null)
+                    {
+                        Instantiate(stumpPrefab, transform.position, Quaternion.identity, transform.parent);
+                    }
+                    Destroy(gameObject);
+                }
+            }
+        }
+
         private void EnsureRuntimeBurnTexture()
         {
             if (_runtimeTex != null || _sr == null || _sr.sprite == null) return;
+
+            // Pause Animator while burning so it doesn't overwrite the burning pixel texture every frame
+            if (_animator != null && _animator.enabled)
+            {
+                _animator.enabled = false;
+            }
 
             Sprite s = _sr.sprite;
             Texture2D srcTex = s.texture;

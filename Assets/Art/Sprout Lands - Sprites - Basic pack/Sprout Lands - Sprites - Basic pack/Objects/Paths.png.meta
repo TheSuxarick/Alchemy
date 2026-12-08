@@ -45,7 +45,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -58,7 +58,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -72,12 +72,14 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
+  spriteTessellationMethod: 0
   spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
@@ -96,7 +98,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -134,177 +136,353 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Paths_0
+      name: WoodPath_0_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 20
-        width: 32
-        height: 41
+        y: 48
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: d5f12fcd5e135d8c0800000000000000
-      internalID: -3975216232760467619
+      spriteID: f3223ae51c33c5f41847fb588e821e2b
+      internalID: -2134312793
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Paths_1
+      name: WoodPath_1_0
       rect:
         serializedVersion: 2
-        x: 18
+        x: 16
+        y: 48
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 570e37ed30f321a40a37f3769c1d8c67
+      internalID: 652181675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_2_0
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 48
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4682706c8e637dd409787df9a8b204eb
+      internalID: 231634214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_3_0
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 48
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c7afb4a997e41343b35105a2a2342db
+      internalID: -511216358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_0_1
+      rect:
+        serializedVersion: 2
+        x: 0
         y: 32
-        width: 10
-        height: 7
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 18fecfb78c67f2ae0800000000000000
-      internalID: -1571907141483303039
+      spriteID: 2469d255d17454a41bef152037872d50
+      internalID: -1575596335
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Paths_2
+      name: WoodPath_1_1
       rect:
         serializedVersion: 2
-        x: 31
-        y: 36
-        width: 7
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8c349658576204c30800000000000000
-      internalID: 4341512326976455624
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Paths_3
-      rect:
-        serializedVersion: 2
-        x: 33
+        x: 16
         y: 32
-        width: 11
-        height: 8
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 19c59381062416480800000000000000
-      internalID: -8907765607471424367
+      spriteID: 839926fdf52107f4eb26ae3d200ba974
+      internalID: -1602123997
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Paths_4
+      name: WoodPath_2_1
       rect:
         serializedVersion: 2
-        x: 19
-        y: 25
-        width: 11
-        height: 8
+        x: 32
+        y: 32
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: e64d2404232201a70800000000000000
-      internalID: 8795567671476409454
+      spriteID: fad092000452cf4499420dbf7c4cf831
+      internalID: -742481023
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Paths_5
+      name: WoodPath_3_1
       rect:
         serializedVersion: 2
-        x: 19
-        y: 1
-        width: 17
-        height: 28
+        x: 48
+        y: 32
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 98769a982718cdef0800000000000000
-      internalID: -82048364263676023
+      spriteID: db64bec048a41b04e803e3d7144dcff3
+      internalID: -927640758
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Paths_6
+      name: WoodPath_0_2
       rect:
         serializedVersion: 2
-        x: 31
-        y: 20
-        width: 8
-        height: 11
+        x: 0
+        y: 16
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b59fd82d5f63f93d0800000000000000
-      internalID: -3197776780982355621
+      spriteID: 065c37d6410c5af4b876518d7ef39d50
+      internalID: -760278716
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Paths_7
+      name: WoodPath_1_2
       rect:
         serializedVersion: 2
-        x: 35
+        x: 16
+        y: 16
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c6e3a908f6857c4887afba818911187
+      internalID: -771040879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_2_2
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 16
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fab0224d1ad9fa49b711621419e1d5a
+      internalID: -363234183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_3_2
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 16
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a40fe172e87514947b4412202c05cb0d
+      internalID: 1132138285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_0_3
+      rect:
+        serializedVersion: 2
+        x: 0
         y: 0
-        width: 25
-        height: 33
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 964c066c6a6cab9a0800000000000000
-      internalID: -6216437916036447127
+      spriteID: b9302a34997f0174cbde6e8bae7c41e4
+      internalID: 738803168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_1_3
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0cb539a1612882438692f4c02ccd9b9
+      internalID: 972954693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_2_3
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68071c37f8d3514479a404e23152723b
+      internalID: 1218562689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodPath_3_3
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa9f499cd27cc7544871326bfe035ecf
+      internalID: 305511924
       vertices: []
       indices: 
       edges: []
@@ -313,7 +491,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 6ccf1a9788cb72945aac82f2ae88359a
     internalID: 0
     vertices: []
     indices: 
@@ -331,6 +509,22 @@ TextureImporter:
       Paths_5: -82048364263676023
       Paths_6: -3197776780982355621
       Paths_7: -6216437916036447127
+      WoodPath_0_0: -2134312793
+      WoodPath_0_1: -1575596335
+      WoodPath_0_2: -760278716
+      WoodPath_0_3: 738803168
+      WoodPath_1_0: 652181675
+      WoodPath_1_1: -1602123997
+      WoodPath_1_2: -771040879
+      WoodPath_1_3: 972954693
+      WoodPath_2_0: 231634214
+      WoodPath_2_1: -742481023
+      WoodPath_2_2: -363234183
+      WoodPath_2_3: 1218562689
+      WoodPath_3_0: -511216358
+      WoodPath_3_1: -927640758
+      WoodPath_3_2: 1132138285
+      WoodPath_3_3: 305511924
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

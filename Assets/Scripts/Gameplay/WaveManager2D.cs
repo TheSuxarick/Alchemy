@@ -37,8 +37,18 @@ namespace Alchemy.Gameplay
         private GUIStyle _bannerTitleStyle;
         private GUIStyle _bannerSubStyle;
 
+        private bool _started;
+
+        private void Start()
+        {
+            // Hand-built worlds have no procedural generator to call Initialize().
+            if (!_started) Initialize(mapWidthTiles, mapHeightTiles, bossGladeCenter);
+        }
+
         public void Initialize(int widthTiles, int heightTiles, Vector2 gladeCenter)
         {
+            if (_started) return;
+            _started = true;
             mapWidthTiles = widthTiles;
             mapHeightTiles = heightTiles;
             bossGladeCenter = gladeCenter;
@@ -308,6 +318,9 @@ namespace Alchemy.Gameplay
 
         private void OnGUI()
         {
+            // IMGUI draws above uGUI, so hide the wave HUD while a menu is open.
+            if (Time.timeScale == 0f) return;
+
             EnsureStyles();
             DrawWaveHud();
             DrawAnnouncementBanner();

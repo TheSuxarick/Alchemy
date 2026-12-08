@@ -64,7 +64,7 @@ public class PauseMenuController : MonoBehaviour
         }
         if (fullscreenToggle != null)
         {
-            fullscreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
+            fullscreenToggle.SetIsOnWithoutNotify(GameSettings.Fullscreen);
             fullscreenToggle.onValueChanged.AddListener(OnFullscreenChanged);
         }
         if (root != null) root.SetActive(false);
@@ -79,6 +79,8 @@ public class PauseMenuController : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
+        // The grimoire owns Esc while it is open (and on the frame it closes).
+        if (GrimoireController.IsOpen || GrimoireController.ClosedFrame == Time.frameCount) return;
 
         if (!_paused)
         {
@@ -214,5 +216,5 @@ public class PauseMenuController : MonoBehaviour
         if (volumeValue != null) volumeValue.text = Mathf.RoundToInt(v * 100f).ToString();
     }
 
-    private static void OnFullscreenChanged(bool on) => Screen.fullScreen = on;
+    private static void OnFullscreenChanged(bool on) => GameSettings.Fullscreen = on;
 }
