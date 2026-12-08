@@ -276,19 +276,6 @@ namespace Alchemy.Gameplay
             {
                 _footstepTimer = 0.05f;
             }
-            else if (_moveInput.sqrMagnitude > 0.04f)
-            {
-                _footstepTimer -= dt;
-                if (_footstepTimer <= 0f)
-                {
-                    _footstepTimer = 0.28f;
-                    AudioManager.Instance.PlaySfx("player_step", 0.38f, 0.12f);
-                }
-            }
-            else
-            {
-                _footstepTimer = 0.05f;
-            }
 
             UpdateVisualsAndWandAim(dt);
         }
