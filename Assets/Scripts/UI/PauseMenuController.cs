@@ -1,9 +1,9 @@
 using System;
 using Alchemy.Audio;
+using Alchemy.Input;
 using Alchemy.SpellDrawing;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -48,6 +48,7 @@ public class PauseMenuController : MonoBehaviour
     [SerializeField] private string mainMenuScene = "MainMenu";
 
     private SpellDrawingController _spells;
+    private InputReader _input;
     private bool _paused;
     private bool _confirmingQuit;
 
@@ -70,25 +71,46 @@ public class PauseMenuController : MonoBehaviour
         if (root != null) root.SetActive(false);
     }
 
-    private void OnDestroy()
+    private void OnEnable()
     {
-        if (_paused) ApplyTime(false);
+        _input = InputReader.Instance;
+        _input.PausePressed += OnPausePressed;
+        _input.CancelPressed += OnCancelPressed;
     }
 
-    private void Update()
+    private void Start()
     {
-        var kb = Keyboard.current;
-        if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
-        // The grimoire owns Esc while it is open (and on the frame it closes).
-        if (GrimoireController.IsOpen || GrimoireController.ClosedFrame == Time.frameCount) return;
+        _input?.SetGameplayMode();
+    }
 
-        if (!_paused)
+    private void OnDisable()
+    {
+        if (_input != null)
         {
-            // Don't pause in the middle of drawing a rune (right mouse held = time-slow drawing).
-            if (Mouse.current != null && Mouse.current.rightButton.isPressed) return;
-            Pause();
+            _input.PausePressed -= OnPausePressed;
+            _input.CancelPressed -= OnCancelPressed;
         }
-        else if (mainPage.activeSelf) Resume();
+    }
+
+    private void OnDestroy()
+    {
+        if (_paused)
+        {
+            ApplyTime(false);
+            _input?.SetGameplayMode();
+        }
+    }
+
+    private void OnPausePressed()
+    {
+        if (_paused || GrimoireController.IsOpen) return;
+        Pause();
+    }
+
+    private void OnCancelPressed()
+    {
+        if (!_paused || GrimoireController.IsOpen) return;
+        if (mainPage.activeSelf) Resume();
         else ShowMain();
     }
 
@@ -99,6 +121,7 @@ public class PauseMenuController : MonoBehaviour
         RefreshLoadedCard();
         SetPage(mainPage);
         ApplyTime(true);
+        _input?.SetUIMode();
         AudioManager.Instance.PlayUi("ui_pause");
     }
 
@@ -107,6 +130,7 @@ public class PauseMenuController : MonoBehaviour
         _paused = false;
         root.SetActive(false);
         ApplyTime(false);
+        _input?.SetGameplayMode();
         AudioManager.Instance.PlayUi("ui_resume");
     }
 

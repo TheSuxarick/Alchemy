@@ -1,7 +1,7 @@
 using Alchemy.Audio;
+using Alchemy.Input;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>The settings spellbook on the main menu. Opened by the Options button; Esc or Back closes it.</summary>
@@ -37,6 +37,7 @@ public class SettingsController : MonoBehaviour
     private static readonly Color TabHover = new Color(0.23f, 0.16f, 0.29f, 0.08f);
 
     private BookPageTurn _turn;
+    private InputReader _input;
 
     private void Awake()
     {
@@ -64,9 +65,15 @@ public class SettingsController : MonoBehaviour
         root.SetActive(false);
     }
 
-    private void Update()
+    private void OnEnable()
     {
-        if (root.activeSelf && !_turn.IsTurning && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        _input = InputReader.Instance;
+        _input.CancelPressed += OnCancelPressed;
+    }
+
+    private void OnCancelPressed()
+    {
+        if (root.activeSelf && !_turn.IsTurning)
         {
             Click();
             Close();

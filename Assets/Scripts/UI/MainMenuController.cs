@@ -1,4 +1,5 @@
 using Alchemy.Audio;
+using Alchemy.Input;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,6 +11,11 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private string spellPracticeScene = "";
     [Tooltip("Fallback only: Options opens the SettingsController in this scene when there is one.")]
     [SerializeField] private string optionsScene = "";
+
+    private void Start()
+    {
+        InputReader.Instance.SetUIMode();
+    }
 
     public void Play()
     {

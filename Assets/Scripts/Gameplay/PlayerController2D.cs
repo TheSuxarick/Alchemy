@@ -1,7 +1,7 @@
 using Alchemy.Audio;
+using Alchemy.Input;
 using Alchemy.SpellDrawing;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
 
 namespace Alchemy.Gameplay
@@ -62,12 +62,33 @@ namespace Alchemy.Gameplay
         private float _footstepTimer;
         private float _invincibilityTimer;
         private Vector2 _damageKnockbackVel;
+        private InputReader _input;
+        private bool _dashRequested;
 
         public bool IsDashing => _dashTimeRemaining > 0f;
         public bool IsSwimming => _isSwimming;
         public bool IsInvincible => IsDashing || _invincibilityTimer > 0f;
         public float DashCooldownNormalized => dashCooldown > 0f ? Mathf.Clamp01(_dashCooldownRemaining / dashCooldown) : 0f;
         public Vector3 WandTipWorldPosition => _wandTip != null ? _wandTip.position : transform.position;
+
+        private void OnEnable()
+        {
+            _input = InputReader.Instance;
+            _input.DashPressed += OnDashPressed;
+        }
+
+        private void OnDisable()
+        {
+            if (_input != null)
+            {
+                _input.DashPressed -= OnDashPressed;
+            }
+        }
+
+        private void OnDashPressed()
+        {
+            _dashRequested = true;
+        }
 
         private void Awake()
         {
@@ -191,7 +212,10 @@ namespace Alchemy.Gameplay
 
         private void Update()
         {
-            ReadMovementAndDashInput(out Vector2 move, out bool dashPressed);
+            //Vector2 move = _input != null ? _input.Move : Vector2.zero;
+            Vector2 move = _input.Move;
+            bool dashPressed = _dashRequested;
+            _dashRequested = false;
             _moveInput = move.sqrMagnitude > 1f ? move.normalized : move;
 
             float dt = Time.deltaTime;
@@ -504,15 +528,7 @@ namespace Alchemy.Gameplay
 
         public Vector3 GetMouseWorldPosition()
         {
-            Vector2 screenPos;
-            if (Mouse.current != null)
-            {
-                screenPos = Mouse.current.position.ReadValue();
-            }
-            else
-            {
-                screenPos = Input.mousePosition;
-            }
+            Vector2 screenPos = _input != null ? _input.PointerScreenPosition : InputReader.Instance.PointerScreenPosition;
 
             Camera cam = Camera.main;
             if (cam == null) return transform.position + Vector3.right;
@@ -520,28 +536,6 @@ namespace Alchemy.Gameplay
             Vector3 world = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
             world.z = 0f;
             return world;
-        }
-
-        private static void ReadMovementAndDashInput(out Vector2 move, out bool dashPressed)
-        {
-            move = Vector2.zero;
-            dashPressed = false;
-
-            if (Keyboard.current != null)
-            {
-                var kb = Keyboard.current;
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.y += 1f;
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.y -= 1f;
-                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1f;
-                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1f;
-
-                dashPressed = kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame;
-                return;
-            }
-
-            move.x = Input.GetAxisRaw("Horizontal");
-            move.y = Input.GetAxisRaw("Vertical");
-            dashPressed = Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift);
         }
 
         private static Sprite CreateAlchemistPixelSprite()

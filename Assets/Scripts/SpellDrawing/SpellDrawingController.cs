@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using Alchemy.Audio;
 using Alchemy.Gameplay;
+using Alchemy.Input;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace Alchemy.SpellDrawing
 {
@@ -50,6 +50,28 @@ namespace Alchemy.SpellDrawing
         private GUIStyle _liveCursorStyle;
         private GUIStyle _chargeCountStyle;
         private GUIStyle _pillLabelStyle;
+        private InputReader _input;
+        private bool _castDownBuffered;
+        private bool _castUpBuffered;
+
+        private void OnEnable()
+        {
+            _input = InputReader.Instance;
+            _input.CastStarted += OnCastStarted;
+            _input.CastCanceled += OnCastCanceled;
+            _input.DrawCanceled += OnDrawCanceled;
+        }
+
+        private void OnCastStarted() => _castDownBuffered = true;
+        private void OnCastCanceled() => _castUpBuffered = true;
+
+        private void OnDrawCanceled()
+        {
+            if (_isTimeSlowActive && _input != null && _input.IsUIMode)
+            {
+                ExitTimeSlowMode();
+            }
+        }
 
         private void Awake()
         {
@@ -110,14 +132,21 @@ namespace Alchemy.SpellDrawing
         {
             // A menu (pause or grimoire) has frozen the game: no drawing or shooting, and
             // never let right-click time-slow un-freeze it.
-            if (Time.timeScale == 0f) return;
+            if (Time.timeScale == 0f || _input == null || _input.IsUIMode)
+            {
+                _castDownBuffered = false;
+                _castUpBuffered = false;
+                return;
+            }
 
-            ReadMouseState(
-                out Vector2 mouseGuiPos,
-                out bool rmbHeld,
-                out bool lmbDown,
-                out bool lmbHeld,
-                out bool lmbUp);
+            Vector2 screenPos = _input.PointerScreenPosition;
+            Vector2 mouseGuiPos = new Vector2(screenPos.x, Screen.height - screenPos.y);
+            bool rmbHeld = _input.IsDrawHeld;
+            bool lmbDown = _castDownBuffered;
+            _castDownBuffered = false;
+            bool lmbHeld = _input.IsCastHeld;
+            bool lmbUp = _castUpBuffered;
+            _castUpBuffered = false;
 
             // 1. Right-Click Time-Slow State (Multi-stroke rune drawing)
             if (rmbHeld)
@@ -194,6 +223,17 @@ namespace Alchemy.SpellDrawing
 
         private void OnDisable()
         {
+            if (_input != null)
+            {
+                _input.CastStarted -= OnCastStarted;
+                _input.CastCanceled -= OnCastCanceled;
+                _input.DrawCanceled -= OnDrawCanceled;
+            }
+
+            _castDownBuffered = false;
+            _castUpBuffered = false;
+            _isTimeSlowActive = false;
+            _isDrawingStroke = false;
             Time.timeScale = 1f;
             Time.fixedDeltaTime = 0.02f;
             AudioManager.Instance.SetTimeSlowDuck(false);
@@ -351,32 +391,6 @@ namespace Alchemy.SpellDrawing
                 list.Add(new Vector2(guiPoints[i].x, h - guiPoints[i].y));
             }
             return list;
-        }
-
-        private static void ReadMouseState(
-            out Vector2 guiPos,
-            out bool rmbHeld,
-            out bool lmbDown,
-            out bool lmbHeld,
-            out bool lmbUp)
-        {
-            if (Mouse.current != null)
-            {
-                Vector2 screenPos = Mouse.current.position.ReadValue();
-                guiPos = new Vector2(screenPos.x, Screen.height - screenPos.y);
-                rmbHeld = Mouse.current.rightButton.isPressed;
-                lmbDown = Mouse.current.leftButton.wasPressedThisFrame;
-                lmbHeld = Mouse.current.leftButton.isPressed;
-                lmbUp = Mouse.current.leftButton.wasReleasedThisFrame;
-                return;
-            }
-
-            Vector3 legacyPos = Input.mousePosition;
-            guiPos = new Vector2(legacyPos.x, Screen.height - legacyPos.y);
-            rmbHeld = Input.GetMouseButton(1);
-            lmbDown = Input.GetMouseButtonDown(0);
-            lmbHeld = Input.GetMouseButton(0);
-            lmbUp = Input.GetMouseButtonUp(0);
         }
 
         private void ShowBanner(string text, Color color, float duration)

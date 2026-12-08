@@ -1,7 +1,7 @@
 using System;
+using Alchemy.Input;
 using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
@@ -28,9 +28,6 @@ public class GrimoireController : MonoBehaviour
 
     /// <summary>True while the book is open, so other menus can ignore input.</summary>
     public static bool IsOpen { get; private set; }
-
-    /// <summary>Frame the book last closed on, so the same Esc press doesn't also open the pause menu.</summary>
-    public static int ClosedFrame { get; private set; } = -1;
 
     [Header("Book")]
     [SerializeField] private GameObject root;
@@ -65,12 +62,12 @@ public class GrimoireController : MonoBehaviour
     private static readonly Color PipEmpty = new Color32(0x6b, 0x4a, 0x2b, 0x40);
 
     private PauseMenuController _pauseMenu;
+    private InputReader _input;
     private int _spread;
 
     private void Awake()
     {
         IsOpen = false;
-        ClosedFrame = -1;
         _pauseMenu = FindAnyObjectByType<PauseMenuController>();
 
         for (int i = 0; i < tabs.Length; i++)
@@ -86,27 +83,43 @@ public class GrimoireController : MonoBehaviour
         root.SetActive(false);
     }
 
+    private void OnEnable()
+    {
+        _input = InputReader.Instance;
+        _input.ToggleGrimoirePressed += OnToggleGrimoirePressed;
+        _input.CloseGrimoirePressed += OnCloseGrimoirePressed;
+        _input.CancelPressed += OnCancelPressed;
+    }
+
+    private void OnDisable()
+    {
+        if (_input != null)
+        {
+            _input.ToggleGrimoirePressed -= OnToggleGrimoirePressed;
+            _input.CloseGrimoirePressed -= OnCloseGrimoirePressed;
+            _input.CancelPressed -= OnCancelPressed;
+        }
+    }
+
     private void OnDestroy()
     {
         if (IsOpen) Close();
     }
 
-    private void Update()
+    private void OnToggleGrimoirePressed()
     {
-        var kb = Keyboard.current;
-        if (kb == null) return;
+        if (IsOpen || (_pauseMenu != null && _pauseMenu.IsPaused)) return;
+        Open();
+    }
 
-        if (IsOpen)
-        {
-            if (kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame) Close();
-        }
-        else if (kb.eKey.wasPressedThisFrame)
-        {
-            if (_pauseMenu != null && _pauseMenu.IsPaused) return;
-            // Don't open in the middle of drawing a rune.
-            if (Mouse.current != null && Mouse.current.rightButton.isPressed) return;
-            Open();
-        }
+    private void OnCloseGrimoirePressed()
+    {
+        if (IsOpen) Close();
+    }
+
+    private void OnCancelPressed()
+    {
+        if (IsOpen) Close();
     }
 
     public void Open()
@@ -115,15 +128,19 @@ public class GrimoireController : MonoBehaviour
         root.SetActive(true);
         Show(_spread);
         Time.timeScale = 0f;
+        _input?.SetUIMode();
     }
 
     public void Close()
     {
         IsOpen = false;
-        ClosedFrame = Time.frameCount;
         if (root != null) root.SetActive(false);
         Time.timeScale = 1f;
         Time.fixedDeltaTime = 0.02f;
+        if (_pauseMenu == null || !_pauseMenu.IsPaused)
+        {
+            _input?.SetGameplayMode();
+        }
     }
 
     public void Show(int spread)
