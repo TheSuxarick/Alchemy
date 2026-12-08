@@ -9,9 +9,8 @@ using UnityEditor.SceneManagement;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
-namespace Alchemy.EditorTools
+namespace Alchemy.Editor
 {
-    [InitializeOnLoad]
     public static class ArtAndAnimationSetup
     {
         private const string SproutCharSheetPath = "Assets/Art/Sprout Lands - Sprites - Basic pack/Sprout Lands - Sprites - Basic pack/Characters/Basic Charakter Spritesheet.png";
@@ -22,31 +21,7 @@ namespace Alchemy.EditorTools
         private const string SproutObjectsDest = "Assets/Resources/Environment/SproutProps.png";
         private const string SetupMarkerPath = "Assets/Resources/Animations/setup_v7.txt";
 
-        static ArtAndAnimationSetup()
-        {
-            EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
-
-            if (!File.Exists(SetupMarkerPath))
-            {
-                EditorApplication.delayCall += TryAutoRunInEditMode;
-            }
-        }
-
-        private static void OnPlayModeStateChanged(PlayModeStateChange state)
-        {
-            if (state == PlayModeStateChange.EnteredEditMode && !File.Exists(SetupMarkerPath))
-            {
-                EditorApplication.delayCall += TryAutoRunInEditMode;
-            }
-        }
-
-        private static void TryAutoRunInEditMode()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (File.Exists(SetupMarkerPath)) return;
-            RunFullSetup();
-        }
-
+        [MenuItem("Tools/Alchemy/Run Full Art & Animation Setup")]
         public static void RunFullSetup()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -75,21 +50,7 @@ namespace Alchemy.EditorTools
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
 
-            var worldGen = UnityEngine.Object.FindFirstObjectByType<SimpleWorldGenerator2D>();
-            if (worldGen != null)
-            {
-                if (worldGen.generateOnAwake)
-                {
-                    worldGen.GenerateWorld();
-                }
-                else
-                {
-                    worldGen.EnsureGroundExists();
-                }
-                EditorUtility.SetDirty(worldGen);
-            }
-
-            var player = UnityEngine.Object.FindFirstObjectByType<PlayerController2D>();
+            var player = UnityEngine.Object.FindAnyObjectByType<PlayerController2D>();
             if (player != null)
             {
                 player.BuildCharacterAndWandVisuals();

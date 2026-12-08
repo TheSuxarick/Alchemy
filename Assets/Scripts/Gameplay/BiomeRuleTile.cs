@@ -4,9 +4,8 @@ using UnityEngine.Tilemaps;
 namespace Alchemy.Gameplay
 {
     /// <summary>
-    /// Ground biome RuleTile that seamlessly connects with ANY other BiomeRuleTile
-    /// (e.g. Grass <-> Desert/Fall <-> Snow <-> BlueGrass) without leaving water seams between them,
-    /// while still drawing rounded shores where it borders empty space (Water).
+    /// Ground biome RuleTile that seamlessly connects with any other BiomeRuleTile
+    /// without leaving water seams between biomes, while drawing rounded shores along water.
     /// </summary>
     [CreateAssetMenu(fileName = "NewBiomeRuleTile", menuName = "Alchemy/Biome Rule Tile")]
     public class BiomeRuleTile : RuleTile

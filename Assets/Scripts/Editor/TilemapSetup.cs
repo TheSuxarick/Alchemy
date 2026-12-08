@@ -9,7 +9,7 @@ using UnityEditor.U2D.Sprites;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-namespace Alchemy.EditorTools
+namespace Alchemy.Editor
 {
     /// <summary>
     /// Imports ALL tilesets across all 3 Sprout Lands packs into clean, organized Tile Palettes:
@@ -966,12 +966,10 @@ namespace Alchemy.EditorTools
 
         private static void BuildSceneTilemaps(BiomeBrushes b)
         {
-            var oldWorldGen = UnityEngine.Object.FindAnyObjectByType<SimpleWorldGenerator2D>();
-            if (oldWorldGen != null)
+            GameObject legacyWorldMap = GameObject.Find("WorldMap");
+            if (legacyWorldMap != null)
             {
-                oldWorldGen.generateOnAwake = false;
-                oldWorldGen.gameObject.SetActive(false);
-                EditorUtility.SetDirty(oldWorldGen.gameObject);
+                UnityEngine.Object.DestroyImmediate(legacyWorldMap);
             }
 
             GameObject existingGrid = GameObject.Find("WorldGrid");

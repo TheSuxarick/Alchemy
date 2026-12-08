@@ -1,0 +1,29 @@
+{
+    "name": "Alchemy.Editor",
+    "rootNamespace": "Alchemy.Editor",
+    "references": [
+        "Alchemy.Core",
+        "Alchemy.Audio",
+        "Alchemy.Input",
+        "Alchemy.SpellDrawing",
+        "Alchemy.Gameplay",
+        "Alchemy.UI",
+        "Unity.2D.Tilemap.Extras",
+        "Unity.2D.Tilemap.Extras.Editor",
+        "Unity.2D.Tilemap.Editor",
+        "Unity.2D.Sprite.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

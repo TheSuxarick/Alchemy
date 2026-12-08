@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Alchemy.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,20 +8,22 @@ namespace Alchemy.Audio
 {
     /// <summary>
     /// Centralized audio manager handling pooled SFX playback, scene-aware looping music with
-    /// crossfades, time-slow music ducking, and persisted master volume.
+    /// crossfades, automatic rune time-slow ducking via <see cref="TimeScaleService"/>, and debounced volume persistence.
     /// </summary>
-    public class AudioManager : MonoBehaviour
+    public sealed class AudioManager : MonoBehaviour
     {
         public const string MasterVolumePrefsKey = "MasterVolume";
         public const string MusicVolumePrefsKey = "MusicVolume";
         public const string SfxVolumePrefsKey = "SfxVolume";
-        private const int SfxPoolSize = 14;
+
+        private const int SfxPoolSize = 16;
         private const float BaseMusicVolume = 0.42f;
         private const float TimeSlowDuckMultiplier = 0.35f;
 
         private static AudioManager _instance;
 
-        private readonly Dictionary<string, AudioClip> _clipCache = new Dictionary<string, AudioClip>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, AudioClip> _sfxKeyCache = new Dictionary<string, AudioClip>(32, StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, AudioClip> _musicKeyCache = new Dictionary<string, AudioClip>(8, StringComparer.OrdinalIgnoreCase);
         private readonly List<AudioSource> _sfxPool = new List<AudioSource>(SfxPoolSize);
         private int _nextPoolIndex;
 
@@ -49,6 +52,12 @@ namespace Alchemy.Audio
             }
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetDomainState()
+        {
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
         {
@@ -59,14 +68,14 @@ namespace Alchemy.Audio
         {
             if (_instance != null) return;
 
-            var existing = FindFirstObjectByType<AudioManager>();
+            var existing = FindAnyObjectByType<AudioManager>();
             if (existing != null)
             {
                 _instance = existing;
                 return;
             }
 
-            var go = new GameObject("AudioManager");
+            var go = new GameObject("[AudioManager]");
             DontDestroyOnLoad(go);
             _instance = go.AddComponent<AudioManager>();
         }
@@ -82,8 +91,7 @@ namespace Alchemy.Audio
             _instance = this;
             DontDestroyOnLoad(gameObject);
 
-            float savedVol = PlayerPrefs.GetFloat(MasterVolumePrefsKey, 1f);
-            AudioListener.volume = Mathf.Clamp01(savedVol);
+            AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolumePrefsKey, 1f));
             MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumePrefsKey, 1f));
             SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxVolumePrefsKey, 1f));
 
@@ -96,6 +104,7 @@ namespace Alchemy.Audio
             }
 
             SceneManager.sceneLoaded += OnSceneLoaded;
+            TimeScaleService.RuneTimeSlowChanged += SetTimeSlowDuck;
             UpdateMusicForScene(SceneManager.GetActiveScene().name);
         }
 
@@ -104,6 +113,7 @@ namespace Alchemy.Audio
             if (_instance == this)
             {
                 SceneManager.sceneLoaded -= OnSceneLoaded;
+                TimeScaleService.RuneTimeSlowChanged -= SetTimeSlowDuck;
                 _instance = null;
             }
         }
@@ -137,7 +147,10 @@ namespace Alchemy.Audio
         {
             float dt = Time.unscaledDeltaTime;
 
-            _duckMultiplier = Mathf.MoveTowards(_duckMultiplier, _targetDuckMultiplier, dt * 4.5f);
+            if (!Mathf.Approximately(_duckMultiplier, _targetDuckMultiplier))
+            {
+                _duckMultiplier = Mathf.MoveTowards(_duckMultiplier, _targetDuckMultiplier, dt * 4.5f);
+            }
 
             if (_musicFadeT < 1f)
             {
@@ -149,8 +162,20 @@ namespace Alchemy.Audio
             }
 
             float targetVol = BaseMusicVolume * _duckMultiplier * MusicVolume;
-            _musicPrimary.volume = targetVol * _musicFadeT;
-            _musicSecondary.volume = targetVol * (1f - _musicFadeT);
+            float primaryVol = targetVol * _musicFadeT;
+            if (!Mathf.Approximately(_musicPrimary.volume, primaryVol))
+            {
+                _musicPrimary.volume = primaryVol;
+            }
+
+            if (_musicSecondary.isPlaying)
+            {
+                float secondaryVol = targetVol * (1f - _musicFadeT);
+                if (!Mathf.Approximately(_musicSecondary.volume, secondaryVol))
+                {
+                    _musicSecondary.volume = secondaryVol;
+                }
+            }
         }
 
         public void SetMasterVolume(float volume)
@@ -158,21 +183,21 @@ namespace Alchemy.Audio
             float clamped = Mathf.Clamp01(volume);
             AudioListener.volume = clamped;
             PlayerPrefs.SetFloat(MasterVolumePrefsKey, clamped);
-            PlayerPrefs.Save();
+            PrefsSaveScheduler.MarkDirty();
         }
 
         public void SetMusicVolume(float volume)
         {
             MusicVolume = Mathf.Clamp01(volume);
             PlayerPrefs.SetFloat(MusicVolumePrefsKey, MusicVolume);
-            PlayerPrefs.Save();
+            PrefsSaveScheduler.MarkDirty();
         }
 
         public void SetSfxVolume(float volume)
         {
             SfxVolume = Mathf.Clamp01(volume);
             PlayerPrefs.SetFloat(SfxVolumePrefsKey, SfxVolume);
-            PlayerPrefs.Save();
+            PrefsSaveScheduler.MarkDirty();
         }
 
         public void SetTimeSlowDuck(bool active)
@@ -182,17 +207,16 @@ namespace Alchemy.Audio
 
         public void PlayMusic(string musicName)
         {
-            if (string.IsNullOrEmpty(musicName) || string.Equals(_currentMusicKey, musicName, StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrEmpty(musicName) ||
+                string.Equals(_currentMusicKey, musicName, StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
 
-            AudioClip clip = LoadClip($"Audio/Music/{musicName}");
+            AudioClip clip = LoadMusicClip(musicName);
             if (clip == null) return;
 
             _currentMusicKey = musicName;
-
-            // Swap primary & secondary so previous track fades out smoothly
             (_musicPrimary, _musicSecondary) = (_musicSecondary, _musicPrimary);
 
             _musicPrimary.clip = clip;
@@ -209,13 +233,13 @@ namespace Alchemy.Audio
         public void PlaySfx(string sfxName, float volume = 1f, float pitchJitter = 0.06f)
         {
             if (string.IsNullOrEmpty(sfxName)) return;
-            AudioClip clip = LoadClip($"Audio/SFX/{sfxName}");
+            AudioClip clip = LoadSfxClip(sfxName);
             PlaySfx(clip, volume, pitchJitter);
         }
 
         public void PlaySfx(AudioClip clip, float volume = 1f, float pitchJitter = 0.06f)
         {
-            if (clip == null || _sfxPool.Count == 0) return;
+            if (clip == null || _sfxPool.Count == 0 || SfxVolume <= 0.0001f) return;
 
             AudioSource src = AcquireSfxSource();
             src.pitch = pitchJitter > 0f ? 1f + UnityEngine.Random.Range(-pitchJitter, pitchJitter) : 1f;
@@ -224,30 +248,43 @@ namespace Alchemy.Audio
 
         private AudioSource AcquireSfxSource()
         {
-            for (int i = 0; i < _sfxPool.Count; i++)
+            int count = _sfxPool.Count;
+            for (int i = 0; i < count; i++)
             {
-                int idx = (_nextPoolIndex + i) % _sfxPool.Count;
+                int idx = (_nextPoolIndex + i) % count;
                 if (!_sfxPool[idx].isPlaying)
                 {
-                    _nextPoolIndex = (idx + 1) % _sfxPool.Count;
+                    _nextPoolIndex = (idx + 1) % count;
                     return _sfxPool[idx];
                 }
             }
 
             AudioSource fallback = _sfxPool[_nextPoolIndex];
-            _nextPoolIndex = (_nextPoolIndex + 1) % _sfxPool.Count;
+            _nextPoolIndex = (_nextPoolIndex + 1) % count;
             return fallback;
         }
 
-        private AudioClip LoadClip(string resourcePath)
+        private AudioClip LoadSfxClip(string sfxName)
         {
-            if (_clipCache.TryGetValue(resourcePath, out AudioClip cached))
+            if (_sfxKeyCache.TryGetValue(sfxName, out AudioClip cached))
             {
                 return cached;
             }
 
-            AudioClip loaded = Resources.Load<AudioClip>(resourcePath);
-            _clipCache[resourcePath] = loaded;
+            AudioClip loaded = Resources.Load<AudioClip>("Audio/SFX/" + sfxName);
+            _sfxKeyCache[sfxName] = loaded;
+            return loaded;
+        }
+
+        private AudioClip LoadMusicClip(string musicName)
+        {
+            if (_musicKeyCache.TryGetValue(musicName, out AudioClip cached))
+            {
+                return cached;
+            }
+
+            AudioClip loaded = Resources.Load<AudioClip>("Audio/Music/" + musicName);
+            _musicKeyCache[musicName] = loaded;
             return loaded;
         }
     }

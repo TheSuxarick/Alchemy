@@ -1,14 +1,14 @@
 using Alchemy.Audio;
+using Alchemy.Core;
 using Alchemy.Input;
 using Alchemy.SpellDrawing;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 namespace Alchemy.Gameplay
 {
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(CircleCollider2D))]
-    public class PlayerController2D : LivingEntity2D
+    public class PlayerController2D : LivingEntity2D, IDamageable
     {
         [Header("Combat")]
         public float invincibilityDuration = 0.85f;
@@ -25,7 +25,6 @@ namespace Alchemy.Gameplay
         [Tooltip("Multiplier for Dash speed when dashing inside water (swim surge).")]
         public float swimDashSpeedMultiplier = 0.68f;
 
-        // Runtime state
         private Rigidbody2D _rb;
         private SpriteRenderer _bodyRenderer;
         private Animator _bodyAnimator;
@@ -35,17 +34,17 @@ namespace Alchemy.Gameplay
         private Transform _wandTip;
         private SpriteRenderer _wandTipRenderer;
         private SpriteRenderer _wandGlowRenderer;
+
         private SpellDrawingController _spellController;
+        private WorldMapService _worldMap;
+        private Camera _mainCamera;
+        private InputReader _input;
 
         private static readonly int MoveXHash = Animator.StringToHash("MoveX");
         private static readonly int MoveYHash = Animator.StringToHash("MoveY");
         private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
         private static readonly int IsSwimmingHash = Animator.StringToHash("IsSwimming");
 
-        // Cached Tilemap layers for automatic water/bridge/ice detection
-        private Tilemap _waterTilemap;
-        private Tilemap _groundTilemap;
-        private Tilemap _bridgeTilemap;
         private bool _isInWater;
         private bool _isSwimming;
         private bool _startedDashOnLand;
@@ -62,7 +61,6 @@ namespace Alchemy.Gameplay
         private float _footstepTimer;
         private float _invincibilityTimer;
         private Vector2 _damageKnockbackVel;
-        private InputReader _input;
         private bool _dashRequested;
 
         public bool IsDashing => _dashTimeRemaining > 0f;
@@ -70,25 +68,6 @@ namespace Alchemy.Gameplay
         public bool IsInvincible => IsDashing || _invincibilityTimer > 0f;
         public float DashCooldownNormalized => dashCooldown > 0f ? Mathf.Clamp01(_dashCooldownRemaining / dashCooldown) : 0f;
         public Vector3 WandTipWorldPosition => _wandTip != null ? _wandTip.position : transform.position;
-
-        private void OnEnable()
-        {
-            _input = InputReader.Instance;
-            _input.DashPressed += OnDashPressed;
-        }
-
-        private void OnDisable()
-        {
-            if (_input != null)
-            {
-                _input.DashPressed -= OnDashPressed;
-            }
-        }
-
-        private void OnDashPressed()
-        {
-            _dashRequested = true;
-        }
 
         private void Awake()
         {
@@ -107,53 +86,91 @@ namespace Alchemy.Gameplay
             BuildCharacterAndWandVisuals();
         }
 
+        private void OnEnable()
+        {
+            _input = InputReader.Instance;
+            _input.DashPressed += OnDashPressed;
+            BindSpellController(_spellController);
+        }
+
         private void Start()
         {
-            _spellController = Object.FindAnyObjectByType<SpellDrawingController>();
-            CacheWorldTilemaps();
+            GameplayContext.EnsureForActiveScene();
         }
 
-        private void CacheWorldTilemaps()
+        private void OnDisable()
         {
-            var worldGrid = GameObject.Find("WorldGrid");
-            if (worldGrid == null) return;
-
-            Transform w = worldGrid.transform.Find("1_Water") ?? worldGrid.transform.Find("Water");
-            Transform g = worldGrid.transform.Find("2_Ground") ?? worldGrid.transform.Find("Ground");
-            Transform b = worldGrid.transform.Find("5_Bridges") ?? worldGrid.transform.Find("Bridges");
-
-            if (w != null) _waterTilemap = w.GetComponent<Tilemap>();
-            if (g != null) _groundTilemap = g.GetComponent<Tilemap>();
-            if (b != null) _bridgeTilemap = b.GetComponent<Tilemap>();
+            if (_input != null)
+            {
+                _input.DashPressed -= OnDashPressed;
+            }
+            UnbindSpellController();
         }
 
-        private bool IsPositionInWater(Vector2 worldPos)
+        public void InjectDependencies(Camera mainCamera, WorldMapService worldMap, SpellDrawingController spellController)
         {
-            if (_waterTilemap == null || _groundTilemap == null) return false;
+            _mainCamera = mainCamera;
+            _worldMap = worldMap;
+            BindSpellController(spellController);
+        }
 
-            Vector3Int cell = _groundTilemap.WorldToCell(new Vector3(worldPos.x, worldPos.y - 0.15f, 0f));
+        private void BindSpellController(SpellDrawingController controller)
+        {
+            if (controller == null) return;
+            if (_spellController == controller)
+            {
+                _spellController.SpellCastRequested -= OnSpellCastRequested;
+                _spellController.FeedbackRequested -= OnSpellFeedbackRequested;
+                _spellController.SpellCastRequested += OnSpellCastRequested;
+                _spellController.FeedbackRequested += OnSpellFeedbackRequested;
+                return;
+            }
 
-            // Standing on island Ground or Bridge -> NOT swimming
-            if (_groundTilemap.HasTile(cell)) return false;
-            if (_bridgeTilemap != null && _bridgeTilemap.HasTile(cell)) return false;
+            UnbindSpellController();
+            _spellController = controller;
+            _spellController.SpellCastRequested += OnSpellCastRequested;
+            _spellController.FeedbackRequested += OnSpellFeedbackRequested;
+        }
 
-            // Standing on Water tile (and NOT Ice!) -> Swimming!
-            TileBase waterTile = _waterTilemap.GetTile(cell);
-            if (waterTile == null) return false;
-            if (waterTile.name.IndexOf("ice", System.StringComparison.OrdinalIgnoreCase) >= 0) return false;
+        private void UnbindSpellController()
+        {
+            if (_spellController == null) return;
+            _spellController.SpellCastRequested -= OnSpellCastRequested;
+            _spellController.FeedbackRequested -= OnSpellFeedbackRequested;
+        }
 
-            return true;
+        private void OnSpellCastRequested(SpellCastPayload payload)
+        {
+            Vector3 spawnPos = WandTipWorldPosition;
+            Vector3 mouseWorld = GetMouseWorldPosition();
+            Vector2 dir = (Vector2)(mouseWorld - spawnPos);
+            SpellProjectile2D.SpawnFromSpell(spawnPos, dir, payload.Spell, payload.BoostMultiplier);
+        }
+
+        private void OnSpellFeedbackRequested(string text, Color color, float duration)
+        {
+            SpawnHeadPopup(text, color, 15);
+        }
+
+        private void OnDashPressed()
+        {
+            _dashRequested = true;
         }
 
         public void BuildCharacterAndWandVisuals()
         {
-            // Clear old procedural children if re-initialized
             for (int i = transform.childCount - 1; i >= 0; i--)
             {
-                DestroyImmediate(transform.GetChild(i).gameObject);
+                if (Application.isPlaying)
+                {
+                    Destroy(transform.GetChild(i).gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(transform.GetChild(i).gameObject);
+                }
             }
 
-            // 1. Visual Root (Sprout Lands Animator or fallback procedural sprite)
             var visualGo = new GameObject("VisualRoot");
             visualGo.transform.SetParent(transform, false);
             _visualRoot = visualGo.transform;
@@ -170,17 +187,15 @@ namespace Alchemy.Gameplay
 
                 if (wizardController.animationClips != null && wizardController.animationClips.Length > 0)
                 {
-                    // Sample frame 0 so character sprite is visible even in Edit Mode
                     wizardController.animationClips[0].SampleAnimation(visualGo, 0f);
                 }
             }
             else
             {
-                _bodyRenderer.sprite = CreateAlchemistPixelSprite();
+                _bodyRenderer.sprite = ProceduralSpriteCache.GetAlchemistFallbackSprite();
                 _usingAnimatedWizard = false;
             }
 
-            // 2. Cute Sprout-Lands-Style Pixel Wand & Tiny 2x2 Crystal Tip
             var wandPivotGo = new GameObject("WandPivot");
             wandPivotGo.transform.SetParent(transform, false);
             wandPivotGo.transform.localPosition = new Vector3(0f, 0.22f, 0f);
@@ -190,7 +205,7 @@ namespace Alchemy.Gameplay
             wandShaftGo.transform.SetParent(_wandPivot, false);
             wandShaftGo.transform.localPosition = new Vector3(0.32f, 0f, 0f);
             var shaftSr = wandShaftGo.AddComponent<SpriteRenderer>();
-            shaftSr.sprite = CreateWandShaftSprite();
+            shaftSr.sprite = ProceduralSpriteCache.GetWandShaftSprite();
             shaftSr.sortingOrder = 10;
 
             var wandTipGo = new GameObject("WandTip");
@@ -199,48 +214,42 @@ namespace Alchemy.Gameplay
             _wandTip = wandTipGo.transform;
 
             _wandTipRenderer = wandTipGo.AddComponent<SpriteRenderer>();
-            _wandTipRenderer.sprite = CreateTinyCrystalTipSprite();
+            _wandTipRenderer.sprite = ProceduralSpriteCache.GetCrystalTipSprite();
             _wandTipRenderer.sortingOrder = 12;
 
             var glowGo = new GameObject("WandElementalGlow");
             glowGo.transform.SetParent(_wandTip, false);
             glowGo.transform.localPosition = Vector3.zero;
             _wandGlowRenderer = glowGo.AddComponent<SpriteRenderer>();
-            _wandGlowRenderer.sprite = CreateSoftGlowSprite(10);
+            _wandGlowRenderer.sprite = ProceduralSpriteCache.GetSoftGlowSprite();
             _wandGlowRenderer.sortingOrder = 11;
         }
 
         private void Update()
         {
-            //Vector2 move = _input != null ? _input.Move : Vector2.zero;
-            Vector2 move = _input.Move;
+            Vector2 move = _input != null ? _input.Move : Vector2.zero;
             bool dashPressed = _dashRequested;
             _dashRequested = false;
             _moveInput = move.sqrMagnitude > 1f ? move.normalized : move;
 
             float dt = Time.deltaTime;
 
-            if (_dashCooldownRemaining > 0f)
-            {
-                _dashCooldownRemaining -= dt;
-            }
-
-            if (_invincibilityTimer > 0f)
-            {
-                _invincibilityTimer -= dt;
-            }
+            if (_dashCooldownRemaining > 0f) _dashCooldownRemaining -= dt;
+            if (_invincibilityTimer > 0f) _invincibilityTimer -= dt;
 
             if (_damageKnockbackVel.sqrMagnitude > 0.01f)
             {
                 _damageKnockbackVel = Vector2.Lerp(_damageKnockbackVel, Vector2.zero, dt * 10f);
             }
+            else
+            {
+                _damageKnockbackVel = Vector2.zero;
+            }
 
-            // Check water / swimming state (airborne land-dash leaps OVER narrow water!)
             bool wasInWater = _isInWater;
             bool wasSwimming = _isSwimming;
-            _isInWater = IsPositionInWater(transform.position);
+            _isInWater = _worldMap != null && _worldMap.IsPositionInWater(transform.position);
 
-            // Stepping from land into water triggers a cute short dive/hop arc before splashing into swim!
             if (!wasInWater && _isInWater && _dashTimeRemaining <= 0f)
             {
                 _waterEntryHopTimer = 0.20f;
@@ -254,7 +263,6 @@ namespace Alchemy.Gameplay
             bool leapingOverWater = (_dashTimeRemaining > 0f && _startedDashOnLand) || _waterEntryHopTimer > 0f;
             _isSwimming = _isInWater && !leapingOverWater;
 
-            // Hop smoothly onto land when exiting water (especially when dashing out onto the shore!)
             if (wasSwimming && !_isInWater)
             {
                 _shoreHopTimer = 0.18f;
@@ -264,7 +272,6 @@ namespace Alchemy.Gameplay
                 _shoreHopTimer = Mathf.Max(0f, _shoreHopTimer - dt);
             }
 
-            // Trigger Dash on Left Shift
             if (dashPressed && _dashTimeRemaining <= 0f && _dashCooldownRemaining <= 0f)
             {
                 StartDash();
@@ -280,7 +287,6 @@ namespace Alchemy.Gameplay
                     SpawnDashGhost();
                 }
 
-                // If dashing out of water onto land, boost onto the shore and end swim state cleanly
                 if (!_startedDashOnLand && !_isInWater)
                 {
                     _startedDashOnLand = true;
@@ -309,13 +315,18 @@ namespace Alchemy.Gameplay
             float currentMoveSpeed = _isSwimming ? moveSpeed * swimSpeedMultiplier : moveSpeed;
             Vector2 velocity = _dashTimeRemaining > 0f
                 ? _dashDirection * _activeDashSpeed
-                : (_moveInput * currentMoveSpeed + _damageKnockbackVel);
+                : _moveInput * currentMoveSpeed + _damageKnockbackVel;
 
             Vector2 nextPos = _rb.position + velocity * Time.fixedDeltaTime;
             nextPos.x = Mathf.Clamp(nextPos.x, -mapBoundsHalfExtent, mapBoundsHalfExtent);
             nextPos.y = Mathf.Clamp(nextPos.y, -mapBoundsHalfExtent, mapBoundsHalfExtent);
 
             _rb.MovePosition(nextPos);
+        }
+
+        public bool TakeImpactDamage(float damage, Vector2 hitDirection, float knockbackSpeed)
+        {
+            return TakeDamage(damage, hitDirection);
         }
 
         public bool TakeDamage(float damage, Vector2 hitDirection)
@@ -343,17 +354,29 @@ namespace Alchemy.Gameplay
             {
                 AudioManager.Instance.PlaySfx("player_hurt", 0.85f, 0.06f);
             }
+
+            NotifyHealthChanged();
             return true;
         }
 
         private void LateUpdate()
         {
-            Camera cam = Camera.main;
+            Camera cam = ResolveMainCamera();
             if (cam != null)
             {
-                Vector3 targetCamPos = new Vector3(transform.position.x, transform.position.y, cam.transform.position.z);
-                cam.transform.position = Vector3.Lerp(cam.transform.position, targetCamPos, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
+                Vector3 camPos = cam.transform.position;
+                Vector3 targetCamPos = new Vector3(transform.position.x, transform.position.y, camPos.z);
+                cam.transform.position = Vector3.Lerp(camPos, targetCamPos, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
             }
+        }
+
+        private Camera ResolveMainCamera()
+        {
+            if (_mainCamera == null)
+            {
+                _mainCamera = Camera.main;
+            }
+            return _mainCamera;
         }
 
         private void StartDash()
@@ -372,18 +395,17 @@ namespace Alchemy.Gameplay
             _startedDashOnLand = !_isSwimming;
             if (_isSwimming)
             {
-                // Swim surge: shorter, slightly slower dash with water drag
                 _activeDashSpeed = dashSpeed * swimDashSpeedMultiplier;
                 _dashTimeRemaining = dashDuration * 0.85f;
                 _dashCooldownRemaining = dashCooldown * 1.25f;
             }
             else
             {
-                // Land dash: full speed (can leap over narrow water streams!)
                 _activeDashSpeed = dashSpeed;
                 _dashTimeRemaining = dashDuration;
                 _dashCooldownRemaining = dashCooldown;
             }
+
             _ghostSpawnTimer = 0f;
             SpawnDashGhost();
             AudioManager.Instance.PlaySfx("player_dash", 0.78f, 0.08f);
@@ -391,28 +413,23 @@ namespace Alchemy.Gameplay
 
         private void SpawnDashGhost()
         {
-            if (_bodyRenderer == null || _bodyRenderer.sprite == null) return;
-
-            var ghostGo = new GameObject("DashGhost");
-            ghostGo.transform.position = _visualRoot.position;
-            ghostGo.transform.localScale = _visualRoot.lossyScale;
-
-            var sr = ghostGo.AddComponent<SpriteRenderer>();
-            sr.sprite = _bodyRenderer.sprite;
-            sr.flipX = _bodyRenderer.flipX;
-            sr.sortingOrder = _bodyRenderer.sortingOrder - 1;
+            if (_bodyRenderer == null || _bodyRenderer.sprite == null || _visualRoot == null) return;
 
             Color tint = (_spellController != null && _spellController.activeSpell != null && _spellController.remainingCharges > 0)
                 ? _spellController.activeSpell.spellColor
                 : new Color(0.55f, 0.85f, 1f, 1f);
-            sr.color = new Color(tint.r, tint.g, tint.b, 0.55f);
 
-            Destroy(ghostGo, 0.18f);
+            DashGhostVfx.Spawn(
+                _visualRoot.position,
+                _visualRoot.lossyScale,
+                _bodyRenderer.sprite,
+                _bodyRenderer.flipX,
+                _bodyRenderer.sortingOrder - 1,
+                tint);
         }
 
         private void UpdateVisualsAndWandAim(float dt)
         {
-            // Dynamic depth sorting by Y position so player walks behind/in front of trees naturally
             int baseSort = Mathf.RoundToInt(-transform.position.y * 10f);
             if (_bodyRenderer != null)
             {
@@ -428,8 +445,7 @@ namespace Alchemy.Gameplay
                 }
             }
 
-            // Walk bobbing (only needed for static fallback sprite)
-            if (!_usingAnimatedWizard)
+            if (!_usingAnimatedWizard && _visualRoot != null)
             {
                 if (_moveInput.sqrMagnitude > 0.01f && _dashTimeRemaining <= 0f)
                 {
@@ -443,10 +459,9 @@ namespace Alchemy.Gameplay
                 }
             }
 
-            // Aim wand toward mouse cursor
             Vector3 mouseWorld = GetMouseWorldPosition();
             Vector2 aimDir = (Vector2)(mouseWorld - transform.position);
-            if (aimDir.sqrMagnitude > 0.0001f)
+            if (aimDir.sqrMagnitude > 0.0001f && _wandPivot != null)
             {
                 float angle = Mathf.Atan2(aimDir.y, aimDir.x) * Mathf.Rad2Deg;
                 _wandPivot.rotation = Quaternion.Euler(0f, 0f, angle);
@@ -457,7 +472,6 @@ namespace Alchemy.Gameplay
                 }
             }
 
-            // Leap arc visual when dashing over water, hopping INTO water, or hopping OUT onto the shore
             if (_visualRoot != null)
             {
                 if (_dashTimeRemaining > 0f && _startedDashOnLand && _isInWater)
@@ -493,36 +507,32 @@ namespace Alchemy.Gameplay
                 _bodyAnimator.SetFloat(MoveYHash, facing.y);
             }
 
-            // Update Wand Elemental Glow based on charged spell
-            if (_spellController == null)
-            {
-                _spellController = Object.FindFirstObjectByType<SpellDrawingController>();
-            }
-
             bool isCharged = _spellController != null &&
                              _spellController.activeSpell != null &&
                              _spellController.remainingCharges > 0;
 
-            if (isCharged)
+            if (_wandTipRenderer != null && _wandGlowRenderer != null)
             {
-                Color raw = _spellController.activeSpell.spellColor;
-                // Ensure dark spells (like Darkness) still glow vibrant violet instead of pitch black
-                float lum = 0.299f * raw.r + 0.587f * raw.g + 0.114f * raw.b;
-                Color elemColor = lum < 0.25f
-                    ? Color.Lerp(raw, new Color(0.68f, 0.38f, 1f, 1f), 0.75f)
-                    : raw;
+                if (isCharged)
+                {
+                    Color raw = _spellController.activeSpell.spellColor;
+                    float lum = 0.299f * raw.r + 0.587f * raw.g + 0.114f * raw.b;
+                    Color elemColor = lum < 0.25f
+                        ? Color.Lerp(raw, new Color(0.68f, 0.38f, 1f, 1f), 0.75f)
+                        : raw;
 
-                _wandTipRenderer.color = elemColor;
+                    _wandTipRenderer.color = elemColor;
 
-                float pulse = 0.8f + Mathf.Sin(Time.unscaledTime * 7f) * 0.12f;
-                float boostScale = Mathf.Clamp(_spellController.activeBoostMultiplier, 1f, 1.35f);
-                _wandGlowRenderer.transform.localScale = Vector3.one * (pulse * boostScale);
-                _wandGlowRenderer.color = new Color(elemColor.r, elemColor.g, elemColor.b, 0.28f);
-            }
-            else
-            {
-                _wandTipRenderer.color = new Color(0.88f, 0.92f, 0.98f, 1f);
-                _wandGlowRenderer.color = new Color(1f, 1f, 1f, 0f);
+                    float pulse = 0.8f + Mathf.Sin(Time.unscaledTime * 7f) * 0.12f;
+                    float boostScale = Mathf.Clamp(_spellController.activeBoostMultiplier, 1f, 1.35f);
+                    _wandGlowRenderer.transform.localScale = Vector3.one * (pulse * boostScale);
+                    _wandGlowRenderer.color = new Color(elemColor.r, elemColor.g, elemColor.b, 0.28f);
+                }
+                else
+                {
+                    _wandTipRenderer.color = new Color(0.88f, 0.92f, 0.98f, 1f);
+                    _wandGlowRenderer.color = new Color(1f, 1f, 1f, 0f);
+                }
             }
         }
 
@@ -530,178 +540,12 @@ namespace Alchemy.Gameplay
         {
             Vector2 screenPos = _input != null ? _input.PointerScreenPosition : InputReader.Instance.PointerScreenPosition;
 
-            Camera cam = Camera.main;
+            Camera cam = ResolveMainCamera();
             if (cam == null) return transform.position + Vector3.right;
 
             Vector3 world = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
             world.z = 0f;
             return world;
-        }
-
-        private static Sprite CreateAlchemistPixelSprite()
-        {
-            const int w = 20;
-            const int h = 24;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Point
-            };
-
-            Color robeDark = new Color(0.18f, 0.20f, 0.34f, 1f);
-            Color robeMain = new Color(0.25f, 0.28f, 0.46f, 1f);
-            Color trimGold = new Color(0.88f, 0.72f, 0.28f, 1f);
-            Color skin = new Color(0.95f, 0.80f, 0.66f, 1f);
-            Color hatDark = new Color(0.14f, 0.15f, 0.26f, 1f);
-            Color shadow = new Color(0f, 0f, 0f, 0.3f);
-
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    Color c = Color.clear;
-
-                    // Ground shadow
-                    if (y >= 1 && y <= 3 && x >= 5 && x <= 14)
-                    {
-                        c = shadow;
-                    }
-                    // Robe body (RimWorld-like rounded pawn silhouette)
-                    else if (y >= 3 && y <= 13 && x >= 5 && x <= 14)
-                    {
-                        bool edge = (x == 5 || x == 14 || y == 3);
-                        c = edge ? robeDark : robeMain;
-                        if (x == 9 || x == 10) c = trimGold;
-                    }
-                    // Head
-                    else if (y >= 13 && y <= 17 && x >= 6 && x <= 13)
-                    {
-                        c = skin;
-                        // Eyes
-                        if (y == 15 && (x == 8 || x == 11)) c = new Color(0.12f, 0.12f, 0.16f, 1f);
-                    }
-                    // Wizard Hat brim & peak
-                    else if (y == 18 && x >= 4 && x <= 15)
-                    {
-                        c = hatDark;
-                    }
-                    else if (y == 19 && x >= 6 && x <= 13)
-                    {
-                        c = trimGold;
-                    }
-                    else if (y >= 20 && y <= 22 && x >= 7 + (y - 20) && x <= 12 - (y - 20))
-                    {
-                        c = robeMain;
-                    }
-
-                    tex.SetPixel(x, y, c);
-                }
-            }
-
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.35f), 16f);
-        }
-
-        private static Sprite CreateWandShaftSprite()
-        {
-            // 8x4 pixel wand with Sprout Lands purple-slate outline (#584563) + warm wood core
-            const int w = 8;
-            const int h = 4;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Point
-            };
-
-            Color outline = new Color(0.345f, 0.271f, 0.388f, 1f); // #584563 Sprout Lands outline
-            Color woodLight = new Color(0.82f, 0.60f, 0.42f, 1f);
-            Color woodMid = new Color(0.68f, 0.46f, 0.30f, 1f);
-            Color goldBand = new Color(0.95f, 0.84f, 0.48f, 1f);
-
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    if (y == 0 || y == h - 1 || x == 0)
-                    {
-                        tex.SetPixel(x, y, outline);
-                    }
-                    else if (x >= w - 2)
-                    {
-                        tex.SetPixel(x, y, goldBand);
-                    }
-                    else
-                    {
-                        tex.SetPixel(x, y, y == 2 ? woodLight : woodMid);
-                    }
-                }
-            }
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 16f);
-        }
-
-        private static Sprite CreateTinyCrystalTipSprite()
-        {
-            // 4x4 pixel crystal tip (2x2 glowing center + soft Sprout Lands outline corners)
-            const int size = 4;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Point
-            };
-            Color outline = new Color(0.345f, 0.271f, 0.388f, 0.85f);
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    bool isCorner = (x == 0 || x == size - 1) && (y == 0 || y == size - 1);
-                    bool isCenter = x >= 1 && x <= 2 && y >= 1 && y <= 2;
-                    if (isCenter) tex.SetPixel(x, y, Color.white);
-                    else if (!isCorner) tex.SetPixel(x, y, outline);
-                    else tex.SetPixel(x, y, Color.clear);
-                }
-            }
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
-        }
-
-        private static Sprite CreateCircleSprite(int size, float alpha)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Point
-            };
-            Vector2 center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
-            float radius = size * 0.45f;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x, y), center);
-                    tex.SetPixel(x, y, d <= radius ? new Color(1f, 1f, 1f, alpha) : Color.clear);
-                }
-            }
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
-        }
-
-        private static Sprite CreateSoftGlowSprite(int size)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear
-            };
-            Vector2 center = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
-            float maxR = size * 0.5f;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x, y), center);
-                    float a = Mathf.Clamp01(1f - (d / maxR));
-                    a = a * a;
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
-                }
-            }
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
         }
     }
 }

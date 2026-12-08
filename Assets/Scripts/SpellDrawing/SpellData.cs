@@ -8,12 +8,12 @@ namespace Alchemy.SpellDrawing
     public enum SpellAttributeFlags
     {
         None           = 0,
-        FireBurn       = 1 << 0, // Ignites flammable objects (pixel-by-pixel burn) & burns enemies
-        AirKnockback   = 1 << 1, // Throws enemies back & shakes trees/bushes
-        WaterDrench    = 1 << 2, // Extinguishes fire & slows enemies
-        EarthHeavy     = 1 << 3, // Heavy impact that can crack/shatter rocks
-        LightningShock = 1 << 4, // Stuns enemies & zaps targets
-        DarkVoid       = 1 << 5  // High damage / pulls inward
+        FireBurn       = 1 << 0,
+        AirKnockback   = 1 << 1,
+        WaterDrench    = 1 << 2,
+        EarthHeavy     = 1 << 3,
+        LightningShock = 1 << 4,
+        DarkVoid       = 1 << 5
     }
 
     [Serializable]
@@ -36,23 +36,28 @@ namespace Alchemy.SpellDrawing
         public List<List<Vector2>> GetStrokes()
         {
             var result = new List<List<Vector2>>();
+            FillStrokes(result);
+            return result;
+        }
+
+        public void FillStrokes(List<List<Vector2>> destination)
+        {
+            destination.Clear();
             if (strokes != null && strokes.Count > 0)
             {
                 for (int i = 0; i < strokes.Count; i++)
                 {
-                    if (strokes[i] != null && strokes[i].points != null && strokes[i].points.Count >= 2)
+                    if (strokes[i]?.points != null && strokes[i].points.Count >= 2)
                     {
-                        result.Add(strokes[i].points);
+                        destination.Add(strokes[i].points);
                     }
                 }
             }
 
-            if (result.Count == 0 && points != null && points.Count >= 4)
+            if (destination.Count == 0 && points != null && points.Count >= 4)
             {
-                result.Add(points);
+                destination.Add(points);
             }
-
-            return result;
         }
     }
 
@@ -117,8 +122,46 @@ namespace Alchemy.SpellDrawing
         [Tooltip("One or more ideal rune examples for this spell. Each point is normalized in shared [0..1] canvas space.")]
         public List<GlyphTemplate> idealTemplates = new List<GlyphTemplate>();
 
+        [NonSerialized] private bool _attributesCached;
+        [NonSerialized] private SpellAttributeFlags _cachedEffectiveAttributes;
+        [NonSerialized] private string _cachedNormalizedId;
+        [NonSerialized] private List<GlyphRecognizer.PreparedRune> _preparedTemplates;
+
+        private void OnEnable()
+        {
+            InvalidateRuntimeCache();
+        }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            InvalidateRuntimeCache();
+        }
+#endif
+
+        public void InvalidateRuntimeCache()
+        {
+            _attributesCached = false;
+            _cachedNormalizedId = null;
+            _preparedTemplates = null;
+        }
+
+        public string NormalizedSpellId
+        {
+            get
+            {
+                if (_cachedNormalizedId == null)
+                {
+                    _cachedNormalizedId = string.IsNullOrEmpty(spellId)
+                        ? string.Empty
+                        : spellId.Trim().ToLowerInvariant();
+                }
+                return _cachedNormalizedId;
+            }
+        }
+
         /// <summary>
-        /// Optional virtual hook if you ever create a C# subclass of SpellData for unique spell logic.
+        /// Optional virtual hook if a C# subclass of SpellData defines unique hit logic.
         /// </summary>
         public virtual void OnCustomHit(GameObject target, Vector2 hitDirection, float boostMultiplier)
         {
@@ -126,13 +169,22 @@ namespace Alchemy.SpellDrawing
 
         public SpellAttributeFlags GetEffectiveAttributes()
         {
-            if (attributes != SpellAttributeFlags.None) return attributes;
+            if (_attributesCached) return _cachedEffectiveAttributes;
 
-            // Auto-infer from spellId or ingredients if not explicitly set yet
-            SpellAttributeFlags inferred = InferFromId(spellId);
-            if (ingredientA != null) inferred |= InferFromId(ingredientA.spellId);
-            if (ingredientB != null) inferred |= InferFromId(ingredientB.spellId);
-            return inferred;
+            if (attributes != SpellAttributeFlags.None)
+            {
+                _cachedEffectiveAttributes = attributes;
+            }
+            else
+            {
+                SpellAttributeFlags inferred = InferFromId(spellId);
+                if (ingredientA != null) inferred |= InferFromId(ingredientA.spellId);
+                if (ingredientB != null) inferred |= InferFromId(ingredientB.spellId);
+                _cachedEffectiveAttributes = inferred;
+            }
+
+            _attributesCached = true;
+            return _cachedEffectiveAttributes;
         }
 
         public static SpellAttributeFlags InferFromId(string id)
@@ -157,21 +209,40 @@ namespace Alchemy.SpellDrawing
 
         public bool HasValidTemplate()
         {
-            if (idealTemplates == null) return false;
-            for (int i = 0; i < idealTemplates.Count; i++)
-            {
-                if (idealTemplates[i] != null && idealTemplates[i].GetStrokes().Count > 0)
-                {
-                    return true;
-                }
-            }
-            return false;
+            return GetPreparedTemplates().Count > 0;
         }
 
         public int GetPrimaryStrokeCount()
         {
-            if (idealTemplates == null || idealTemplates.Count == 0 || idealTemplates[0] == null) return 0;
-            return idealTemplates[0].GetStrokes().Count;
+            IReadOnlyList<GlyphRecognizer.PreparedRune> prepared = GetPreparedTemplates();
+            return prepared.Count > 0 ? prepared[0].StrokeCount : 0;
+        }
+
+        internal IReadOnlyList<GlyphRecognizer.PreparedRune> GetPreparedTemplates()
+        {
+            if (_preparedTemplates != null) return _preparedTemplates;
+
+            _preparedTemplates = new List<GlyphRecognizer.PreparedRune>(idealTemplates != null ? idealTemplates.Count : 0);
+            if (idealTemplates != null)
+            {
+                var strokeScratch = new List<List<Vector2>>(4);
+                for (int i = 0; i < idealTemplates.Count; i++)
+                {
+                    GlyphTemplate template = idealTemplates[i];
+                    if (template == null) continue;
+
+                    template.FillStrokes(strokeScratch);
+                    if (strokeScratch.Count == 0) continue;
+
+                    GlyphRecognizer.PreparedRune prepared = GlyphRecognizer.BuildPreparedRune(strokeScratch);
+                    if (prepared != null && prepared.StrokeCount > 0)
+                    {
+                        _preparedTemplates.Add(prepared);
+                    }
+                }
+            }
+
+            return _preparedTemplates;
         }
 
         public void SetSingleIdealTemplate(List<Vector2> normalizedCanvasPoints, string templateLabel = "Ideal")
@@ -210,6 +281,7 @@ namespace Alchemy.SpellDrawing
             }
 
             idealTemplates.Add(template);
+            InvalidateRuntimeCache();
         }
     }
 }

@@ -1,13 +1,35 @@
+using System;
 using System.Collections.Generic;
 using Alchemy.Audio;
-using Alchemy.Gameplay;
+using Alchemy.Core;
 using Alchemy.Input;
 using UnityEngine;
 
 namespace Alchemy.SpellDrawing
 {
+    public readonly struct SpellCastPayload
+    {
+        public readonly SpellData Spell;
+        public readonly float BoostMultiplier;
+
+        public SpellCastPayload(SpellData spell, float boostMultiplier)
+        {
+            Spell = spell;
+            BoostMultiplier = boostMultiplier;
+        }
+    }
+
+    /// <summary>
+    /// Core multi-stroke rune drawing & wand charge controller.
+    /// Completely decoupled from OnGUI and direct Time.timeScale writes:
+    /// coordinates time-slow via <see cref="TimeScaleService"/>, performs zero-GC recognition via
+    /// <see cref="GlyphRecognizer.RecognizeInto"/>, and publishes events to Gameplay and uGUI views.
+    /// </summary>
     public class SpellDrawingController : MonoBehaviour
     {
+        private const float MinPointSpacingPixels = 3.5f;
+        private const float LiveRecognitionMinInterval = 0.025f;
+
         [Header("Available Spells")]
         public List<SpellData> unlockedSpells = new List<SpellData>();
 
@@ -28,31 +50,40 @@ namespace Alchemy.SpellDrawing
         public float lastPrecisionPercent;
         public float lastDrawDuration;
 
-        // Multi-stroke drawing runtime state
+        // Multi-stroke drawing state in bottom-up screen space (matches InputSystem & uGUI)
         private bool _isTimeSlowActive;
         private bool _isDrawingStroke;
-        private readonly List<List<Vector2>> _completedGuiStrokes = new List<List<Vector2>>();
-        private readonly List<Vector2> _currentStrokePoints = new List<Vector2>();
+        private readonly List<List<Vector2>> _completedStrokes = new List<List<Vector2>>(6);
+        private readonly Stack<List<Vector2>> _strokeListPool = new Stack<List<Vector2>>(8);
+        private readonly List<Vector2> _currentStrokePoints = new List<Vector2>(128);
+        private readonly List<IReadOnlyList<Vector2>> _recognitionInputBuffer = new List<IReadOnlyList<Vector2>>(8);
+        private readonly GlyphMatchResult _liveMatchBuffer = new GlyphMatchResult();
+        private readonly GlyphMatchResult _finalMatchBuffer = new GlyphMatchResult();
+
+        private bool _hasLiveMatch;
         private float _runeStartTimeUnscaled;
-        private GlyphMatchResult _liveMatchResult;
-        private PlayerController2D _player;
-
-        // Feedback banner
-        private string _statusBannerText = "WASD: Move | SHIFT: Dash | Hold RIGHT CLICK: Draw Rune";
-        private Color _statusBannerColor = Color.white;
-        private float _statusBannerTimer = 5f;
-
-        private Texture2D _whiteTex;
-        private Texture2D _circleTex;
-        private GUIStyle _headerStyle;
-        private GUIStyle _subHeaderStyle;
-        private GUIStyle _cardTitleStyle;
-        private GUIStyle _liveCursorStyle;
-        private GUIStyle _chargeCountStyle;
-        private GUIStyle _pillLabelStyle;
+        private float _nextLiveMatchUnscaledTime;
         private InputReader _input;
         private bool _castDownBuffered;
         private bool _castUpBuffered;
+
+        public bool IsTimeSlowActive => _isTimeSlowActive;
+        public bool IsDrawingStroke => _isDrawingStroke;
+        public IReadOnlyList<List<Vector2>> CompletedStrokes => _completedStrokes;
+        public IReadOnlyList<Vector2> CurrentStrokePoints => _currentStrokePoints;
+        public GlyphMatchResult LiveMatchResult => _hasLiveMatch ? _liveMatchBuffer : null;
+
+        public event Action<SpellCastPayload> SpellCastRequested;
+        public event Action<bool> TimeSlowStateChanged;
+        public event Action StrokesUpdated;
+        public event Action<GlyphMatchResult> LiveMatchUpdated;
+        public event Action WandStateChanged;
+        public event Action<string, Color, float> FeedbackRequested;
+
+        private void Awake()
+        {
+            EnsureDefaultSpellsLoaded();
+        }
 
         private void OnEnable()
         {
@@ -60,6 +91,26 @@ namespace Alchemy.SpellDrawing
             _input.CastStarted += OnCastStarted;
             _input.CastCanceled += OnCastCanceled;
             _input.DrawCanceled += OnDrawCanceled;
+            TimeScaleService.MenuPauseChanged += OnMenuPauseChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (_input != null)
+            {
+                _input.CastStarted -= OnCastStarted;
+                _input.CastCanceled -= OnCastCanceled;
+                _input.DrawCanceled -= OnDrawCanceled;
+            }
+            TimeScaleService.MenuPauseChanged -= OnMenuPauseChanged;
+
+            _castDownBuffered = false;
+            _castUpBuffered = false;
+
+            if (_isTimeSlowActive)
+            {
+                AbortTimeSlowWithoutEvaluation();
+            }
         }
 
         private void OnCastStarted() => _castDownBuffered = true;
@@ -67,26 +118,18 @@ namespace Alchemy.SpellDrawing
 
         private void OnDrawCanceled()
         {
-            if (_isTimeSlowActive && _input != null && _input.IsUIMode)
+            if (_isTimeSlowActive && (_input == null || _input.IsUIMode || TimeScaleService.IsMenuPaused))
             {
-                ExitTimeSlowMode();
+                AbortTimeSlowWithoutEvaluation();
             }
         }
 
-        private void Awake()
+        private void OnMenuPauseChanged(bool menuPaused)
         {
-            _whiteTex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-            _whiteTex.SetPixel(0, 0, Color.white);
-            _whiteTex.Apply();
-
-            _circleTex = CreateCircleTexture(128);
-
-            EnsureDefaultSpellsLoaded();
-        }
-
-        private void Start()
-        {
-            _player = Object.FindFirstObjectByType<PlayerController2D>();
+            if (menuPaused && _isTimeSlowActive)
+            {
+                AbortTimeSlowWithoutEvaluation();
+            }
         }
 
         public void EnsureDefaultSpellsLoaded()
@@ -130,17 +173,14 @@ namespace Alchemy.SpellDrawing
 
         private void Update()
         {
-            // A menu (pause or grimoire) has frozen the game: no drawing or shooting, and
-            // never let right-click time-slow un-freeze it.
-            if (Time.timeScale == 0f || _input == null || _input.IsUIMode)
+            if (TimeScaleService.IsMenuPaused || _input == null || _input.IsUIMode)
             {
                 _castDownBuffered = false;
                 _castUpBuffered = false;
                 return;
             }
 
-            Vector2 screenPos = _input.PointerScreenPosition;
-            Vector2 mouseGuiPos = new Vector2(screenPos.x, Screen.height - screenPos.y);
+            Vector2 pointerScreenPos = _input.PointerScreenPosition;
             bool rmbHeld = _input.IsDrawHeld;
             bool lmbDown = _castDownBuffered;
             _castDownBuffered = false;
@@ -148,7 +188,6 @@ namespace Alchemy.SpellDrawing
             bool lmbUp = _castUpBuffered;
             _castUpBuffered = false;
 
-            // 1. Right-Click Time-Slow State (Multi-stroke rune drawing)
             if (rmbHeld)
             {
                 if (!_isTimeSlowActive)
@@ -158,11 +197,11 @@ namespace Alchemy.SpellDrawing
 
                 if (lmbDown)
                 {
-                    BeginStroke(mouseGuiPos);
+                    BeginStroke(pointerScreenPos);
                 }
                 else if (lmbHeld && _isDrawingStroke)
                 {
-                    ContinueStroke(mouseGuiPos);
+                    ContinueStroke(pointerScreenPos);
                 }
                 else if (lmbUp && _isDrawingStroke)
                 {
@@ -181,16 +220,10 @@ namespace Alchemy.SpellDrawing
                     ExitTimeSlowMode();
                 }
 
-                // 2. Outside Time-Slow: Left Click shoots 1 charge of the loaded spell
                 if (lmbDown)
                 {
                     TryShootChargedSpell();
                 }
-            }
-
-            if (_statusBannerTimer > 0f)
-            {
-                _statusBannerTimer -= Time.unscaledDeltaTime;
             }
         }
 
@@ -198,70 +231,73 @@ namespace Alchemy.SpellDrawing
         {
             _isTimeSlowActive = true;
             _isDrawingStroke = false;
-            _completedGuiStrokes.Clear();
+            ClearCompletedStrokesToPool();
             _currentStrokePoints.Clear();
-            _liveMatchResult = null;
+            _hasLiveMatch = false;
             _runeStartTimeUnscaled = Time.unscaledTime;
+            _nextLiveMatchUnscaledTime = 0f;
 
-            Time.timeScale = slowTimeScale;
-            Time.fixedDeltaTime = 0.02f * Time.timeScale;
-            AudioManager.Instance.SetTimeSlowDuck(true);
+            TimeScaleService.SetRuneTimeSlow(true, slowTimeScale);
             AudioManager.Instance.PlaySfx("rune_timeslow_enter", 0.7f, 0.04f);
+
+            TimeSlowStateChanged?.Invoke(true);
+            LiveMatchUpdated?.Invoke(null);
+            StrokesUpdated?.Invoke();
         }
 
         private void ExitTimeSlowMode()
         {
             _isTimeSlowActive = false;
             _isDrawingStroke = false;
-            _completedGuiStrokes.Clear();
+            ClearCompletedStrokesToPool();
             _currentStrokePoints.Clear();
-            _liveMatchResult = null;
-            Time.timeScale = 1f;
-            Time.fixedDeltaTime = 0.02f;
-            AudioManager.Instance.SetTimeSlowDuck(false);
+            _hasLiveMatch = false;
+
+            TimeScaleService.SetRuneTimeSlow(false);
+            TimeSlowStateChanged?.Invoke(false);
+            LiveMatchUpdated?.Invoke(null);
+            StrokesUpdated?.Invoke();
         }
 
-        private void OnDisable()
+        private void AbortTimeSlowWithoutEvaluation()
         {
-            if (_input != null)
-            {
-                _input.CastStarted -= OnCastStarted;
-                _input.CastCanceled -= OnCastCanceled;
-                _input.DrawCanceled -= OnDrawCanceled;
-            }
-
-            _castDownBuffered = false;
-            _castUpBuffered = false;
-            _isTimeSlowActive = false;
-            _isDrawingStroke = false;
-            Time.timeScale = 1f;
-            Time.fixedDeltaTime = 0.02f;
-            AudioManager.Instance.SetTimeSlowDuck(false);
+            ExitTimeSlowMode();
         }
 
-        private void BeginStroke(Vector2 guiPos)
+        private void BeginStroke(Vector2 screenPos)
         {
-            if (_completedGuiStrokes.Count == 0)
+            if (_completedStrokes.Count == 0)
             {
                 _runeStartTimeUnscaled = Time.unscaledTime;
             }
 
             _isDrawingStroke = true;
             _currentStrokePoints.Clear();
-            _currentStrokePoints.Add(guiPos);
+            _currentStrokePoints.Add(screenPos);
             AudioManager.Instance.PlaySfx("rune_stroke", 0.55f, 0.08f);
-            UpdateLiveMatch();
+
+            StrokesUpdated?.Invoke();
         }
 
-        private void ContinueStroke(Vector2 guiPos)
+        private void ContinueStroke(Vector2 screenPos)
         {
-            if (_currentStrokePoints.Count == 0 ||
-                Vector2.Distance(_currentStrokePoints[_currentStrokePoints.Count - 1], guiPos) >= 3f)
+            if (_currentStrokePoints.Count > 0)
             {
-                _currentStrokePoints.Add(guiPos);
+                Vector2 last = _currentStrokePoints[_currentStrokePoints.Count - 1];
+                if ((screenPos - last).sqrMagnitude < MinPointSpacingPixels * MinPointSpacingPixels)
+                {
+                    return;
+                }
             }
 
-            UpdateLiveMatch();
+            _currentStrokePoints.Add(screenPos);
+            StrokesUpdated?.Invoke();
+
+            if (Time.unscaledTime >= _nextLiveMatchUnscaledTime)
+            {
+                _nextLiveMatchUnscaledTime = Time.unscaledTime + LiveRecognitionMinInterval;
+                UpdateLiveMatch();
+            }
         }
 
         private void CommitCurrentStroke()
@@ -270,530 +306,139 @@ namespace Alchemy.SpellDrawing
 
             if (_currentStrokePoints.Count >= 2 && GlyphRecognizer.PathLength(_currentStrokePoints) >= 12f)
             {
-                _completedGuiStrokes.Add(new List<Vector2>(_currentStrokePoints));
+                List<Vector2> pooledList = AcquireStrokeList(_currentStrokePoints.Count);
+                pooledList.AddRange(_currentStrokePoints);
+                _completedStrokes.Add(pooledList);
             }
 
             _currentStrokePoints.Clear();
+            StrokesUpdated?.Invoke();
             UpdateLiveMatch();
         }
 
         private void UpdateLiveMatch()
         {
-            List<IReadOnlyList<Vector2>> allBottomUp = BuildBottomUpStrokeList(includeActiveStroke: true);
-            if (allBottomUp.Count == 0)
+            FillRecognitionStrokeBuffer(includeActiveStroke: true);
+            if (_recognitionInputBuffer.Count == 0)
             {
-                _liveMatchResult = null;
+                _hasLiveMatch = false;
+                LiveMatchUpdated?.Invoke(null);
                 return;
             }
 
             float elapsed = Mathf.Max(0.05f, Time.unscaledTime - _runeStartTimeUnscaled);
-            _liveMatchResult = GlyphRecognizer.Recognize(allBottomUp, unlockedSpells, elapsed);
+            GlyphRecognizer.RecognizeInto(_recognitionInputBuffer, unlockedSpells, elapsed, _liveMatchBuffer);
+            _hasLiveMatch = _liveMatchBuffer.allScores.Count > 0;
+            LiveMatchUpdated?.Invoke(LiveMatchResult);
         }
 
         private void EvaluateCompletedRune()
         {
-            List<IReadOnlyList<Vector2>> allBottomUp = BuildBottomUpStrokeList(includeActiveStroke: false);
-            if (allBottomUp.Count == 0)
+            FillRecognitionStrokeBuffer(includeActiveStroke: false);
+            if (_recognitionInputBuffer.Count == 0)
             {
                 return;
             }
 
             float duration = Mathf.Max(0.05f, Time.unscaledTime - _runeStartTimeUnscaled);
-            GlyphMatchResult match = GlyphRecognizer.Recognize(allBottomUp, unlockedSpells, duration);
+            GlyphRecognizer.RecognizeInto(_recognitionInputBuffer, unlockedSpells, duration, _finalMatchBuffer);
 
-            if (match.isRecognized && match.bestSpell != null)
+            if (_finalMatchBuffer.isRecognized && _finalMatchBuffer.bestSpell != null)
             {
-                activeSpell = match.bestSpell;
+                activeSpell = _finalMatchBuffer.bestSpell;
                 remainingCharges = activeSpell.maxCharges;
-                activeBoostMultiplier = match.boostMultiplier;
-                lastPrecisionPercent = match.precisionPercent;
-                lastDrawDuration = match.drawDurationSeconds;
+                activeBoostMultiplier = _finalMatchBuffer.boostMultiplier;
+                lastPrecisionPercent = _finalMatchBuffer.precisionPercent;
+                lastDrawDuration = _finalMatchBuffer.drawDurationSeconds;
 
-                ShowBanner(
-                    $"+{remainingCharges} {activeSpell.displayName} ({match.boostMultiplier:F1}x)",
+                WandStateChanged?.Invoke();
+                EmitFeedback(
+                    $"+{remainingCharges} {activeSpell.displayName} ({_finalMatchBuffer.boostMultiplier:F1}x)",
                     activeSpell.spellColor,
-                    1.2f);
+                    1.25f);
                 AudioManager.Instance.PlaySfx("rune_success", 0.85f, 0.03f);
             }
             else
             {
-                ShowBanner(
-                    "Fizzle!",
-                    new Color(1f, 0.35f, 0.35f),
-                    1.0f);
+                EmitFeedback("Fizzle!", new Color(1f, 0.35f, 0.35f), 1.0f);
                 AudioManager.Instance.PlaySfx("rune_fizzle", 0.75f, 0.05f);
             }
         }
 
-        private List<IReadOnlyList<Vector2>> BuildBottomUpStrokeList(bool includeActiveStroke)
+        private void FillRecognitionStrokeBuffer(bool includeActiveStroke)
         {
-            var list = new List<IReadOnlyList<Vector2>>(_completedGuiStrokes.Count + 1);
-            for (int i = 0; i < _completedGuiStrokes.Count; i++)
+            _recognitionInputBuffer.Clear();
+            for (int i = 0; i < _completedStrokes.Count; i++)
             {
-                list.Add(ConvertGuiPointsToBottomUp(_completedGuiStrokes[i]));
+                _recognitionInputBuffer.Add(_completedStrokes[i]);
             }
 
-            if (includeActiveStroke && _currentStrokePoints.Count >= 3 && GlyphRecognizer.PathLength(_currentStrokePoints) >= 12f)
+            if (includeActiveStroke &&
+                _currentStrokePoints.Count >= 3 &&
+                GlyphRecognizer.PathLength(_currentStrokePoints) >= 12f)
             {
-                list.Add(ConvertGuiPointsToBottomUp(_currentStrokePoints));
+                _recognitionInputBuffer.Add(_currentStrokePoints);
             }
-
-            return list;
         }
 
         private void TryShootChargedSpell()
         {
             if (activeSpell == null || remainingCharges <= 0)
             {
-                ShowBanner("0 Charges!", new Color(1f, 0.75f, 0.3f), 1.0f);
+                EmitFeedback("0 Charges!", new Color(1f, 0.75f, 0.3f), 1.0f);
                 AudioManager.Instance.PlaySfx("wand_empty", 0.7f, 0.05f);
                 return;
             }
 
             remainingCharges--;
+            WandStateChanged?.Invoke();
 
             if (activeSpell.castClip != null)
             {
                 AudioManager.Instance.PlaySfx(activeSpell.castClip, 0.85f, 0.07f);
             }
-            else if (!string.IsNullOrEmpty(activeSpell.spellId))
+            else if (!string.IsNullOrEmpty(activeSpell.NormalizedSpellId))
             {
-                AudioManager.Instance.PlaySfx($"spell_{activeSpell.spellId.Trim().ToLowerInvariant()}_cast", 0.85f, 0.07f);
+                AudioManager.Instance.PlaySfx($"spell_{activeSpell.NormalizedSpellId}_cast", 0.85f, 0.07f);
             }
 
-            if (_player == null)
-            {
-                _player = Object.FindFirstObjectByType<PlayerController2D>();
-            }
-
-            Vector3 spawnPos = _player != null ? _player.WandTipWorldPosition : Vector3.zero;
-            Vector3 mouseWorld = _player != null ? _player.GetMouseWorldPosition() : Vector3.right;
-            Vector2 dir = (Vector2)(mouseWorld - spawnPos);
-
-            SpellProjectile2D.SpawnFromSpell(
-                spawnPos,
-                dir,
-                activeSpell,
-                activeBoostMultiplier);
+            SpellCastRequested?.Invoke(new SpellCastPayload(activeSpell, activeBoostMultiplier));
 
             if (remainingCharges == 0)
             {
-                ShowBanner("0 Charges!", new Color(0.85f, 0.85f, 0.9f), 1.0f);
+                EmitFeedback("0 Charges!", new Color(0.85f, 0.85f, 0.9f), 1.0f);
             }
         }
 
-        private static List<Vector2> ConvertGuiPointsToBottomUp(IReadOnlyList<Vector2> guiPoints)
+        private void EmitFeedback(string text, Color color, float duration)
         {
-            var list = new List<Vector2>(guiPoints.Count);
-            float h = Screen.height;
-            for (int i = 0; i < guiPoints.Count; i++)
-            {
-                list.Add(new Vector2(guiPoints[i].x, h - guiPoints[i].y));
-            }
-            return list;
+            FeedbackRequested?.Invoke(text, color, duration);
         }
 
-        private void ShowBanner(string text, Color color, float duration)
+        private List<Vector2> AcquireStrokeList(int minCapacity)
         {
-            _statusBannerText = text;
-            _statusBannerColor = color;
-            _statusBannerTimer = duration;
-
-            if (_player == null)
+            if (_strokeListPool.Count > 0)
             {
-                _player = Object.FindFirstObjectByType<PlayerController2D>();
+                List<Vector2> list = _strokeListPool.Pop();
+                list.Clear();
+                if (list.Capacity < minCapacity) list.Capacity = minCapacity;
+                return list;
             }
-            if (_player != null)
-            {
-                _player.SpawnHeadPopup(text, color, 15);
-            }
+            return new List<Vector2>(Mathf.Max(32, minCapacity));
         }
 
-        private void EnsureStyles()
+        private void ClearCompletedStrokesToPool()
         {
-            if (_headerStyle != null) return;
-
-            _headerStyle = new GUIStyle(GUI.skin.label)
+            for (int i = 0; i < _completedStrokes.Count; i++)
             {
-                fontSize = 20,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-            _headerStyle.normal.textColor = Color.white;
-
-            _subHeaderStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 14,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-            _subHeaderStyle.normal.textColor = new Color(0.85f, 0.85f, 0.9f);
-
-            _cardTitleStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 13,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-            _cardTitleStyle.normal.textColor = Color.white;
-
-            _liveCursorStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 16,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleLeft
-            };
-
-            _chargeCountStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 26,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-            _chargeCountStyle.normal.textColor = Color.white;
-
-            _pillLabelStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 13,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter
-            };
-            _pillLabelStyle.normal.textColor = Color.white;
-        }
-
-        private void OnGUI()
-        {
-            EnsureStyles();
-
-            if (_isTimeSlowActive)
-            {
-                DrawRect(new Rect(0, 0, Screen.width, Screen.height), new Color(0.03f, 0.03f, 0.06f, overlayDarkness));
-                DrawPinnedSpellsBar();
-                DrawLiveRecognitionBreakdown();
-                DrawAllUserStrokes();
-            }
-
-            // IMGUI draws above uGUI, so hide the HUD while a menu is open.
-            if (Time.timeScale > 0f) DrawWandHud();
-        }
-
-        private void DrawPinnedSpellsBar()
-        {
-            const float cardW = 116f;
-            const float cardH = 128f;
-            const float spacing = 14f;
-
-            int pinnedCount = 0;
-            for (int i = 0; i < unlockedSpells.Count; i++)
-            {
-                if (unlockedSpells[i] != null && unlockedSpells[i].pinnedToOverlay) pinnedCount++;
-            }
-            if (pinnedCount == 0) return;
-
-            float totalW = pinnedCount * cardW + (pinnedCount - 1) * spacing;
-            float startX = (Screen.width - totalW) * 0.5f;
-            float topY = 18f;
-
-            int idx = 0;
-            for (int i = 0; i < unlockedSpells.Count; i++)
-            {
-                SpellData spell = unlockedSpells[i];
-                if (spell == null || !spell.pinnedToOverlay) continue;
-
-                Rect cardRect = new Rect(startX + idx * (cardW + spacing), topY, cardW, cardH);
-                bool isBestLive = _liveMatchResult != null &&
-                                  _liveMatchResult.bestSpell == spell &&
-                                  _liveMatchResult.precisionPercent >= GlyphRecognizer.RecognitionThresholdPercent;
-
-                Color borderColor = isBestLive ? spell.spellColor : new Color(1f, 1f, 1f, 0.22f);
-
-                DrawRect(cardRect, borderColor);
-                DrawRect(new Rect(cardRect.x + 2, cardRect.y + 2, cardRect.width - 4, cardRect.height - 4),
-                    new Color(0.08f, 0.09f, 0.13f, 0.94f));
-
-                int strokeCount = spell.GetPrimaryStrokeCount();
-                string titleLabel = strokeCount > 1 ? $"{spell.displayName} ({strokeCount}x)" : spell.displayName;
-                _cardTitleStyle.normal.textColor = spell.spellColor;
-                GUI.Label(new Rect(cardRect.x, cardRect.y + 4, cardRect.width, 22), titleLabel, _cardTitleStyle);
-
-                Rect previewRect = new Rect(cardRect.x + 14, cardRect.y + 28, cardRect.width - 28, cardRect.width - 28);
-                DrawRect(previewRect, new Color(0.03f, 0.03f, 0.05f, 0.9f));
-
-                if (spell.HasValidTemplate())
+                List<Vector2> list = _completedStrokes[i];
+                if (list != null)
                 {
-                    DrawTemplatePreviewGui(spell.idealTemplates[0].GetStrokes(), previewRect, spell.spellColor);
-                }
-
-                idx++;
-            }
-        }
-
-        private void DrawTemplatePreviewGui(IReadOnlyList<List<Vector2>> normalizedBottomUpStrokes, Rect box, Color color)
-        {
-            if (normalizedBottomUpStrokes == null || normalizedBottomUpStrokes.Count == 0) return;
-
-            for (int s = 0; s < normalizedBottomUpStrokes.Count; s++)
-            {
-                var pts = normalizedBottomUpStrokes[s];
-                if (pts == null || pts.Count < 2) continue;
-
-                Color strokeCol = s == 0 ? color : Color.Lerp(color, Color.white, Mathf.Min(0.45f, s * 0.18f));
-                for (int i = 1; i < pts.Count; i++)
-                {
-                    Vector2 p0 = pts[i - 1];
-                    Vector2 p1 = pts[i];
-
-                    Vector2 gui0 = new Vector2(box.x + p0.x * box.width, box.y + (1f - p0.y) * box.height);
-                    Vector2 gui1 = new Vector2(box.x + p1.x * box.width, box.y + (1f - p1.y) * box.height);
-
-                    DrawLineGui(gui0, gui1, strokeCol, 2.5f);
-                }
-
-                Vector2 start = pts[0];
-                Vector2 startGui = new Vector2(box.x + start.x * box.width, box.y + (1f - start.y) * box.height);
-                DrawRect(new Rect(startGui.x - 2.5f, startGui.y - 2.5f, 5f, 5f), Color.white);
-            }
-        }
-
-        private void DrawLiveRecognitionBreakdown()
-        {
-            int strokeCount = _completedGuiStrokes.Count + (_isDrawingStroke ? 1 : 0);
-            _subHeaderStyle.normal.textColor = new Color(0.8f, 0.9f, 1f);
-            GUI.Label(new Rect(0, 154, Screen.width, 26),
-                $"TIME SLOWED (0.2x) — Draw with LEFT CLICK (Strokes: {strokeCount}) | Release RIGHT CLICK to Activate",
-                _subHeaderStyle);
-
-            if (_liveMatchResult == null || _liveMatchResult.allScores.Count == 0) return;
-
-            var best = _liveMatchResult.bestSpell;
-            float pct = _liveMatchResult.precisionPercent;
-            bool passes = pct >= GlyphRecognizer.RecognitionThresholdPercent;
-
-            string liveText = best != null
-                ? $"Seeing: {best.displayName.ToUpper()} ({pct:F0}%)  |  Est. Boost: {(_liveMatchResult.boostMultiplier > 0 ? $"{_liveMatchResult.boostMultiplier:F2}x" : "Fizzle <60%")}"
-                : $"Drawing ({_liveMatchResult.drawnStrokeCount}-stroke rune)...";
-
-            _headerStyle.normal.textColor = (best != null && passes) ? best.spellColor : new Color(1f, 0.5f, 0.5f);
-            GUI.Label(new Rect(0, 180, Screen.width, 32), liveText, _headerStyle);
-
-            float panelW = 230f;
-            float panelH = 36f + _liveMatchResult.allScores.Count * 28f;
-            Rect panelRect = new Rect(Screen.width - panelW - 20f, 160f, panelW, panelH);
-            DrawRect(panelRect, new Color(0.06f, 0.07f, 0.11f, 0.9f));
-
-            _cardTitleStyle.normal.textColor = Color.white;
-            GUI.Label(new Rect(panelRect.x, panelRect.y + 6, panelRect.width, 22), "Live Match Scores", _cardTitleStyle);
-
-            for (int i = 0; i < _liveMatchResult.allScores.Count; i++)
-            {
-                var entry = _liveMatchResult.allScores[i];
-                float rowY = panelRect.y + 34f + i * 26f;
-
-                Rect barBg = new Rect(panelRect.x + 12f, rowY, panelRect.width - 24f, 20f);
-                DrawRect(barBg, new Color(0.15f, 0.16f, 0.22f, 1f));
-
-                float fillW = barBg.width * Mathf.Clamp01(entry.precisionPercent / 100f);
-                Color barColor = entry.precisionPercent >= GlyphRecognizer.RecognitionThresholdPercent
-                    ? entry.spell.spellColor
-                    : new Color(0.45f, 0.45f, 0.5f, 0.8f);
-                DrawRect(new Rect(barBg.x, barBg.y, fillW, barBg.height), barColor);
-
-                _cardTitleStyle.normal.textColor = Color.white;
-                string strokeTag = entry.expectedStrokeCount > 1 ? $" ({entry.expectedStrokeCount}s)" : "";
-                GUI.Label(barBg, $"{entry.spell.displayName}{strokeTag}: {entry.precisionPercent:F0}%", _cardTitleStyle);
-            }
-        }
-
-        private void DrawAllUserStrokes()
-        {
-            Color strokeColor = Color.white;
-            if (_liveMatchResult != null && _liveMatchResult.bestSpell != null &&
-                _liveMatchResult.precisionPercent >= GlyphRecognizer.RecognitionThresholdPercent)
-            {
-                strokeColor = _liveMatchResult.bestSpell.spellColor;
-            }
-
-            // Draw all committed strokes so far
-            for (int s = 0; s < _completedGuiStrokes.Count; s++)
-            {
-                var pts = _completedGuiStrokes[s];
-                for (int i = 1; i < pts.Count; i++)
-                {
-                    DrawLineGui(pts[i - 1], pts[i], strokeColor, 5f);
+                    list.Clear();
+                    _strokeListPool.Push(list);
                 }
             }
-
-            // Draw active stroke being dragged right now
-            if (_currentStrokePoints.Count >= 2)
-            {
-                for (int i = 1; i < _currentStrokePoints.Count; i++)
-                {
-                    DrawLineGui(_currentStrokePoints[i - 1], _currentStrokePoints[i], strokeColor, 5f);
-                }
-
-                if (_isDrawingStroke && _liveMatchResult != null && _liveMatchResult.bestSpell != null)
-                {
-                    Vector2 tip = _currentStrokePoints[_currentStrokePoints.Count - 1];
-                    _liveCursorStyle.normal.textColor = strokeColor;
-                    GUI.Label(
-                        new Rect(tip.x + 18f, tip.y - 14f, 260f, 28f),
-                        $"{_liveMatchResult.bestSpell.displayName} {_liveMatchResult.precisionPercent:F0}%",
-                        _liveCursorStyle);
-                }
-            }
-        }
-
-        private void DrawWandHud()
-        {
-            if (_player == null)
-            {
-                _player = Object.FindFirstObjectByType<PlayerController2D>();
-            }
-
-            const float orbSize = 74f;
-            const float margin = 20f;
-            const float orbSpacing = 14f;
-            float baseY = Screen.height - orbSize - margin;
-
-            // --------------------------------------------------------------
-            // 1. HEALTH: Sprout Lands heart panel (5 hearts, each 20% of max HP)
-            // --------------------------------------------------------------
-            float hpPct = _player != null ? _player.HealthNormalized : 1f;
-            float heartsWidth = DrawHeartsPanel(margin, Screen.height, hpPct); // flat-bottomed tab: sits on the screen edge
-
-            // --------------------------------------------------------------
-            // 2. Spell Charge Orb (Element Outer Ring + Dark Navy Inner)
-            // --------------------------------------------------------------
-            bool hasSpell = activeSpell != null && remainingCharges > 0;
-            Color elemColor = hasSpell ? activeSpell.spellColor : new Color(0.42f, 0.48f, 0.58f, 1f);
-
-            Rect spellOuterRect = new Rect(margin + heartsWidth + orbSpacing, baseY, orbSize, orbSize);
-            Rect spellInnerRect = new Rect(spellOuterRect.x + 5f, spellOuterRect.y + 5f, orbSize - 10f, orbSize - 10f);
-
-            // Outer ring changes to active element color; inner orb is rich dark navy-blue!
-            DrawCircle(spellOuterRect, new Color(elemColor.r, elemColor.g, elemColor.b, 0.95f));
-            DrawCircle(spellInnerRect, new Color(0.08f, 0.14f, 0.26f, 0.95f));
-
-            _chargeCountStyle.normal.textColor = Color.white;
-            GUI.Label(spellOuterRect, remainingCharges.ToString(), _chargeCountStyle);
-
-            if (hasSpell)
-            {
-                string spellTag = activeSpell.displayName.ToUpper();
-                float pillW = Mathf.Max(orbSize + 6f, spellTag.Length * 9f + 16f);
-                Rect pillRect = new Rect(spellOuterRect.center.x - pillW * 0.5f, spellOuterRect.y - 24f, pillW, 20f);
-                DrawPillTag(pillRect, spellTag);
-            }
-        }
-
-        // Pixel rects (top-left origin) inside Inventory_Light_Herat_Spritesheet.png
-        private static readonly RectInt HeartPanelPx = new RectInt(8, 217, 95, 23);
-        private static readonly RectInt HeartFullPx = new RectInt(0, 2, 15, 14);
-        private static readonly RectInt HeartEmptyPx = new RectInt(32, 2, 15, 14);
-        private const int HeartCount = 5;
-        private const int HeartPitchPx = 17;
-        private const int HeartInsetPx = 6;
-        private const float HeartScale = 3f;
-
-        /// <summary>Draws the heart panel with its bottom-left corner at (left, bottom). Returns its width.</summary>
-        private float DrawHeartsPanel(float left, float bottom, float healthNormalized)
-        {
-            if (heartSheet == null) return 0f;
-
-            float width = HeartPanelPx.width * HeartScale;
-            float top = bottom - HeartPanelPx.height * HeartScale;
-            DrawSheetRegion(left, top, HeartPanelPx);
-
-            for (int i = 0; i < HeartCount; i++)
-            {
-                float x = left + (HeartInsetPx + i * HeartPitchPx) * HeartScale;
-                float y = top + HeartInsetPx * HeartScale;
-                DrawSheetRegion(x, y, HeartEmptyPx);
-
-                // Each heart covers 1/5 of max HP and fills left to right, snapped to whole art pixels.
-                float fill = Mathf.Clamp01(healthNormalized * HeartCount - i);
-                int filledPx = Mathf.CeilToInt(fill * HeartFullPx.width - 0.001f);
-                if (filledPx > 0)
-                {
-                    DrawSheetRegion(x, y, new RectInt(HeartFullPx.x, HeartFullPx.y, filledPx, HeartFullPx.height));
-                }
-            }
-
-            return width;
-        }
-
-        private void DrawSheetRegion(float x, float y, RectInt px)
-        {
-            float w = heartSheet.width;
-            float h = heartSheet.height;
-            var uv = new Rect(px.x / w, 1f - (px.y + px.height) / h, px.width / w, px.height / h);
-            GUI.DrawTextureWithTexCoords(new Rect(x, y, px.width * HeartScale, px.height * HeartScale), heartSheet, uv);
-        }
-
-        private void DrawPillTag(Rect rect, string text)
-        {
-            // High-contrast dark pill background with subtle light border and pure white text
-            DrawRect(rect, new Color(1f, 1f, 1f, 0.25f));
-            DrawRect(new Rect(rect.x + 1f, rect.y + 1f, rect.width - 2f, rect.height - 2f),
-                new Color(0.06f, 0.08f, 0.12f, 0.92f));
-            _pillLabelStyle.normal.textColor = Color.white;
-            GUI.Label(rect, text, _pillLabelStyle);
-        }
-
-        private void DrawCircle(Rect rect, Color color)
-        {
-            if (_circleTex == null) return;
-            Color prev = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(rect, _circleTex);
-            GUI.color = prev;
-        }
-
-        private static Texture2D CreateCircleTexture(int diameter)
-        {
-            var tex = new Texture2D(diameter, diameter, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear
-            };
-            float r = diameter * 0.5f;
-            Vector2 center = new Vector2(r - 0.5f, r - 0.5f);
-            for (int y = 0; y < diameter; y++)
-            {
-                for (int x = 0; x < diameter; x++)
-                {
-                    float dist = Vector2.Distance(new Vector2(x, y), center);
-                    float alpha = Mathf.Clamp01((r - dist) * 0.85f);
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
-                }
-            }
-            tex.Apply();
-            return tex;
-        }
-
-        private void DrawRect(Rect rect, Color color)
-        {
-            Color prev = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(rect, _whiteTex);
-            GUI.color = prev;
-        }
-
-        private void DrawLineGui(Vector2 pointA, Vector2 pointB, Color color, float width)
-        {
-            Vector2 delta = pointB - pointA;
-            float len = delta.magnitude;
-            if (len < 0.01f) return;
-
-            Matrix4x4 prevMatrix = GUI.matrix;
-            Color prevColor = GUI.color;
-
-            GUI.color = color;
-            float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
-            GUIUtility.RotateAroundPivot(angle, pointA);
-            GUI.DrawTexture(new Rect(pointA.x, pointA.y - width * 0.5f, len, width), _whiteTex);
-
-            GUI.matrix = prevMatrix;
-            GUI.color = prevColor;
+            _completedStrokes.Clear();
         }
     }
 }

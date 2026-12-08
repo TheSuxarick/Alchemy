@@ -1,0 +1,264 @@
+using System;
+using Alchemy.Audio;
+using Alchemy.Core;
+using Alchemy.SpellDrawing;
+using UnityEngine;
+
+namespace Alchemy.Gameplay
+{
+    /// <summary>
+    /// Unified base class for all combat enemies (Slimes, Elemental Mages, Minotaur Boss).
+    /// Encapsulates physics setup, Y-depth sorting, hit-flash, knockback decay, shared elemental statuses
+    /// (Wet, Burn DoT with proper death handling, Stun), pooling lifecycle, and wave defeat notifications.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody2D))]
+    [RequireComponent(typeof(CircleCollider2D))]
+    public abstract class Enemy2D : LivingEntity2D, ISpellTarget, IDamageable, IPoolable
+    {
+        protected const float HitFlashDuration = 0.14f;
+
+        protected Rigidbody2D Rb;
+        protected CircleCollider2D Collider;
+        protected SpriteRenderer Sr;
+        protected Animator Anim;
+
+        protected PlayerController2D PlayerCtrl;
+        protected Transform PlayerTransform;
+
+        protected ElementalStatusState Status;
+        protected Vector2 KnockbackVel;
+        protected float HitFlashTimer;
+        protected Color BaseSpriteColor = Color.white;
+        protected bool IsDeadOrDespawned;
+
+        public event Action<Enemy2D> Defeated;
+
+        protected virtual float BurnDamagePerTick => 6f;
+        protected virtual float BurnTickInterval => 0.5f;
+        protected virtual float WetDryRate => 0.08f;
+        protected virtual float KnockbackDamping => 7.5f;
+        protected virtual bool CanBeStunned => true;
+        protected virtual string HitSfxName => "slime_hit";
+        protected virtual string DeathSfxName => "slime_death";
+        protected virtual string ShatterSfxName => "slime_shatter";
+
+        protected virtual void Awake()
+        {
+            Rb = GetComponent<Rigidbody2D>();
+            Rb.gravityScale = 0f;
+            Rb.freezeRotation = true;
+            Rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            Collider = GetComponent<CircleCollider2D>();
+
+            Sr = GetComponent<SpriteRenderer>();
+            if (Sr == null) Sr = gameObject.AddComponent<SpriteRenderer>();
+            BaseSpriteColor = Sr.color;
+
+            Anim = GetComponent<Animator>();
+            if (Anim == null) Anim = gameObject.AddComponent<Animator>();
+        }
+
+        protected virtual void Start()
+        {
+            ResolvePlayerReference();
+        }
+
+        public void InjectPlayer(PlayerController2D player)
+        {
+            PlayerCtrl = player;
+            PlayerTransform = player != null ? player.transform : null;
+        }
+
+        protected void ResolvePlayerReference()
+        {
+            if (PlayerCtrl != null) return;
+
+            if (GameplayContext.Current != null && GameplayContext.Current.Player != null)
+            {
+                InjectPlayer(GameplayContext.Current.Player);
+                return;
+            }
+
+            var found = FindAnyObjectByType<PlayerController2D>();
+            if (found != null) InjectPlayer(found);
+        }
+
+        public virtual void OnSpawnedFromPool()
+        {
+            IsDeadOrDespawned = false;
+            currentHealth = maxHealth;
+            Status.Reset();
+            KnockbackVel = Vector2.zero;
+            HitFlashTimer = 0f;
+            Defeated = null;
+
+            if (Collider != null) Collider.enabled = true;
+            if (Sr != null) Sr.color = BaseSpriteColor;
+            ResolvePlayerReference();
+            NotifyHealthChanged();
+        }
+
+        public virtual void OnReturnedToPool()
+        {
+            IsDeadOrDespawned = true;
+            Status.Reset();
+            KnockbackVel = Vector2.zero;
+            HitFlashTimer = 0f;
+            Defeated = null;
+            if (Rb != null) Rb.linearVelocity = Vector2.zero;
+        }
+
+        protected virtual void Update()
+        {
+            if (IsDeadOrDespawned) return;
+
+            float dt = Time.deltaTime;
+            if (HitFlashTimer > 0f)
+            {
+                HitFlashTimer = Mathf.Max(0f, HitFlashTimer - dt);
+            }
+
+            if (Status.Tick(dt, BurnDamagePerTick, BurnTickInterval, WetDryRate, out float burnDmg))
+            {
+                ApplyBurnTickDamage(burnDmg);
+                if (IsDeadOrDespawned) return;
+            }
+
+            if (KnockbackVel.sqrMagnitude > 0.005f)
+            {
+                KnockbackVel = Vector2.Lerp(KnockbackVel, Vector2.zero, dt * KnockbackDamping);
+            }
+            else
+            {
+                KnockbackVel = Vector2.zero;
+            }
+
+            OnEnemyUpdate(dt);
+            UpdateSortingAndTint();
+        }
+
+        protected virtual void OnEnemyUpdate(float dt)
+        {
+        }
+
+        protected virtual void ApplyBurnTickDamage(float burnDamage)
+        {
+            // Burn DoT deals silent fire damage without re-triggering impact hit SFX or knockback,
+            // while still properly executing death SFX and pool release if lethal.
+            ApplyDamageInternal(
+                burnDamage,
+                Vector2.zero,
+                knockbackSpeed: 0f,
+                shatterOnDeath: false,
+                isElectric: false,
+                popupColor: new Color(1f, 0.48f, 0.15f),
+                isBoostedHit: false,
+                playHitFeedback: false);
+        }
+
+        protected virtual void UpdateSortingAndTint()
+        {
+            if (Sr == null) return;
+            Sr.sortingOrder = Mathf.RoundToInt(-transform.position.y * 10f);
+            Sr.color = EvaluateSpriteColor();
+        }
+
+        protected virtual Color EvaluateSpriteColor()
+        {
+            if (HitFlashTimer > 0f)
+            {
+                return Color.Lerp(BaseSpriteColor, new Color(1f, 0.38f, 0.38f, 1f), HitFlashTimer / HitFlashDuration);
+            }
+            return Status.EvaluateStatusTint(BaseSpriteColor, Time.time);
+        }
+
+        public abstract void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier);
+
+        public virtual bool TakeImpactDamage(float damage, Vector2 hitDirection, float knockbackSpeed)
+        {
+            if (IsDeadOrDespawned || damage <= 0f) return false;
+
+            float safeMass = Mathf.Max(0.25f, mass);
+            ApplyDamageInternal(
+                damage,
+                hitDirection,
+                knockbackSpeed / safeMass,
+                shatterOnDeath: false,
+                isElectric: false,
+                popupColor: new Color(1f, 0.88f, 0.35f),
+                isBoostedHit: damage >= 30f,
+                playHitFeedback: true);
+            return true;
+        }
+
+        protected void ApplyDamageInternal(
+            float finalDamage,
+            Vector2 hitDirection,
+            float knockbackSpeed,
+            bool shatterOnDeath,
+            bool isElectric,
+            Color popupColor,
+            bool isBoostedHit,
+            bool playHitFeedback)
+        {
+            if (IsDeadOrDespawned || finalDamage <= 0f) return;
+
+            currentHealth = Mathf.Max(0f, currentHealth - finalDamage);
+            NotifyHealthChanged();
+
+            if (playHitFeedback)
+            {
+                HitFlashTimer = HitFlashDuration;
+            }
+
+            if (knockbackSpeed > 0.01f && hitDirection.sqrMagnitude > 0.0001f)
+            {
+                KnockbackVel = hitDirection.normalized * knockbackSpeed;
+            }
+
+            SpawnDamagePopup(finalDamage, popupColor, isBoostedHit);
+
+            if (currentHealth <= 0f)
+            {
+                HandleDeath(hitDirection, shatterOnDeath, isElectric);
+            }
+            else if (playHitFeedback && !string.IsNullOrEmpty(HitSfxName))
+            {
+                AudioManager.Instance.PlaySfx(HitSfxName, 0.7f, 0.09f);
+            }
+        }
+
+        protected virtual void HandleDeath(Vector2 hitDirection, bool shatterOnDeath, bool isElectric)
+        {
+            if (IsDeadOrDespawned) return;
+            IsDeadOrDespawned = true;
+
+            if (shatterOnDeath && Sr != null)
+            {
+                Vector2 dir = hitDirection.sqrMagnitude > 0.001f ? hitDirection.normalized : Vector2.up;
+                PixelShatterVfx.Spawn(Sr, dir, isElectric);
+                if (!string.IsNullOrEmpty(ShatterSfxName))
+                {
+                    AudioManager.Instance.PlaySfx(ShatterSfxName, 0.85f, 0.08f);
+                }
+            }
+            else if (!string.IsNullOrEmpty(DeathSfxName))
+            {
+                AudioManager.Instance.PlaySfx(DeathSfxName, 0.8f, 0.08f);
+            }
+
+            OnBeforeDespawnOnDeath();
+
+            Action<Enemy2D> callback = Defeated;
+            Defeated = null;
+            callback?.Invoke(this);
+
+            PoolService.ReturnOrDestroy(gameObject);
+        }
+
+        protected virtual void OnBeforeDespawnOnDeath()
+        {
+        }
+    }
+}

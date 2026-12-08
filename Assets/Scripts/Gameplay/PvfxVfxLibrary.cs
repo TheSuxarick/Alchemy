@@ -21,6 +21,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ClearCache()
         {
             _searched = false;
@@ -41,23 +42,5 @@ namespace Alchemy.Gameplay
         public Sprite[] bossHealAura;
         public Sprite[] bossEnrage;
         public Sprite[] stunInterrupt;
-
-        public static void DrawSpriteInGui(Rect targetRect, Sprite sprite, Color? tint = null)
-        {
-            if (sprite == null || sprite.texture == null) return;
-
-            Texture2D tex = sprite.texture;
-            Rect r = sprite.textureRect;
-            Rect uv = new Rect(
-                r.x / tex.width,
-                r.y / tex.height,
-                r.width / tex.width,
-                r.height / tex.height);
-
-            Color prev = GUI.color;
-            if (tint.HasValue) GUI.color = tint.Value;
-            GUI.DrawTextureWithTexCoords(targetRect, tex, uv, alphaBlend: true);
-            GUI.color = prev;
-        }
     }
 }

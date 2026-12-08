@@ -1,12 +1,11 @@
 using Alchemy.Audio;
+using Alchemy.Core;
 using Alchemy.SpellDrawing;
 using UnityEngine;
 
 namespace Alchemy.Gameplay
 {
-    [RequireComponent(typeof(Rigidbody2D))]
-    [RequireComponent(typeof(CircleCollider2D))]
-    public class MinotaurBossEnemy2D : LivingEntity2D
+    public class MinotaurBossEnemy2D : Enemy2D
     {
         private enum BossState
         {
@@ -34,18 +33,15 @@ namespace Alchemy.Gameplay
         public float chargeDamage = 22f;
         public float shockwaveDamage = 13f;
 
-        private Rigidbody2D _rb;
-        private SpriteRenderer _sr;
-        private Animator _anim;
-        private Transform _player;
-        private PlayerController2D _playerCtrl;
+        private static RuntimeAnimatorController _cachedBossController;
+
+        private float _baseCleaveDamage;
+        private float _baseSlamDamage;
+        private float _baseChargeDamage;
+        private float _baseShockwaveDamage;
 
         private SpriteRenderer _slamTelegraphSr;
         private SpriteRenderer _chargeLaneSr;
-
-        private Texture2D _hbUnder;
-        private Texture2D _hbProgress;
-        private Texture2D _hbOver;
 
         private BossState _state = BossState.Idle;
         private float _stateTimer;
@@ -53,16 +49,11 @@ namespace Alchemy.Gameplay
         private int _attackCycle;
         private Vector2 _lockedDir = Vector2.left;
         private Vector2 _moveVel;
-        private Vector2 _knockbackVel;
         private bool _swingHitApplied;
 
         private bool _isPhase2;
         private bool _hasEngaged;
         private float _armorBrokenTimer;
-        private float _hitFlashTimer;
-        private float _burnTimer;
-        private float _burnTickTimer;
-        private float _wetTimer;
         private float _contactCooldown;
 
         private WaveManager2D _waveManager;
@@ -72,53 +63,101 @@ namespace Alchemy.Gameplay
         private float _healVfxPulseTimer;
         private MinotaurBossEnemy2D _activeEcho;
 
-        private GUIStyle _barStatusStyle;
-
         private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
         private static readonly int AttackHash = Animator.StringToHash("Attack");
         private static readonly int MoveSpeedMultHash = Animator.StringToHash("MoveSpeedMult");
 
-        private void Awake()
+        protected override float BurnDamagePerTick => 11f;
+        protected override float BurnTickInterval => 0.60f;
+        protected override float KnockbackDamping => 8.0f;
+        protected override bool CanBeStunned => false;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticCache()
+        {
+            _cachedBossController = null;
+        }
+
+        protected override void Awake()
         {
             maxHealth = 720f;
             currentHealth = maxHealth;
             mass = 9.0f;
             headPopupOffsetY = 1.75f;
 
+            _baseCleaveDamage = cleaveDamage;
+            _baseSlamDamage = slamDamage;
+            _baseChargeDamage = chargeDamage;
+            _baseShockwaveDamage = shockwaveDamage;
+
             transform.localScale = new Vector3(1.35f, 1.35f, 1f);
 
-            _rb = GetComponent<Rigidbody2D>();
-            _rb.gravityScale = 0f;
-            _rb.freezeRotation = true;
-            _rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            base.Awake();
 
-            var col = GetComponent<CircleCollider2D>();
-            col.radius = 0.68f;
+            Rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            if (Collider != null) Collider.radius = 0.68f;
+            if (Sr != null) Sr.sortingOrder = 12;
 
-            _sr = GetComponent<SpriteRenderer>();
-            if (_sr == null) _sr = gameObject.AddComponent<SpriteRenderer>();
-            _sr.sortingOrder = 12;
+            if (_cachedBossController == null)
+            {
+                _cachedBossController = Resources.Load<RuntimeAnimatorController>("Animations/MinotaurBoss");
+            }
+            if (_cachedBossController != null && Anim != null)
+            {
+                Anim.runtimeAnimatorController = _cachedBossController;
+            }
 
-            _anim = GetComponent<Animator>();
-            if (_anim == null) _anim = gameObject.AddComponent<Animator>();
-            var ctrl = Resources.Load<RuntimeAnimatorController>("Animations/MinotaurBoss");
-            if (ctrl != null) _anim.runtimeAnimatorController = ctrl;
-
-            _hbUnder = Resources.Load<Texture2D>("UI/MinotaurHealthBar/mino_health_under");
-            _hbProgress = Resources.Load<Texture2D>("UI/MinotaurHealthBar/mino_health_progress");
-            _hbOver = Resources.Load<Texture2D>("UI/MinotaurHealthBar/mino_health_over");
-
-            CreateTelegraphVisuals();
+            EnsureTelegraphVisuals();
         }
 
-        private void Start()
+        public override void OnSpawnedFromPool()
         {
-            _playerCtrl = FindFirstObjectByType<PlayerController2D>();
-            if (_playerCtrl != null) _player = _playerCtrl.transform;
+            base.OnSpawnedFromPool();
+            ResetBossCombatState();
+        }
+
+        public override void OnReturnedToPool()
+        {
+            if (!isSummonedEcho)
+            {
+                GameplayEvents.ClearBossHud();
+            }
+            HideTelegraphs();
+            _activeEcho = null;
+            _waveManager = null;
+            base.OnReturnedToPool();
+        }
+
+        private void ResetBossCombatState()
+        {
+            _state = BossState.Idle;
+            _stateTimer = 0f;
+            _attackCooldown = 1.4f;
+            _attackCycle = 0;
+            _lockedDir = Vector2.left;
+            _moveVel = Vector2.zero;
+            _swingHitApplied = false;
+            _isPhase2 = false;
+            _hasEngaged = false;
+            _armorBrokenTimer = 0f;
+            _contactCooldown = 0f;
+            _healsRemaining = 2;
+            _healCooldown = 0f;
+            _summonCooldown = 0f;
+            _healVfxPulseTimer = 0f;
+            _activeEcho = null;
+
+            cleaveDamage = _baseCleaveDamage;
+            slamDamage = _baseSlamDamage;
+            chargeDamage = _baseChargeDamage;
+            shockwaveDamage = _baseShockwaveDamage;
+
+            HideTelegraphs();
         }
 
         public void ConfigureForWave(int waveNumber, WaveManager2D manager, bool asEcho = false)
         {
+            ResetBossCombatState();
             _waveManager = manager;
             isSummonedEcho = asEcho;
 
@@ -128,10 +167,10 @@ namespace Alchemy.Gameplay
                 maxHealth = Mathf.Round((600f + Mathf.Max(0, waveNumber - 1) * 180f) * 0.35f);
                 currentHealth = maxHealth;
                 transform.localScale = new Vector3(1.12f, 1.12f, 1f);
-                cleaveDamage *= 0.72f * dmgScale;
-                slamDamage *= 0.72f * dmgScale;
-                chargeDamage *= 0.72f * dmgScale;
-                shockwaveDamage *= 0.72f * dmgScale;
+                cleaveDamage = _baseCleaveDamage * 0.72f * dmgScale;
+                slamDamage = _baseSlamDamage * 0.72f * dmgScale;
+                chargeDamage = _baseChargeDamage * 0.72f * dmgScale;
+                shockwaveDamage = _baseShockwaveDamage * 0.72f * dmgScale;
                 _hasEngaged = true;
                 _healsRemaining = 0;
             }
@@ -139,49 +178,59 @@ namespace Alchemy.Gameplay
             {
                 maxHealth = 600f + Mathf.Max(0, waveNumber - 1) * 180f;
                 currentHealth = maxHealth;
-                cleaveDamage *= dmgScale;
-                slamDamage *= dmgScale;
-                chargeDamage *= dmgScale;
-                shockwaveDamage *= dmgScale;
+                transform.localScale = new Vector3(1.35f, 1.35f, 1f);
+                cleaveDamage = _baseCleaveDamage * dmgScale;
+                slamDamage = _baseSlamDamage * dmgScale;
+                chargeDamage = _baseChargeDamage * dmgScale;
+                shockwaveDamage = _baseShockwaveDamage * dmgScale;
             }
+
+            NotifyHealthChanged();
+            PublishHudState();
         }
 
-        private void Update()
+        protected override void OnEnemyUpdate(float dt)
         {
-            float dt = Time.deltaTime;
-            if (_hitFlashTimer > 0f) _hitFlashTimer -= dt;
-            if (_armorBrokenTimer > 0f) _armorBrokenTimer -= dt;
-            if (_wetTimer > 0f) _wetTimer -= dt;
+            if (_armorBrokenTimer > 0f)
+            {
+                _armorBrokenTimer = Mathf.Max(0f, _armorBrokenTimer - dt);
+                if (_armorBrokenTimer <= 0f) PublishHudState();
+            }
             if (_contactCooldown > 0f) _contactCooldown -= dt;
             if (_healCooldown > 0f) _healCooldown -= dt;
             if (_summonCooldown > 0f) _summonCooldown -= dt;
 
-            if (_burnTimer > 0f)
-            {
-                _burnTimer -= dt;
-                _burnTickTimer -= dt;
-                if (_burnTickTimer <= 0f)
-                {
-                    _burnTickTimer = 0.6f;
-                    TakeDamage(11f, Vector2.zero, 0f, bypassArmor: true, popupColor: new Color(1f, 0.45f, 0.15f));
-                }
-            }
-
-            if (_knockbackVel.sqrMagnitude > 0.01f)
-            {
-                _knockbackVel = Vector2.Lerp(_knockbackVel, Vector2.zero, dt * 8f);
-            }
-
             UpdateBossStateMachine(dt);
-            UpdateVisualsAndAnimator();
+
+            if (Anim != null && Anim.runtimeAnimatorController != null)
+            {
+                bool moving = (_state == BossState.Chase || _state == BossState.Charging) && _moveVel.sqrMagnitude > 0.05f;
+                Anim.SetBool(IsMovingHash, moving);
+                Anim.SetFloat(MoveSpeedMultHash, _state == BossState.Charging ? 2.3f : (_isPhase2 ? 1.25f : 1f));
+            }
+        }
+
+        protected override void ApplyBurnTickDamage(float burnDamage)
+        {
+            TakeBossDamage(burnDamage, Vector2.zero, 0f, bypassArmor: true, new Color(1f, 0.45f, 0.15f), playHitAudio: false);
+        }
+
+        protected override Color EvaluateSpriteColor()
+        {
+            if (HitFlashTimer > 0f) return new Color(1f, 0.45f, 0.45f, 1f);
+            if (_armorBrokenTimer > 0f) return new Color(1f, 0.88f, 0.55f, 1f);
+            if (_isPhase2) return new Color(1f, 0.72f, 0.72f, 1f);
+            if (Status.IsWet) return new Color(0.65f, 0.82f, 1f, 1f);
+            if (isSummonedEcho) return new Color(0.75f, 0.55f, 0.95f, 0.92f);
+            return Color.white;
         }
 
         private void UpdateBossStateMachine(float dt)
         {
             _moveVel = Vector2.zero;
-            if (_player == null) return;
+            if (PlayerTransform == null) return;
 
-            Vector2 toPlayer = (Vector2)(_player.position - transform.position);
+            Vector2 toPlayer = (Vector2)(PlayerTransform.position - transform.position);
             float dist = toPlayer.magnitude;
 
             if (!_hasEngaged)
@@ -190,6 +239,7 @@ namespace Alchemy.Gameplay
                 {
                     _hasEngaged = true;
                     SpawnHeadPopup("MINOTAUR AWAKENS!", new Color(1f, 0.4f, 0.25f), 17);
+                    PublishHudState();
                 }
                 else
                 {
@@ -197,12 +247,11 @@ namespace Alchemy.Gameplay
                 }
             }
 
-            // Minotaur sprite faces LEFT by default, so flipX = true when player is to the RIGHT.
             bool canFlip = _state == BossState.Idle || _state == BossState.Chase ||
                            _state == BossState.CleaveWindup || _state == BossState.SlamWindup;
-            if (canFlip && Mathf.Abs(toPlayer.x) > 0.05f && _sr != null)
+            if (canFlip && Mathf.Abs(toPlayer.x) > 0.05f && Sr != null)
             {
-                _sr.flipX = toPlayer.x > 0f;
+                Sr.flipX = toPlayer.x > 0f;
             }
 
             switch (_state)
@@ -210,7 +259,7 @@ namespace Alchemy.Gameplay
                 case BossState.Idle:
                 case BossState.Chase:
                 {
-                    float speedMult = (_isPhase2 ? 1.32f : 1f) * (_wetTimer > 0f ? 0.68f : 1f);
+                    float speedMult = (_isPhase2 ? 1.32f : 1f) * Status.GetMovementSpeedMultiplier(0.32f);
                     if (dist > 1.75f)
                     {
                         _moveVel = (toPlayer / Mathf.Max(0.001f, dist)) * (moveSpeed * speedMult);
@@ -238,7 +287,7 @@ namespace Alchemy.Gameplay
                         _state = BossState.CleaveSwing;
                         _stateTimer = 0.95f;
                         _swingHitApplied = false;
-                        if (_anim != null) _anim.SetTrigger(AttackHash);
+                        if (Anim != null) Anim.SetTrigger(AttackHash);
                     }
                     break;
                 }
@@ -246,7 +295,6 @@ namespace Alchemy.Gameplay
                 case BossState.CleaveSwing:
                 {
                     _stateTimer -= dt;
-                    // Apply cleave impact & shockwaves mid-swing (frame ~6 of 16)
                     if (!_swingHitApplied && _stateTimer <= 0.62f)
                     {
                         _swingHitApplied = true;
@@ -276,7 +324,7 @@ namespace Alchemy.Gameplay
                         _state = BossState.SlamSwing;
                         _stateTimer = 0.95f;
                         _swingHitApplied = false;
-                        if (_anim != null) _anim.SetTrigger(AttackHash);
+                        if (Anim != null) Anim.SetTrigger(AttackHash);
                     }
                     break;
                 }
@@ -323,14 +371,13 @@ namespace Alchemy.Gameplay
                     {
                         if (_isPhase2)
                         {
-                            // Phase 2 combo: Bull Charge chains directly into Axe Cleave!
-                            _lockedDir = _player != null
-                                ? ((Vector2)(_player.position - transform.position)).normalized
+                            _lockedDir = PlayerTransform != null
+                                ? ((Vector2)(PlayerTransform.position - transform.position)).normalized
                                 : _lockedDir;
                             _state = BossState.CleaveSwing;
                             _stateTimer = 0.9f;
                             _swingHitApplied = false;
-                            if (_anim != null) _anim.SetTrigger(AttackHash);
+                            if (Anim != null) Anim.SetTrigger(AttackHash);
                         }
                         else
                         {
@@ -356,11 +403,12 @@ namespace Alchemy.Gameplay
                     if (_stateTimer <= 0f)
                     {
                         float healAmt = maxHealth * 0.15f;
-                        currentHealth = Mathf.Min(maxHealth, currentHealth + healAmt);
+                        Heal(healAmt);
                         _healsRemaining--;
                         _healCooldown = 16f;
                         SpawnHeadPopup($"+{Mathf.RoundToInt(healAmt)} HP!", new Color(0.4f, 1f, 0.5f), 17);
                         AudioManager.Instance.PlaySfx("player_respawn", 0.85f, 0.05f);
+                        PublishHudState();
                         EnterChaseCooldown();
                     }
                     break;
@@ -395,7 +443,7 @@ namespace Alchemy.Gameplay
                     return;
                 }
 
-                if (_activeEcho == null && _summonCooldown <= 0f)
+                if ((_activeEcho == null || !_activeEcho.IsAlive || !_activeEcho.gameObject.activeInHierarchy) && _summonCooldown <= 0f)
                 {
                     _state = BossState.SummonRoar;
                     _stateTimer = 0.65f;
@@ -442,17 +490,16 @@ namespace Alchemy.Gameplay
                 SpellImpactVfx.Spawn(transform.position + (Vector3)(_lockedDir * 1.15f), lib.axeCleave, 18f, 2.2f);
             }
 
-            if (_playerCtrl != null)
+            if (PlayerCtrl != null)
             {
-                Vector2 diff = (Vector2)(_playerCtrl.transform.position - transform.position);
+                Vector2 diff = (Vector2)(PlayerCtrl.transform.position - transform.position);
                 if (diff.magnitude <= cleaveRadius)
                 {
                     Vector2 kb = diff.sqrMagnitude > 0.001f ? diff.normalized : _lockedDir;
-                    _playerCtrl.TakeDamage(cleaveDamage, kb);
+                    PlayerCtrl.TakeDamage(cleaveDamage, kb);
                 }
             }
 
-            // Launch shockwave crescents forward (Air-deflectable!)
             int count = _isPhase2 ? 5 : 3;
             float spread = _isPhase2 ? 64f : 42f;
             float baseAng = Mathf.Atan2(_lockedDir.y, _lockedDir.x) * Mathf.Rad2Deg;
@@ -460,7 +507,7 @@ namespace Alchemy.Gameplay
 
             for (int i = 0; i < count; i++)
             {
-                float t = count > 1 ? (i / (float)(count - 1)) - 0.5f : 0f;
+                float t = count > 1 ? i / (float)(count - 1) - 0.5f : 0f;
                 float rad = (baseAng + t * spread) * Mathf.Deg2Rad;
                 Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
                 SpellProjectile2D.SpawnEnemySpore(
@@ -484,13 +531,13 @@ namespace Alchemy.Gameplay
                 if (lib.shockwaveRing != null) SpellImpactVfx.Spawn(transform.position, lib.shockwaveRing, 18f, 2.6f);
             }
 
-            if (_playerCtrl != null)
+            if (PlayerCtrl != null)
             {
-                Vector2 diff = (Vector2)(_playerCtrl.transform.position - transform.position);
+                Vector2 diff = (Vector2)(PlayerCtrl.transform.position - transform.position);
                 if (diff.magnitude <= slamRadius)
                 {
                     Vector2 kb = diff.sqrMagnitude > 0.001f ? diff.normalized : Vector2.down;
-                    _playerCtrl.TakeDamage(slamDamage, kb);
+                    PlayerCtrl.TakeDamage(slamDamage, kb);
                 }
             }
 
@@ -498,7 +545,7 @@ namespace Alchemy.Gameplay
             Color waveColor = new Color(1f, 0.42f, 0.18f);
             for (int i = 0; i < radialCount; i++)
             {
-                float rad = (i * (360f / radialCount)) * Mathf.Deg2Rad;
+                float rad = i * (360f / radialCount) * Mathf.Deg2Rad;
                 Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
                 SpellProjectile2D.SpawnEnemySpore(
                     transform.position + (Vector3)(dir * 0.9f),
@@ -512,17 +559,19 @@ namespace Alchemy.Gameplay
 
         private void FixedUpdate()
         {
-            _rb.MovePosition(_rb.position + (_moveVel + _knockbackVel) * Time.fixedDeltaTime);
+            if (IsDeadOrDespawned) return;
 
-            if (_playerCtrl != null && _contactCooldown <= 0f)
+            Rb.MovePosition(Rb.position + (_moveVel + KnockbackVel) * Time.fixedDeltaTime);
+
+            if (PlayerCtrl != null && _contactCooldown <= 0f)
             {
-                float dist = Vector2.Distance(_rb.position, _playerCtrl.transform.position);
+                float dist = Vector2.Distance(Rb.position, PlayerCtrl.transform.position);
                 float hitRadius = _state == BossState.Charging ? 1.35f : 0.95f;
                 if (dist <= hitRadius)
                 {
-                    Vector2 kb = ((Vector2)_playerCtrl.transform.position - _rb.position).normalized;
+                    Vector2 kb = ((Vector2)PlayerCtrl.transform.position - Rb.position).normalized;
                     float dmg = _state == BossState.Charging ? chargeDamage : 14f;
-                    if (_playerCtrl.TakeDamage(dmg, kb))
+                    if (PlayerCtrl.TakeDamage(dmg, kb))
                     {
                         _contactCooldown = 0.65f;
                     }
@@ -530,25 +579,38 @@ namespace Alchemy.Gameplay
             }
         }
 
-        public void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier)
+        public override bool TakeImpactDamage(float damage, Vector2 hitDirection, float knockbackSpeed)
         {
-            if (spell == null) return;
+            if (IsDeadOrDespawned || damage <= 0f) return false;
+            _hasEngaged = true;
+            TakeBossDamage(
+                damage,
+                hitDirection,
+                knockbackSpeed / Mathf.Max(1f, mass),
+                bypassArmor: false,
+                new Color(1f, 0.88f, 0.32f),
+                playHitAudio: true);
+            return true;
+        }
+
+        public override void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier)
+        {
+            if (IsDeadOrDespawned) return;
+            if (spell == null)
+            {
+                TakeImpactDamage(25f * boostMultiplier, hitDirection, 2.0f);
+                return;
+            }
+
             _hasEngaged = true;
 
             SpellAttributeFlags attrs = spell.GetEffectiveAttributes();
             float boost = Mathf.Clamp(boostMultiplier, 0.8f, 2.0f);
             float dmg = spell.baseDamage * boost;
 
-            if ((attrs & SpellAttributeFlags.WaterDrench) != 0)
+            Status.ApplySpellAttributes(attrs, spell, boost, canBeStunned: false, out bool newlyIgnited);
+            if (newlyIgnited)
             {
-                _burnTimer = 0f;
-                _wetTimer = 4.5f;
-            }
-
-            if ((attrs & SpellAttributeFlags.FireBurn) != 0 && (attrs & SpellAttributeFlags.WaterDrench) == 0)
-            {
-                _wetTimer = 0f;
-                _burnTimer = Mathf.Max(_burnTimer, spell.burnDuration * boost);
                 SpawnHeadPopup("IGNITED!", new Color(1f, 0.5f, 0.15f), 14);
             }
 
@@ -568,8 +630,7 @@ namespace Alchemy.Gameplay
                 }
             }
 
-            bool cracksArmor = isEarth || (isLightning && _wetTimer > 0f);
-
+            bool cracksArmor = isEarth || (isLightning && Status.IsWet);
             if (cracksArmor)
             {
                 dmg *= 1.6f;
@@ -582,37 +643,45 @@ namespace Alchemy.Gameplay
                     SpellImpactVfx.Spawn(transform.position, libCrack.armorCrack, 18f, 1.8f);
                 }
             }
-            else if (isLightning && _wetTimer > 0f)
-            {
-                dmg *= 1.35f;
-            }
 
-            TakeDamage(
+            TakeBossDamage(
                 dmg,
                 hitDirection,
                 (spell.knockbackForce * boost) / Mathf.Max(1f, mass),
                 bypassArmor: cracksArmor,
-                popupColor: spell.spellColor);
+                spell.spellColor,
+                playHitAudio: true);
+
+            spell.OnCustomHit(gameObject, hitDirection, boost);
         }
 
-        public void TakeDamage(
+        private void TakeBossDamage(
             float amount,
             Vector2 hitDirection,
-            float knockbackSpeed = 1.2f,
-            bool bypassArmor = false,
-            Color? popupColor = null)
+            float knockbackSpeed,
+            bool bypassArmor,
+            Color popupColor,
+            bool playHitAudio)
         {
+            if (IsDeadOrDespawned || amount <= 0f) return;
+
             bool armored = !bypassArmor && _armorBrokenTimer <= 0f;
             float finalDmg = armored ? amount * 0.6f : amount;
 
-            currentHealth -= finalDmg;
-            _hitFlashTimer = 0.14f;
-            if (knockbackSpeed > 0.01f && hitDirection.sqrMagnitude > 0.001f)
+            currentHealth = Mathf.Max(0f, currentHealth - finalDmg);
+            NotifyHealthChanged();
+
+            if (playHitAudio)
             {
-                _knockbackVel = hitDirection.normalized * knockbackSpeed;
+                HitFlashTimer = HitFlashDuration;
             }
 
-            SpawnDamagePopup(finalDmg, popupColor ?? new Color(1f, 0.88f, 0.32f), !armored);
+            if (knockbackSpeed > 0.01f && hitDirection.sqrMagnitude > 0.001f)
+            {
+                KnockbackVel = hitDirection.normalized * knockbackSpeed;
+            }
+
+            SpawnDamagePopup(finalDmg, popupColor, !armored);
 
             if (!_isPhase2 && currentHealth > 0f && HealthNormalized <= 0.5f)
             {
@@ -621,19 +690,42 @@ namespace Alchemy.Gameplay
 
             if (currentHealth <= 0f)
             {
-                HideTelegraphs();
-                if (_sr != null)
-                {
-                    PixelShatterVfx.Spawn(_sr, hitDirection.sqrMagnitude > 0.001f ? hitDirection.normalized : Vector2.up, false);
-                }
-                AudioManager.Instance.PlaySfx("slime_shatter", 1.0f, -0.2f);
                 SpawnHeadPopup("MINOTAUR DEFEATED!", new Color(1f, 0.85f, 0.2f), 18);
-                Destroy(gameObject);
+                HandleDeath(hitDirection, shatterOnDeath: true, isElectric: false);
             }
             else
             {
-                AudioManager.Instance.PlaySfx(armored ? "env_rock_crack" : "slime_hit", 0.65f, 0.06f);
+                PublishHudState();
+                if (playHitAudio)
+                {
+                    AudioManager.Instance.PlaySfx(armored ? "env_rock_crack" : "slime_hit", 0.65f, 0.06f);
+                }
             }
+        }
+
+        protected override void OnBeforeDespawnOnDeath()
+        {
+            HideTelegraphs();
+            if (!isSummonedEcho)
+            {
+                GameplayEvents.ClearBossHud();
+            }
+        }
+
+        private void PublishHudState()
+        {
+            if (isSummonedEcho) return;
+            if (!_hasEngaged || currentHealth <= 0f)
+            {
+                GameplayEvents.ClearBossHud();
+                return;
+            }
+
+            BossArmorState armorState = _armorBrokenTimer > 0f
+                ? BossArmorState.ArmorCracked
+                : (_isPhase2 ? BossArmorState.Phase2Berserk : BossArmorState.Armored);
+
+            GameplayEvents.PublishBossHud(new BossHudSnapshot(true, currentHealth, maxHealth, armorState));
         }
 
         private void EnterPhase2()
@@ -650,11 +742,17 @@ namespace Alchemy.Gameplay
             {
                 SummonMinionSlimes(2);
             }
+            PublishHudState();
         }
 
         private void SpawnSummonedEcho()
         {
             Vector3 spawnPos = transform.position + new Vector3(Random.value > 0.5f ? 2.6f : -2.6f, -1.2f, 0f);
+            if (GameplayContext.Current != null && GameplayContext.Current.WorldMap != null)
+            {
+                spawnPos = GameplayContext.Current.WorldMap.ClampToWalkableNear(spawnPos, 3.5f);
+            }
+
             var lib = PvfxVfxLibrary.Instance;
             if (lib != null && lib.bossPortal != null)
             {
@@ -662,69 +760,31 @@ namespace Alchemy.Gameplay
             }
             AudioManager.Instance.PlaySfx("spell_darkness_cast", 0.9f, -0.1f);
 
-            var echoGo = new GameObject("MinotaurEcho");
-            echoGo.transform.position = spawnPos;
-            var echo = echoGo.AddComponent<MinotaurBossEnemy2D>();
             int wave = _waveManager != null ? _waveManager.CurrentWave : 1;
-            echo.ConfigureForWave(wave, _waveManager, asEcho: true);
-            _activeEcho = echo;
-            _waveManager?.RegisterSpawnedEnemy(echoGo);
+            MinotaurBossEnemy2D echo = EnemySpawner.SpawnMinotaur(spawnPos, wave, _waveManager, asEcho: true);
+            if (echo != null)
+            {
+                _activeEcho = echo;
+                _waveManager?.RegisterSpawnedEnemy(echo);
+            }
         }
 
         private void SummonMinionSlimes(int count)
         {
-            var ctrl = Resources.Load<RuntimeAnimatorController>("Animations/Slime_Red")
-                       ?? Resources.Load<RuntimeAnimatorController>("Animations/Slime_Green");
-            if (ctrl == null) return;
-
+            int wave = _waveManager != null ? _waveManager.CurrentWave : 1;
             for (int i = 0; i < count; i++)
             {
-                Vector2 offset = new Vector2(i == 0 ? -2.4f : 2.4f, -1.4f);
-                var slimeGo = new GameObject($"BossMinionSlime_{i + 1}");
-                slimeGo.transform.position = transform.position + (Vector3)offset;
-                var slime = slimeGo.AddComponent<SlimeEnemy2D>();
-                slime.animatorController = ctrl;
-                var anim = slimeGo.GetComponent<Animator>();
-                if (anim != null) anim.runtimeAnimatorController = ctrl;
-                _waveManager?.RegisterSpawnedEnemy(slimeGo);
-            }
-        }
+                Vector3 candidate = transform.position + new Vector3(i == 0 ? -2.4f : 2.4f, -1.4f, 0f);
+                if (GameplayContext.Current != null && GameplayContext.Current.WorldMap != null)
+                {
+                    candidate = GameplayContext.Current.WorldMap.ClampToWalkableNear(candidate, 3.5f);
+                }
 
-        private void UpdateVisualsAndAnimator()
-        {
-            if (_anim != null)
-            {
-                bool moving = (_state == BossState.Chase || _state == BossState.Charging) && _moveVel.sqrMagnitude > 0.05f;
-                _anim.SetBool(IsMovingHash, moving);
-                _anim.SetFloat(MoveSpeedMultHash, _state == BossState.Charging ? 2.3f : (_isPhase2 ? 1.25f : 1f));
-            }
-
-            if (_sr == null) return;
-            _sr.sortingOrder = Mathf.RoundToInt(-transform.position.y * 10f);
-
-            if (_hitFlashTimer > 0f)
-            {
-                _sr.color = new Color(1f, 0.45f, 0.45f, 1f);
-            }
-            else if (_armorBrokenTimer > 0f)
-            {
-                _sr.color = new Color(1f, 0.88f, 0.55f, 1f);
-            }
-            else if (_isPhase2)
-            {
-                _sr.color = new Color(1f, 0.72f, 0.72f, 1f);
-            }
-            else if (_wetTimer > 0f)
-            {
-                _sr.color = new Color(0.65f, 0.82f, 1f, 1f);
-            }
-            else if (isSummonedEcho)
-            {
-                _sr.color = new Color(0.75f, 0.55f, 0.95f, 0.92f);
-            }
-            else
-            {
-                _sr.color = Color.white;
+                SlimeEnemy2D slime = EnemySpawner.SpawnSlime(candidate, variantIndex: 2, waveNumber: wave);
+                if (slime != null)
+                {
+                    _waveManager?.RegisterSpawnedEnemy(slime);
+                }
             }
         }
 
@@ -734,90 +794,33 @@ namespace Alchemy.Gameplay
             if (_chargeLaneSr != null) _chargeLaneSr.enabled = false;
         }
 
-        private void CreateTelegraphVisuals()
+        private void EnsureTelegraphVisuals()
         {
-            var slamGo = new GameObject("SlamTelegraph");
-            slamGo.transform.SetParent(transform, false);
-            slamGo.transform.localPosition = new Vector3(0f, -0.35f, 0f);
-            const int size = 48;
-            var circleTex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-            Vector2 c = new Vector2(23.5f, 23.5f);
-            for (int y = 0; y < size; y++)
+            Transform existingSlam = transform.Find("SlamTelegraph");
+            if (existingSlam != null) _slamTelegraphSr = existingSlam.GetComponent<SpriteRenderer>();
+            if (_slamTelegraphSr == null)
             {
-                for (int x = 0; x < size; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x, y), c);
-                    if (d >= 20f && d <= 23f) circleTex.SetPixel(x, y, new Color(1f, 0.22f, 0.15f, 0.85f));
-                    else if (d < 20f) circleTex.SetPixel(x, y, new Color(1f, 0.25f, 0.15f, 0.22f));
-                    else circleTex.SetPixel(x, y, Color.clear);
-                }
+                var slamGo = new GameObject("SlamTelegraph");
+                slamGo.transform.SetParent(transform, false);
+                slamGo.transform.localPosition = new Vector3(0f, -0.35f, 0f);
+                _slamTelegraphSr = slamGo.AddComponent<SpriteRenderer>();
             }
-            circleTex.Apply();
-            _slamTelegraphSr = slamGo.AddComponent<SpriteRenderer>();
-            _slamTelegraphSr.sprite = Sprite.Create(circleTex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 24f);
+            _slamTelegraphSr.sprite = ProceduralSpriteCache.GetBossSlamTelegraphSprite();
             _slamTelegraphSr.sortingOrder = 2;
             _slamTelegraphSr.enabled = false;
 
-            var laneGo = new GameObject("ChargeTelegraph");
-            laneGo.transform.SetParent(transform, false);
-            laneGo.transform.localPosition = Vector3.zero;
-            var laneTex = new Texture2D(64, 16, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-            for (int y = 0; y < 16; y++)
+            Transform existingLane = transform.Find("ChargeTelegraph");
+            if (existingLane != null) _chargeLaneSr = existingLane.GetComponent<SpriteRenderer>();
+            if (_chargeLaneSr == null)
             {
-                for (int x = 0; x < 64; x++)
-                {
-                    bool edge = y <= 1 || y >= 14;
-                    laneTex.SetPixel(x, y, edge ? new Color(1f, 0.25f, 0.15f, 0.8f) : new Color(1f, 0.35f, 0.15f, 0.28f));
-                }
+                var laneGo = new GameObject("ChargeTelegraph");
+                laneGo.transform.SetParent(transform, false);
+                laneGo.transform.localPosition = Vector3.zero;
+                _chargeLaneSr = laneGo.AddComponent<SpriteRenderer>();
             }
-            laneTex.Apply();
-            _chargeLaneSr = laneGo.AddComponent<SpriteRenderer>();
-            _chargeLaneSr.sprite = Sprite.Create(laneTex, new Rect(0, 0, 64, 16), new Vector2(0.05f, 0.5f), 16f);
+            _chargeLaneSr.sprite = ProceduralSpriteCache.GetBossChargeLaneSprite();
             _chargeLaneSr.sortingOrder = 2;
             _chargeLaneSr.enabled = false;
-        }
-
-        private void OnGUI()
-        {
-            if (isSummonedEcho || !_hasEngaged || currentHealth <= 0f) return;
-
-            if (_barStatusStyle == null)
-            {
-                _barStatusStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 12,
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.MiddleCenter,
-                    normal = { textColor = new Color(1f, 0.86f, 0.52f) }
-                };
-            }
-
-            string statusTag = _armorBrokenTimer > 0f
-                ? "ARMOR CRACKED"
-                : (_isPhase2 ? "PHASE 2 · BERSERK" : "ARMORED");
-
-            if (_hbUnder != null && _hbProgress != null && _hbOver != null)
-            {
-                float barW = 360f;
-                float barH = barW * (_hbUnder.height / (float)_hbUnder.width);
-                float x = (Screen.width - barW) * 0.5f;
-                float y = 8f;
-
-                GUI.DrawTexture(new Rect(x, y, barW, barH), _hbUnder);
-
-                GUI.BeginGroup(new Rect(x, y, barW * HealthNormalized, barH));
-                GUI.DrawTexture(new Rect(0f, 0f, barW, barH), _hbProgress);
-                GUI.EndGroup();
-
-                GUI.DrawTexture(new Rect(x, y, barW, barH), _hbOver);
-                GUI.Label(new Rect(x, y + barH - 22f, barW, 20f), $"{statusTag} · {Mathf.CeilToInt(currentHealth)}/{Mathf.CeilToInt(maxHealth)}", _barStatusStyle);
-            }
-            else
-            {
-                float barW = Mathf.Min(420f, Screen.width * 0.55f);
-                float x = (Screen.width - barW) * 0.5f;
-                GUI.Label(new Rect(x, 12f, barW, 20f), $"MINOTAUR [{statusTag}] · {Mathf.CeilToInt(currentHealth)}/{Mathf.CeilToInt(maxHealth)}", _barStatusStyle);
-            }
         }
     }
 }

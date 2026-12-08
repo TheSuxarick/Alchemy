@@ -1,0 +1,20 @@
+{
+    "name": "Alchemy.Gameplay",
+    "rootNamespace": "Alchemy.Gameplay",
+    "references": [
+        "Alchemy.Core",
+        "Alchemy.Audio",
+        "Alchemy.Input",
+        "Alchemy.SpellDrawing",
+        "Unity.2D.Tilemap.Extras"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

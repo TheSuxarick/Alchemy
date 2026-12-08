@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Rasterises the rune icons, dotted path and leader-dot sprites used by the Main Menu.</summary>
-public static class MainMenuAssetGenerator
+namespace Alchemy.Editor
+{
+    /// <summary>Rasterises the rune icons, dotted path and leader-dot sprites used by the Main Menu.</summary>
+    public static class MainMenuAssetGenerator
 {
     private const string Dir = "Assets/Art/assets_for_menu/";
 
@@ -165,4 +167,5 @@ public static class MainMenuAssetGenerator
         imp.SetTextureSettings(s);
         imp.SaveAndReimport();
     }
+}
 }

@@ -40,16 +40,7 @@ namespace Alchemy.Editor
         {
             EnsureDefaultSpellAssetsExist();
 
-            var worldGen = Object.FindFirstObjectByType<SimpleWorldGenerator2D>();
-            if (worldGen == null)
-            {
-                var worldGo = new GameObject("WorldMap");
-                worldGen = worldGo.AddComponent<SimpleWorldGenerator2D>();
-            }
-            worldGen.GenerateWorld();
-            EditorUtility.SetDirty(worldGen);
-
-            var player = Object.FindFirstObjectByType<PlayerController2D>();
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
             if (player == null)
             {
                 var playerGo = new GameObject("Player");
@@ -58,7 +49,7 @@ namespace Alchemy.Editor
             }
             EditorUtility.SetDirty(player);
 
-            var controller = Object.FindFirstObjectByType<SpellDrawingController>();
+            var controller = Object.FindAnyObjectByType<SpellDrawingController>();
             if (controller == null)
             {
                 var go = new GameObject("SpellDrawingSystem");
@@ -256,6 +247,7 @@ namespace Alchemy.Editor
 
                 if (EditorGUI.EndChangeCheck())
                 {
+                    _selectedSpell.InvalidateRuntimeCache();
                     EditorUtility.SetDirty(_selectedSpell);
                 }
 

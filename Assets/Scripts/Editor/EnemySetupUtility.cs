@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using Alchemy.Gameplay;
+using Alchemy.SpellDrawing;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
-namespace Alchemy.EditorTools
+namespace Alchemy.Editor
 {
-    [InitializeOnLoad]
     public static class EnemySetupUtility
     {
         private const string MarkerPath = "Assets/Resources/Animations/enemies_v3.txt";
@@ -18,23 +18,11 @@ namespace Alchemy.EditorTools
         private const string PvfxEffectsFolder = "Assets/Art/pvfx-foundry-thirteen-spritesheets/effects";
         private const string VfxAssetDir = "Assets/Resources/VFX";
         private const string VfxAssetPath = "Assets/Resources/VFX/PvfxLibrary.asset";
+        private const string EnemiesPrefabDir = "Assets/Prefabs/Enemies";
+        private const string EnemiesResourceDir = "Assets/Resources/Enemies";
+        private const string EnemyCatalogAssetPath = "Assets/Resources/Enemies/EnemyCatalog.asset";
 
-        static EnemySetupUtility()
-        {
-            if (!File.Exists(MarkerPath))
-            {
-                EditorApplication.delayCall += TryAutoSetup;
-            }
-        }
-
-        private static void TryAutoSetup()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (File.Exists(MarkerPath)) return;
-            SetupAll();
-        }
-
-        [MenuItem("Tools/Alchemy/Setup Mages and Minotaur Boss")]
+        [MenuItem("Tools/Alchemy/Setup Mages, Minotaur Boss & Prefabs")]
         public static void SetupAll()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -51,11 +39,205 @@ namespace Alchemy.EditorTools
 
             SetupMinotaurBoss();
             SetupPvfxLibrary();
+            BuildEnemyPrefabsAndCatalog();
 
-            File.WriteAllText(MarkerPath, "v3");
+            File.WriteAllText(MarkerPath, "v4");
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Alchemy] Elemental Mages, Minotaur Boss & PVFX Library configured.");
+            Debug.Log("[Alchemy] Elemental Mages, Minotaur Boss, Prefabs, EnemyCatalog & PVFX Library configured.");
+        }
+
+        [MenuItem("Tools/Alchemy/Build Enemy Prefabs & Catalog")]
+        public static void BuildEnemyPrefabsAndCatalog()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("[Alchemy] Please exit Play Mode first!");
+                return;
+            }
+
+            Directory.CreateDirectory(EnemiesPrefabDir);
+            Directory.CreateDirectory(EnemiesResourceDir);
+            AssetDatabase.Refresh();
+
+            EnemyConfigSO slimeCfg = CreateOrUpdateConfig(
+                $"{EnemiesResourceDir}/SlimeConfig.asset",
+                "slime",
+                EnemyArchetypeKind.Slime,
+                baseHp: 60f,
+                hpPerWave: 14f,
+                mass: 1.0f,
+                moveSpeed: 1.8f,
+                aggroRange: 9f,
+                damage: 15f);
+
+            EnemyConfigSO mageCfg = CreateOrUpdateConfig(
+                $"{EnemiesResourceDir}/MageConfig.asset",
+                "elemental_mage",
+                EnemyArchetypeKind.ElementalMage,
+                baseHp: 110f,
+                hpPerWave: 25f,
+                mass: 1.2f,
+                moveSpeed: 2.0f,
+                aggroRange: 12f,
+                damage: 12f);
+
+            EnemyConfigSO minoCfg = CreateOrUpdateConfig(
+                $"{EnemiesResourceDir}/MinotaurConfig.asset",
+                "minotaur_boss",
+                EnemyArchetypeKind.MinotaurBoss,
+                baseHp: 600f,
+                hpPerWave: 180f,
+                mass: 9.0f,
+                moveSpeed: 2.25f,
+                aggroRange: 15f,
+                damage: 20f);
+
+            ElementalMageEnemy2D fireMage = BuildMagePrefab(MageElement.Fire);
+            ElementalMageEnemy2D lightningMage = BuildMagePrefab(MageElement.Lightning);
+            ElementalMageEnemy2D waterMage = BuildMagePrefab(MageElement.Water);
+            ElementalMageEnemy2D darknessMage = BuildMagePrefab(MageElement.Darkness);
+            MinotaurBossEnemy2D minotaurPrefab = BuildMinotaurPrefab();
+
+            var slimeList = new List<SlimeEnemy2D>(3);
+            string[] slimeNames = { "Slime_Green", "Slime_Blue", "Slime_Red" };
+            foreach (string sn in slimeNames)
+            {
+                var sp = AssetDatabase.LoadAssetAtPath<SlimeEnemy2D>($"{EnemiesPrefabDir}/{sn}.prefab");
+                if (sp != null) slimeList.Add(sp);
+            }
+
+            EnemyCatalogSO catalog = AssetDatabase.LoadAssetAtPath<EnemyCatalogSO>(EnemyCatalogAssetPath);
+            if (catalog == null)
+            {
+                catalog = ScriptableObject.CreateInstance<EnemyCatalogSO>();
+                AssetDatabase.CreateAsset(catalog, EnemyCatalogAssetPath);
+            }
+
+            catalog.slimePrefabs = slimeList.ToArray();
+            catalog.fireMagePrefab = fireMage;
+            catalog.lightningMagePrefab = lightningMage;
+            catalog.waterMagePrefab = waterMage;
+            catalog.darknessMagePrefab = darknessMage;
+            catalog.minotaurBossPrefab = minotaurPrefab;
+            catalog.slimeConfig = slimeCfg;
+            catalog.mageConfig = mageCfg;
+            catalog.minotaurConfig = minoCfg;
+
+            EditorUtility.SetDirty(catalog);
+            EnemySpawner.ClearCaches();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static EnemyConfigSO CreateOrUpdateConfig(
+            string assetPath,
+            string id,
+            EnemyArchetypeKind kind,
+            float baseHp,
+            float hpPerWave,
+            float mass,
+            float moveSpeed,
+            float aggroRange,
+            float damage)
+        {
+            EnemyConfigSO cfg = AssetDatabase.LoadAssetAtPath<EnemyConfigSO>(assetPath);
+            if (cfg == null)
+            {
+                cfg = ScriptableObject.CreateInstance<EnemyConfigSO>();
+                AssetDatabase.CreateAsset(cfg, assetPath);
+            }
+
+            cfg.enemyId = id;
+            cfg.kind = kind;
+            cfg.baseMaxHealth = baseHp;
+            cfg.healthPerWave = hpPerWave;
+            cfg.mass = mass;
+            cfg.moveSpeed = moveSpeed;
+            cfg.aggroRange = aggroRange;
+            cfg.primaryDamage = damage;
+            EditorUtility.SetDirty(cfg);
+            return cfg;
+        }
+
+        private static ElementalMageEnemy2D BuildMagePrefab(MageElement element)
+        {
+            string elemName = element.ToString();
+            string prefabName = $"Mage_{elemName}";
+            var go = new GameObject(prefabName);
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sortingOrder = 10;
+
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            var col = go.AddComponent<CircleCollider2D>();
+            col.radius = 0.36f;
+
+            var anim = go.AddComponent<Animator>();
+            var ctrl = Resources.Load<RuntimeAnimatorController>($"Animations/Mage_{elemName}");
+            if (ctrl != null)
+            {
+                anim.runtimeAnimatorController = ctrl;
+                AssignFirstAnimationSprite(sr, ctrl);
+            }
+
+            var mage = go.AddComponent<ElementalMageEnemy2D>();
+            mage.element = element;
+            mage.castSpell = Resources.Load<SpellData>($"Spells/{elemName}");
+
+            string path = $"{EnemiesPrefabDir}/{prefabName}.prefab";
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(go, path);
+            UnityEngine.Object.DestroyImmediate(go);
+            return saved != null ? saved.GetComponent<ElementalMageEnemy2D>() : null;
+        }
+
+        private static MinotaurBossEnemy2D BuildMinotaurPrefab()
+        {
+            var go = new GameObject("MinotaurBoss");
+            go.transform.localScale = new Vector3(1.35f, 1.35f, 1f);
+
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sortingOrder = 12;
+
+            var rb = go.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            var col = go.AddComponent<CircleCollider2D>();
+            col.radius = 0.68f;
+
+            var anim = go.AddComponent<Animator>();
+            var ctrl = Resources.Load<RuntimeAnimatorController>("Animations/MinotaurBoss");
+            if (ctrl != null)
+            {
+                anim.runtimeAnimatorController = ctrl;
+                AssignFirstAnimationSprite(sr, ctrl);
+            }
+
+            go.AddComponent<MinotaurBossEnemy2D>();
+
+            string path = $"{EnemiesPrefabDir}/MinotaurBoss.prefab";
+            GameObject saved = PrefabUtility.SaveAsPrefabAsset(go, path);
+            UnityEngine.Object.DestroyImmediate(go);
+            return saved != null ? saved.GetComponent<MinotaurBossEnemy2D>() : null;
+        }
+
+        private static void AssignFirstAnimationSprite(SpriteRenderer sr, RuntimeAnimatorController ctrl)
+        {
+            if (sr == null || ctrl == null || ctrl.animationClips == null || ctrl.animationClips.Length == 0) return;
+            EditorCurveBinding[] bindings = AnimationUtility.GetObjectReferenceCurveBindings(ctrl.animationClips[0]);
+            if (bindings.Length == 0) return;
+            ObjectReferenceKeyframe[] keys = AnimationUtility.GetObjectReferenceCurve(ctrl.animationClips[0], bindings[0]);
+            if (keys != null && keys.Length > 0 && keys[0].value is Sprite sp)
+            {
+                sr.sprite = sp;
+            }
         }
 
         private static void SetupMageElement(string element)

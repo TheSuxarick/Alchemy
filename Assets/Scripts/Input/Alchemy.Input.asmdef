@@ -1,0 +1,18 @@
+{
+    "name": "Alchemy.Input",
+    "rootNamespace": "Alchemy.Input",
+    "references": [
+        "Alchemy.Core",
+        "Alchemy.InputActions",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

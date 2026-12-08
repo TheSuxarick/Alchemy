@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace Alchemy.EditorTools
+namespace Alchemy.Editor
 {
     /// <summary>
     /// Builds placeable Environment & Enemy prefabs in Assets/Prefabs/ and converts the scene
@@ -40,9 +40,10 @@ namespace Alchemy.EditorTools
         {
             EnsurePrefabFolders();
             var catalog = CreateAllPrefabs();
+            EnemySetupUtility.BuildEnemyPrefabsAndCatalog();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[Alchemy] Built {catalog.Count} placeable prefabs under {PrefabsRoot}!");
+            Debug.Log($"[Alchemy] Built {catalog.Count} placeable prefabs + Enemy Prefabs & Catalog under {PrefabsRoot}!");
         }
 
         [MenuItem("Tools/Alchemy/Build Placeable Prefabs & Convert Scene")]
@@ -179,29 +180,19 @@ namespace Alchemy.EditorTools
 
         private static void ConvertActiveSceneToManualPrefabs(Dictionary<string, GameObject> catalog)
         {
-            var worldGen = UnityEngine.Object.FindFirstObjectByType<SimpleWorldGenerator2D>();
-            int mapW = worldGen != null ? worldGen.mapWidthTiles : 48;
-            int mapH = worldGen != null ? worldGen.mapHeightTiles : 48;
-            int seed = worldGen != null ? worldGen.randomSeed : 42;
-            int treeCount = worldGen != null ? worldGen.treeCount : 34;
-            int rockCount = worldGen != null ? worldGen.rockCount : 18;
-            int decorCount = worldGen != null ? worldGen.decorCount : 45;
-            int slimeCount = worldGen != null ? worldGen.slimeCount : 8;
+            var waveMgr = UnityEngine.Object.FindAnyObjectByType<WaveManager2D>();
+            int mapW = waveMgr != null ? waveMgr.mapWidthTiles : 48;
+            int mapH = waveMgr != null ? waveMgr.mapHeightTiles : 48;
+            const int seed = 42;
+            const int treeCount = 34;
+            const int rockCount = 18;
+            const int decorCount = 45;
+            const int slimeCount = 8;
 
-            if (worldGen != null)
+            GameObject legacyWorldMap = GameObject.Find("WorldMap");
+            if (legacyWorldMap != null)
             {
-                worldGen.generateOnAwake = false;
-                // Remove old procedural children from WorldMap, keeping only PixelGround
-                for (int i = worldGen.transform.childCount - 1; i >= 0; i--)
-                {
-                    Transform child = worldGen.transform.GetChild(i);
-                    if (child.name != "PixelGround")
-                    {
-                        UnityEngine.Object.DestroyImmediate(child.gameObject);
-                    }
-                }
-                worldGen.EnsureGroundExists();
-                EditorUtility.SetDirty(worldGen);
+                UnityEngine.Object.DestroyImmediate(legacyWorldMap);
             }
 
             // Replace/create MapObjects root with clean subfolders

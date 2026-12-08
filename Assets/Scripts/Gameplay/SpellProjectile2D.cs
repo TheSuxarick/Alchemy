@@ -1,12 +1,17 @@
 using Alchemy.Audio;
+using Alchemy.Core;
 using Alchemy.SpellDrawing;
 using UnityEngine;
 
 namespace Alchemy.Gameplay
 {
     [RequireComponent(typeof(CircleCollider2D))]
-    public class SpellProjectile2D : MonoBehaviour
+    [RequireComponent(typeof(Rigidbody2D))]
+    [RequireComponent(typeof(SpriteRenderer))]
+    public sealed class SpellProjectile2D : MonoBehaviour, IPoolable
     {
+        private const string ProjectilePoolKey = "SpellProjectile2D";
+
         private Vector2 _direction;
         private float _speed;
         private float _maxLifetime = 1.5f;
@@ -19,14 +24,14 @@ namespace Alchemy.Gameplay
         private bool _canBeDeflectedByAir;
 
         private SpriteRenderer _sr;
+        private CircleCollider2D _col;
+        private Rigidbody2D _rb;
         private Sprite[] _flightFrames;
         private Sprite[] _impactFrames;
         private float _fps = 14f;
         private float _animTimer;
         private int _frameIndex;
         private bool _hasImpacted;
-
-        private static Sprite _fallbackSprite;
 
         public static void SpawnFromSpell(
             Vector3 spawnPos,
@@ -36,7 +41,7 @@ namespace Alchemy.Gameplay
         {
             if (spell == null) return;
 
-            var proj = Spawn(
+            SpellProjectile2D proj = Spawn(
                 spawnPos,
                 direction,
                 spell.spellColor,
@@ -66,7 +71,7 @@ namespace Alchemy.Gameplay
         {
             if (spell == null) return;
 
-            var proj = Spawn(
+            SpellProjectile2D proj = Spawn(
                 spawnPos,
                 direction,
                 spell.spellColor,
@@ -96,7 +101,7 @@ namespace Alchemy.Gameplay
             float damage = 14f,
             float scale = 0.72f)
         {
-            var proj = Spawn(
+            SpellProjectile2D proj = Spawn(
                 spawnPos,
                 direction,
                 color,
@@ -132,8 +137,15 @@ namespace Alchemy.Gameplay
             float baseDamage = 25f,
             bool tintBySpellColor = false)
         {
-            var go = new GameObject("SpellProjectile");
-            go.transform.position = spawnPos;
+            PoolService pool = PoolService.Instance;
+            if (pool == null) return null;
+
+            Vector2 normDir = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.right;
+            float angle = Mathf.Atan2(normDir.y, normDir.x) * Mathf.Rad2Deg;
+            Quaternion rot = Quaternion.Euler(0f, 0f, angle);
+
+            SpellProjectile2D proj = pool.SpawnFactory(ProjectilePoolKey, CreateProjectileTemplate, spawnPos, rot);
+            if (proj == null) return null;
 
             float boost = Mathf.Clamp(boostMultiplier, 0.8f, 2.0f);
             bool hasAnimatedFrames = flightFrames != null && flightFrames.Length > 0;
@@ -141,22 +153,39 @@ namespace Alchemy.Gameplay
             float finalScale = hasAnimatedFrames
                 ? baseScale * Mathf.Lerp(0.95f, 1.3f, Mathf.InverseLerp(1f, 1.75f, boost))
                 : 0.45f * baseScale * boost;
-            go.transform.localScale = new Vector3(finalScale, finalScale, 1f);
+            proj.transform.localScale = new Vector3(finalScale, finalScale, 1f);
 
-            var sr = go.AddComponent<SpriteRenderer>();
             if (hasAnimatedFrames)
             {
-                sr.sprite = flightFrames[0];
-                sr.color = tintBySpellColor ? Color.Lerp(Color.white, color, 0.65f) : Color.white;
+                proj._sr.sprite = flightFrames[0];
+                proj._sr.color = tintBySpellColor ? Color.Lerp(Color.white, color, 0.65f) : Color.white;
             }
             else
             {
-                EnsureFallbackSprite();
-                sr.sprite = _fallbackSprite;
-                sr.color = color;
+                proj._sr.sprite = ProceduralSpriteCache.GetProjectileOrbSprite();
+                proj._sr.color = color;
             }
-            sr.sortingOrder = 15;
 
+            proj._sr.sortingOrder = 15;
+            proj._sr.flipY = Mathf.Abs(angle) > 90f;
+
+            proj._flightFrames = flightFrames;
+            proj._impactFrames = impactFrames;
+            proj._fps = Mathf.Max(4f, fps);
+            proj._finalScale = finalScale;
+            proj._direction = normDir;
+            proj._speed = Mathf.Max(1f, baseSpeed) * Mathf.Lerp(1f, 1.25f, Mathf.InverseLerp(1f, 1.75f, boostMultiplier));
+            proj._maxLifetime = Mathf.Max(0.15f, lifetime);
+            proj._damage = Mathf.Max(1f, baseDamage) * boost;
+            proj._boostMultiplier = boostMultiplier;
+
+            return proj;
+        }
+
+        private static SpellProjectile2D CreateProjectileTemplate()
+        {
+            var go = new GameObject("SpellProjectile");
+            var sr = go.AddComponent<SpriteRenderer>();
             var col = go.AddComponent<CircleCollider2D>();
             col.isTrigger = true;
             col.radius = 0.28f;
@@ -167,48 +196,38 @@ namespace Alchemy.Gameplay
 
             var proj = go.AddComponent<SpellProjectile2D>();
             proj._sr = sr;
-            proj._flightFrames = flightFrames;
-            proj._impactFrames = impactFrames;
-            proj._fps = Mathf.Max(4f, fps);
-            proj._finalScale = finalScale;
-            proj._direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.right;
-            proj._speed = Mathf.Max(1f, baseSpeed) * Mathf.Lerp(1f, 1.25f, Mathf.InverseLerp(1f, 1.75f, boostMultiplier));
-            proj._maxLifetime = Mathf.Max(0.15f, lifetime);
-            proj._damage = Mathf.Max(1f, baseDamage) * boost;
-            proj._boostMultiplier = boostMultiplier;
-
-            float angle = Mathf.Atan2(proj._direction.y, proj._direction.x) * Mathf.Rad2Deg;
-            go.transform.rotation = Quaternion.Euler(0f, 0f, angle);
-            sr.flipY = Mathf.Abs(angle) > 90f;
+            proj._col = col;
+            proj._rb = rb;
             return proj;
         }
 
-        private static void EnsureFallbackSprite()
+        private void Awake()
         {
-            if (_fallbackSprite != null) return;
+            if (_sr == null) _sr = GetComponent<SpriteRenderer>();
+            if (_col == null) _col = GetComponent<CircleCollider2D>();
+            if (_rb == null) _rb = GetComponent<Rigidbody2D>();
+        }
 
-            const int size = 12;
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Point
-            };
+        public void OnSpawnedFromPool()
+        {
+            _elapsed = 0f;
+            _animTimer = 0f;
+            _frameIndex = 0;
+            _hasImpacted = false;
+            _isEnemyProjectile = false;
+            _canBeDeflectedByAir = false;
+            _sourceSpell = null;
+            _flightFrames = null;
+            _impactFrames = null;
+        }
 
-            Vector2 center = new Vector2(5.5f, 5.5f);
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float d = Vector2.Distance(new Vector2(x, y), center);
-                    if (d <= 3.5f)
-                        tex.SetPixel(x, y, Color.white);
-                    else if (d <= 5.2f)
-                        tex.SetPixel(x, y, new Color(1f, 1f, 1f, 0.55f));
-                    else
-                        tex.SetPixel(x, y, Color.clear);
-                }
-            }
-            tex.Apply();
-            _fallbackSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
+        public void OnReturnedToPool()
+        {
+            _hasImpacted = true;
+            _sourceSpell = null;
+            _flightFrames = null;
+            _impactFrames = null;
+            if (_sr != null) _sr.sprite = null;
         }
 
         private void Update()
@@ -233,7 +252,7 @@ namespace Alchemy.Gameplay
             _elapsed += dt;
             if (_elapsed >= _maxLifetime)
             {
-                TriggerImpactAndDestroy();
+                TriggerImpactAndDespawn();
             }
         }
 
@@ -243,71 +262,47 @@ namespace Alchemy.Gameplay
 
             if (_isEnemyProjectile)
             {
-                if (_canBeDeflectedByAir)
+                if (_canBeDeflectedByAir &&
+                    other.TryGetComponent(out SpellProjectile2D otherProj) &&
+                    !otherProj._isEnemyProjectile &&
+                    otherProj._sourceSpell != null &&
+                    (otherProj._sourceSpell.GetEffectiveAttributes() & SpellAttributeFlags.AirKnockback) != 0)
                 {
-                    var otherProj = other.GetComponent<SpellProjectile2D>();
-                    if (otherProj != null && !otherProj._isEnemyProjectile && otherProj._sourceSpell != null &&
-                        (otherProj._sourceSpell.GetEffectiveAttributes() & SpellAttributeFlags.AirKnockback) != 0)
-                    {
-                        AudioManager.Instance.PlaySfx("env_bush_rustle", 0.7f, 0.1f);
-                        TriggerImpactAndDestroy();
-                        return;
-                    }
+                    AudioManager.Instance.PlaySfx("env_bush_rustle", 0.7f, 0.1f);
+                    TriggerImpactAndDespawn();
+                    return;
                 }
 
-                var player = other.GetComponent<PlayerController2D>();
-                if (player != null)
+                if (other.TryGetComponent(out PlayerController2D player))
                 {
                     player.TakeDamage(_damage, _direction);
-                    TriggerImpactAndDestroy();
+                    TriggerImpactAndDespawn();
                 }
                 return;
             }
 
-            var slime = other.GetComponent<SlimeEnemy2D>();
-            if (slime != null)
+            if (other.TryGetComponent(out ISpellTarget target))
             {
-                slime.ApplySpellHit(_sourceSpell, _direction, _boostMultiplier);
-                TriggerImpactAndDestroy();
-                return;
-            }
-
-            var mage = other.GetComponent<ElementalMageEnemy2D>();
-            if (mage != null)
-            {
-                mage.ApplySpellHit(_sourceSpell, _direction, _boostMultiplier);
-                TriggerImpactAndDestroy();
-                return;
-            }
-
-            var boss = other.GetComponent<MinotaurBossEnemy2D>();
-            if (boss != null)
-            {
-                boss.ApplySpellHit(_sourceSpell, _direction, _boostMultiplier);
-                TriggerImpactAndDestroy();
-                return;
-            }
-
-            var interactable = other.GetComponent<InteractableEntity2D>();
-            if (interactable != null)
-            {
-                interactable.ApplySpellHit(_sourceSpell, _direction, _boostMultiplier);
-                TriggerImpactAndDestroy();
+                target.ApplySpellHit(_sourceSpell, _direction, _boostMultiplier);
+                TriggerImpactAndDespawn();
             }
         }
 
-        private void TriggerImpactAndDestroy()
+        private void TriggerImpactAndDespawn()
         {
             if (_hasImpacted) return;
             _hasImpacted = true;
 
-            if (_sourceSpell != null && _sourceSpell.impactClip != null)
+            if (_sourceSpell != null)
             {
-                AudioManager.Instance.PlaySfx(_sourceSpell.impactClip, 0.85f, 0.08f);
-            }
-            else if (_sourceSpell != null && !string.IsNullOrEmpty(_sourceSpell.spellId))
-            {
-                AudioManager.Instance.PlaySfx($"spell_{_sourceSpell.spellId.Trim().ToLowerInvariant()}_impact", 0.85f, 0.08f);
+                if (_sourceSpell.impactClip != null)
+                {
+                    AudioManager.Instance.PlaySfx(_sourceSpell.impactClip, 0.85f, 0.08f);
+                }
+                else if (!string.IsNullOrEmpty(_sourceSpell.NormalizedSpellId))
+                {
+                    AudioManager.Instance.PlaySfx($"spell_{_sourceSpell.NormalizedSpellId}_impact", 0.85f, 0.08f);
+                }
             }
 
             if (_impactFrames != null && _impactFrames.Length > 0)
@@ -315,12 +310,18 @@ namespace Alchemy.Gameplay
                 SpellImpactVfx.Spawn(transform.position, _impactFrames, _fps * 1.15f, _finalScale);
             }
 
-            Destroy(gameObject);
+            PoolService.ReturnOrDestroy(gameObject);
         }
     }
 
-    public class SpellImpactVfx : MonoBehaviour
+    /// <summary>
+    /// Pooled one-shot sprite animation VFX for spell impacts, boss telegraphs, portals, and heals.
+    /// </summary>
+    [RequireComponent(typeof(SpriteRenderer))]
+    public sealed class SpellImpactVfx : MonoBehaviour, IPoolable
     {
+        private const string VfxPoolKey = "SpellImpactVfx";
+
         private SpriteRenderer _sr;
         private Sprite[] _frames;
         private float _fps;
@@ -331,25 +332,52 @@ namespace Alchemy.Gameplay
         {
             if (frames == null || frames.Length == 0) return;
 
-            var go = new GameObject("SpellImpactVFX");
-            go.transform.position = position;
-            go.transform.localScale = new Vector3(scale, scale, 1f);
+            PoolService pool = PoolService.Instance;
+            if (pool == null) return;
 
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = frames[0];
-            sr.sortingOrder = 16;
+            SpellImpactVfx vfx = pool.SpawnFactory(VfxPoolKey, CreateTemplate, position, Quaternion.identity);
+            if (vfx == null) return;
 
-            var vfx = go.AddComponent<SpellImpactVfx>();
-            vfx._sr = sr;
+            vfx.transform.localScale = new Vector3(scale, scale, 1f);
             vfx._frames = frames;
             vfx._fps = Mathf.Max(6f, fps);
+            vfx._timer = 0f;
+            vfx._index = 0;
+            vfx._sr.sprite = frames[0];
+            vfx._sr.sortingOrder = 16;
+        }
+
+        private static SpellImpactVfx CreateTemplate()
+        {
+            var go = new GameObject("SpellImpactVFX");
+            var sr = go.AddComponent<SpriteRenderer>();
+            var vfx = go.AddComponent<SpellImpactVfx>();
+            vfx._sr = sr;
+            return vfx;
+        }
+
+        private void Awake()
+        {
+            if (_sr == null) _sr = GetComponent<SpriteRenderer>();
+        }
+
+        public void OnSpawnedFromPool()
+        {
+            _timer = 0f;
+            _index = 0;
+        }
+
+        public void OnReturnedToPool()
+        {
+            _frames = null;
+            if (_sr != null) _sr.sprite = null;
         }
 
         private void Update()
         {
             if (_frames == null || _frames.Length == 0)
             {
-                Destroy(gameObject);
+                PoolService.ReturnOrDestroy(gameObject);
                 return;
             }
 
@@ -361,7 +389,7 @@ namespace Alchemy.Gameplay
                 _index++;
                 if (_index >= _frames.Length)
                 {
-                    Destroy(gameObject);
+                    PoolService.ReturnOrDestroy(gameObject);
                     return;
                 }
                 if (_sr != null) _sr.sprite = _frames[_index];

@@ -7,7 +7,7 @@ using UnityEditor.Animations;
 using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
-namespace Alchemy.EditorTools
+namespace Alchemy.Editor
 {
     /// <summary>
     /// Slices all Plant update 2 tree sheets (animated 48x48 sheets + static giant/tall/fruit sheets),

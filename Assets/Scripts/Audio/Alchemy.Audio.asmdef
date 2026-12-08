@@ -1,0 +1,16 @@
+{
+    "name": "Alchemy.Audio",
+    "rootNamespace": "Alchemy.Audio",
+    "references": [
+        "Alchemy.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,11 +1,20 @@
 using Alchemy.Audio;
+using Alchemy.Core;
 using Alchemy.SpellDrawing;
 using UnityEngine;
 
 namespace Alchemy.Gameplay
 {
-    public class InteractableEntity2D : MonoBehaviour
+    public class InteractableEntity2D : MonoBehaviour, ISpellTarget
     {
+        private static readonly Collider2D[] HitColliderBuffer = new Collider2D[8];
+        private static readonly ContactFilter2D ThrownPropContactFilter = new ContactFilter2D
+        {
+            useTriggers = true,
+            useLayerMask = false,
+            useDepth = false
+        };
+
         [Header("Physics & Mass")]
         public float mass = 1.5f;
         public bool canBePushed = true;
@@ -26,17 +35,21 @@ namespace Alchemy.Gameplay
         private SpriteRenderer _sr;
         private Animator _animator;
         private Texture2D _runtimeTex;
-        private Color[] _originalPixels;
-        private Color[] _workingPixels;
+        private Sprite _runtimeSprite;
+        private Color32[] _originalPixels;
+        private Color32[] _workingPixels;
         private float[] _pixelBurnStage;
         private int _texW;
         private int _texH;
+        private int _burnMinX;
+        private int _burnMaxX;
+        private int _burnMinY;
+        private int _burnMaxY;
 
         private bool _isBurning;
         private float _burnTimeRemaining;
         private float _pixelStepTimer;
 
-        // Tree fall state (either sprite-based 13-frame fall or procedural 90-degree tip-over)
         private bool _isFalling;
         private bool _hasFallen;
         private float _fallTimer;
@@ -46,10 +59,7 @@ namespace Alchemy.Gameplay
         private float _procFallSpeed;
         private float _procFadeTimer;
 
-        // Stacking Wetness (0..1+) -> deeper blue tint & buffs Lightning damage/shatter
         private float _wetLevel;
-
-        // Knockback velocity (for throwing rocks/props with Air) & wind sway
         private Vector2 _knockbackVel;
         private float _swayAngle;
         private float _swayVelocity;
@@ -65,10 +75,28 @@ namespace Alchemy.Gameplay
 
         private void Start()
         {
-            // Desync tree/prop idle wind animations so nearby trees sway naturally instead of in lockstep
             if (_animator != null && _animator.runtimeAnimatorController != null)
             {
                 _animator.Play(0, 0, Random.value);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseRuntimeBurnAssets();
+        }
+
+        private void ReleaseRuntimeBurnAssets()
+        {
+            if (_runtimeSprite != null)
+            {
+                Destroy(_runtimeSprite);
+                _runtimeSprite = null;
+            }
+            if (_runtimeTex != null)
+            {
+                Destroy(_runtimeTex);
+                _runtimeTex = null;
             }
         }
 
@@ -97,7 +125,6 @@ namespace Alchemy.Gameplay
             float boost = Mathf.Clamp(boostMultiplier, 0.8f, 2.0f);
             Vector2 normDir = hitDir.sqrMagnitude > 0.0001f ? hitDir.normalized : Vector2.right;
 
-            // 1. Mass-based Knockback (Air throws rocks & movable props; rooted trees sway!)
             float safeMass = Mathf.Max(0.25f, mass);
             if ((attrs & SpellAttributeFlags.AirKnockback) != 0)
             {
@@ -120,7 +147,6 @@ namespace Alchemy.Gameplay
                 _swayVelocity += (dirSign * 45f) / safeMass;
             }
 
-            // 2. Water -> Extinguishes fire & stacks Wetness (bluish tint that buffs Lightning!)
             if ((attrs & SpellAttributeFlags.WaterDrench) != 0)
             {
                 _isBurning = false;
@@ -128,7 +154,6 @@ namespace Alchemy.Gameplay
                 _wetLevel = Mathf.Clamp(_wetLevel + 0.42f * boost, 0f, 1.5f);
             }
 
-            // 3. Fire -> Dries wetness first; if dry and flammable, ignites pixel-by-pixel!
             if ((attrs & SpellAttributeFlags.FireBurn) != 0 && (attrs & SpellAttributeFlags.WaterDrench) == 0)
             {
                 if (_wetLevel > 0.25f)
@@ -139,14 +164,16 @@ namespace Alchemy.Gameplay
                 {
                     _wetLevel = 0f;
                     EnsureRuntimeBurnTexture();
-                    _isBurning = true;
-                    _burnTimeRemaining = Mathf.Max(_burnTimeRemaining, Mathf.Max(3.5f, spell.burnDuration) * boost);
-                    SeedInitialFirePixels();
-                    AudioManager.Instance.PlaySfx("env_ignite", 0.7f, 0.08f);
+                    if (_runtimeTex != null)
+                    {
+                        _isBurning = true;
+                        _burnTimeRemaining = Mathf.Max(_burnTimeRemaining, Mathf.Max(3.5f, spell.burnDuration) * boost);
+                        SeedInitialFirePixels();
+                        AudioManager.Instance.PlaySfx("env_ignite", 0.7f, 0.08f);
+                    }
                 }
             }
 
-            // 4. Lightning / Earth / Heavy Air -> Shatter or Fall trees! (Wetness amplifies Lightning shatter!)
             bool isLightning = (attrs & SpellAttributeFlags.LightningShock) != 0;
             bool isEarth = (attrs & SpellAttributeFlags.EarthHeavy) != 0;
             bool isAir = (attrs & SpellAttributeFlags.AirKnockback) != 0;
@@ -172,7 +199,7 @@ namespace Alchemy.Gameplay
                 }
                 AudioManager.Instance.PlaySfx("env_rock_crack", 0.55f, 0.1f);
             }
-            else if ((attrs & SpellAttributeFlags.AirKnockback) != 0)
+            else if (isAir)
             {
                 AudioManager.Instance.PlaySfx("env_bush_rustle", 0.65f, 0.1f);
             }
@@ -193,7 +220,6 @@ namespace Alchemy.Gameplay
 
             if (fallFrames != null && fallFrames.Length > 0 && _sr != null)
             {
-                // Original fall sheets tip to the LEFT; flipX when hit from left-to-right so it falls RIGHT
                 _sr.flipX = hitDir.x > 0.05f;
                 transform.localRotation = Quaternion.identity;
                 _sr.color = Color.white;
@@ -201,7 +227,6 @@ namespace Alchemy.Gameplay
             }
             else
             {
-                // Procedural fall direction (rotate clockwise for right fall, counter-clockwise for left fall)
                 _procFallDir = hitDir.x >= 0f ? -1f : 1f;
                 _procFallAngle = _swayAngle;
                 _procFallSpeed = 40f;
@@ -211,43 +236,43 @@ namespace Alchemy.Gameplay
 
         private void Update()
         {
-            float dt = Time.deltaTime;
-
             if (_hasFallen) return;
 
+            float dt = Time.deltaTime;
             if (_isFalling)
             {
                 UpdateTreeFall(dt);
                 return;
             }
 
-            // 1. Sliding knockback physics for thrown rocks / movable props
+            // 1. Sliding knockback physics for thrown rocks / movable props (non-alloc collision against ANY enemy!)
             if (canBePushed && _knockbackVel.sqrMagnitude > 0.01f)
             {
-                Vector3 delta = (Vector3)(_knockbackVel * dt);
-                transform.position += delta;
-                if (_sr != null)
-                {
-                    _sr.sortingOrder = Mathf.RoundToInt(-transform.position.y * 10f);
-                }
+                transform.position += (Vector3)(_knockbackVel * dt);
+                UpdateYSortingOrder();
 
-                // If a fast-flying thrown rock hits a Slime, damage & knock back the Slime!
                 if (_knockbackVel.sqrMagnitude > 6.0f)
                 {
-                    Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, 0.45f);
-                    for (int i = 0; i < hits.Length; i++)
+                    int hitCount = Physics2D.OverlapCircle(transform.position, 0.45f, ThrownPropContactFilter, HitColliderBuffer);
+                    for (int i = 0; i < hitCount; i++)
                     {
-                        var slime = hits[i].GetComponent<SlimeEnemy2D>();
-                        if (slime != null)
+                        Collider2D col = HitColliderBuffer[i];
+                        if (col == null || col.gameObject == gameObject) continue;
+
+                        if (col.TryGetComponent(out Enemy2D enemy) && enemy.IsAlive)
                         {
-                            slime.TakeDamage(18f * mass, _knockbackVel.normalized, _knockbackVel.magnitude * 0.8f);
-                            _knockbackVel *= 0.4f;
-                            break;
+                            float speed = _knockbackVel.magnitude;
+                            Vector2 impactDir = _knockbackVel / Mathf.Max(0.001f, speed);
+                            if (enemy.TakeImpactDamage(18f * mass, impactDir, speed * 0.85f * mass))
+                            {
+                                AudioManager.Instance.PlaySfx("env_rock_crack", 0.7f, 0.08f);
+                                _knockbackVel *= 0.38f;
+                                break;
+                            }
                         }
                     }
                 }
 
-                // Ground friction
                 _knockbackVel = Vector2.Lerp(_knockbackVel, Vector2.zero, dt * 6.5f);
             }
 
@@ -279,7 +304,7 @@ namespace Alchemy.Gameplay
                 _sr.color = Color.white;
             }
 
-            // 4. Pixel-by-pixel burning simulation
+            // 4. Optimized Color32 pixel-by-pixel burning simulation
             if (_isBurning)
             {
                 _burnTimeRemaining -= dt;
@@ -299,7 +324,6 @@ namespace Alchemy.Gameplay
 
         private void UpdateTreeFall(float dt)
         {
-            // Mode A: Native 13-frame Sprout Lands fall animation (leaves a stump on the last frame)
             if (fallFrames != null && fallFrames.Length > 0 && _sr != null)
             {
                 _fallTimer += dt;
@@ -334,7 +358,6 @@ namespace Alchemy.Gameplay
                 return;
             }
 
-            // Mode B: Smooth procedural 88-degree gravity tip-over for Giant / Tall / Fruit trees
             if (Mathf.Abs(_procFallAngle) < 88f)
             {
                 _procFallSpeed += 420f * dt;
@@ -369,7 +392,6 @@ namespace Alchemy.Gameplay
         {
             if (_runtimeTex != null || _sr == null || _sr.sprite == null) return;
 
-            // Pause Animator while burning so it doesn't overwrite the burning pixel texture every frame
             if (_animator != null && _animator.enabled)
             {
                 _animator.enabled = false;
@@ -385,21 +407,35 @@ namespace Alchemy.Gameplay
             int rx = Mathf.RoundToInt(r.x);
             int ry = Mathf.RoundToInt(r.y);
 
-            _originalPixels = srcTex.GetPixels(rx, ry, _texW, _texH);
-            _workingPixels = new Color[_originalPixels.Length];
-            _pixelBurnStage = new float[_originalPixels.Length];
-            System.Array.Copy(_originalPixels, _workingPixels, _originalPixels.Length);
+            Color[] subPixels = srcTex.GetPixels(rx, ry, _texW, _texH);
+            int total = subPixels.Length;
+            _originalPixels = new Color32[total];
+            _workingPixels = new Color32[total];
+            _pixelBurnStage = new float[total];
+
+            for (int i = 0; i < total; i++)
+            {
+                Color32 c32 = subPixels[i];
+                _originalPixels[i] = c32;
+                _workingPixels[i] = c32;
+            }
+
+            _burnMinX = _texW;
+            _burnMaxX = -1;
+            _burnMinY = _texH;
+            _burnMaxY = -1;
 
             _runtimeTex = new Texture2D(_texW, _texH, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp
             };
-            _runtimeTex.SetPixels(_workingPixels);
-            _runtimeTex.Apply();
+            _runtimeTex.SetPixels32(_workingPixels);
+            _runtimeTex.Apply(updateMipmaps: false);
 
             Vector2 normalizedPivot = new Vector2(s.pivot.x / r.width, s.pivot.y / r.height);
-            _sr.sprite = Sprite.Create(_runtimeTex, new Rect(0, 0, _texW, _texH), normalizedPivot, s.pixelsPerUnit);
+            _runtimeSprite = Sprite.Create(_runtimeTex, new Rect(0, 0, _texW, _texH), normalizedPivot, s.pixelsPerUnit);
+            _sr.sprite = _runtimeSprite;
         }
 
         private void SeedInitialFirePixels()
@@ -410,33 +446,50 @@ namespace Alchemy.Gameplay
             for (int attempt = 0; attempt < 60 && ignited < 6; attempt++)
             {
                 int idx = Random.Range(0, _pixelBurnStage.Length);
-                if (_originalPixels[idx].a > 0.1f && _pixelBurnStage[idx] <= 0.01f)
+                if (_originalPixels[idx].a > 25 && _pixelBurnStage[idx] <= 0.01f)
                 {
                     _pixelBurnStage[idx] = 0.08f;
+                    ExpandActiveBurnBounds(idx % _texW, idx / _texW);
                     ignited++;
                 }
             }
         }
 
+        private void ExpandActiveBurnBounds(int x, int y)
+        {
+            if (x < _burnMinX) _burnMinX = x;
+            if (x > _burnMaxX) _burnMaxX = x;
+            if (y < _burnMinY) _burnMinY = y;
+            if (y > _burnMaxY) _burnMaxY = y;
+        }
+
         private void StepPixelBurn()
         {
-            if (_runtimeTex == null || _pixelBurnStage == null) return;
+            if (_runtimeTex == null || _pixelBurnStage == null || _burnMaxX < _burnMinX) return;
 
-            int remainingAlivePixels = 0;
+            int minX = Mathf.Max(0, _burnMinX);
+            int maxX = Mathf.Min(_texW - 1, _burnMaxX);
+            int minY = Mathf.Max(0, _burnMinY);
+            int maxY = Mathf.Min(_texH - 1, _burnMaxY);
+            bool anyDirty = false;
 
-            for (int y = 0; y < _texH; y++)
+            for (int y = minY; y <= maxY; y++)
             {
-                for (int x = 0; x < _texW; x++)
+                int rowOffset = y * _texW;
+                for (int x = minX; x <= maxX; x++)
                 {
-                    int idx = y * _texW + x;
-                    Color orig = _originalPixels[idx];
-                    if (orig.a <= 0.05f) continue;
+                    int idx = rowOffset + x;
+                    Color32 orig = _originalPixels[idx];
+                    if (orig.a <= 12) continue;
 
                     float stage = _pixelBurnStage[idx];
-                    if (stage > 0f && stage < 1f)
+                    if (stage <= 0f) continue;
+
+                    if (stage < 1f)
                     {
                         stage += Random.Range(0.045f, 0.11f);
                         _pixelBurnStage[idx] = stage;
+                        anyDirty = true;
 
                         TrySpreadToNeighbor(x + 1, y, 0.30f);
                         TrySpreadToNeighbor(x - 1, y, 0.30f);
@@ -444,46 +497,50 @@ namespace Alchemy.Gameplay
                         TrySpreadToNeighbor(x, y - 1, 0.18f);
                     }
 
-                    if (stage <= 0f)
+                    if (stage < 0.35f)
                     {
-                        _workingPixels[idx] = orig;
-                        remainingAlivePixels++;
-                    }
-                    else if (stage < 0.35f)
-                    {
-                        float t = stage / 0.35f;
-                        _workingPixels[idx] = Color.Lerp(orig, new Color(1f, 0.65f, 0.15f, orig.a), t * 0.85f);
-                        remainingAlivePixels++;
+                        float t = (stage / 0.35f) * 0.85f;
+                        _workingPixels[idx] = Color32.Lerp(orig, new Color32(255, 166, 38, orig.a), t);
                     }
                     else if (stage < 0.68f)
                     {
                         float t = (stage - 0.35f) / 0.33f;
-                        _workingPixels[idx] = Color.Lerp(
-                            new Color(1f, 0.65f, 0.15f, orig.a),
-                            new Color(0.82f, 0.16f, 0.08f, orig.a),
+                        _workingPixels[idx] = Color32.Lerp(
+                            new Color32(255, 166, 38, orig.a),
+                            new Color32(209, 41, 20, orig.a),
                             t);
-                        remainingAlivePixels++;
                     }
                     else if (stage < 0.94f)
                     {
                         float t = (stage - 0.68f) / 0.26f;
-                        _workingPixels[idx] = Color.Lerp(
-                            new Color(0.82f, 0.16f, 0.08f, orig.a),
-                            new Color(0.14f, 0.11f, 0.10f, orig.a),
+                        _workingPixels[idx] = Color32.Lerp(
+                            new Color32(209, 41, 20, orig.a),
+                            new Color32(36, 28, 26, orig.a),
                             t);
-                        remainingAlivePixels++;
                     }
                     else
                     {
-                        _workingPixels[idx] = Color.clear;
+                        _workingPixels[idx] = new Color32(0, 0, 0, 0);
                     }
                 }
             }
 
-            _runtimeTex.SetPixels(_workingPixels);
-            _runtimeTex.Apply();
+            if (!anyDirty) return;
 
-            if (remainingAlivePixels <= 3)
+            _runtimeTex.SetPixels32(_workingPixels);
+            _runtimeTex.Apply(updateMipmaps: false);
+
+            int remainingOpaquePixels = 0;
+            for (int i = 0; i < _workingPixels.Length; i++)
+            {
+                if (_workingPixels[i].a > 12)
+                {
+                    remainingOpaquePixels++;
+                    if (remainingOpaquePixels > 3) break;
+                }
+            }
+
+            if (remainingOpaquePixels <= 3)
             {
                 Destroy(gameObject);
             }
@@ -493,18 +550,23 @@ namespace Alchemy.Gameplay
         {
             if (nx < 0 || nx >= _texW || ny < 0 || ny >= _texH) return;
             int nIdx = ny * _texW + nx;
-            if (_originalPixels[nIdx].a > 0.1f && _pixelBurnStage[nIdx] <= 0f && Random.value < chance)
+            if (_originalPixels[nIdx].a > 25 && _pixelBurnStage[nIdx] <= 0f && Random.value < chance)
             {
                 _pixelBurnStage[nIdx] = 0.05f;
+                ExpandActiveBurnBounds(nx, ny);
             }
         }
     }
 
     /// <summary>
-    /// Splits any sprite into flying, spinning pixel-art shards when shattered by Lightning or Earth!
+    /// Pooled flying pixel-art shards using cached sub-sprites from <see cref="ProceduralSpriteCache.GetShatterShards"/>.
+    /// Zero Sprite.Create leaks and zero per-shatter GameObject allocations.
     /// </summary>
-    public class PixelShatterVfx : MonoBehaviour
+    [RequireComponent(typeof(SpriteRenderer))]
+    public sealed class PixelShatterVfx : MonoBehaviour, IPoolable
     {
+        private const string ShardPoolKey = "PixelShatterShard";
+
         private SpriteRenderer _sr;
         private Vector2 _vel;
         private float _zHeight;
@@ -518,49 +580,64 @@ namespace Alchemy.Gameplay
         {
             if (sourceRenderer == null || sourceRenderer.sprite == null) return;
 
-            Sprite s = sourceRenderer.sprite;
-            Texture2D tex = s.texture;
-            if (tex == null) return;
+            ShatterShardSlice[] slices = ProceduralSpriteCache.GetShatterShards(sourceRenderer.sprite);
+            if (slices == null || slices.Length == 0) return;
 
-            Rect r = s.rect;
-            const int gridX = 3;
-            const int gridY = 3;
-            float cellW = r.width / gridX;
-            float cellH = r.height / gridY;
-            if (cellW < 2f || cellH < 2f) return;
+            PoolService pool = PoolService.Instance;
+            if (pool == null) return;
 
             Vector3 basePos = sourceRenderer.transform.position;
             Vector3 scale = sourceRenderer.transform.lossyScale;
-            float ppu = s.pixelsPerUnit;
+            int sortOrder = sourceRenderer.sortingOrder + 2;
+            Color tint = isElectric ? new Color(0.75f, 0.96f, 1f, 1f) : Color.white;
 
-            for (int gy = 0; gy < gridY; gy++)
+            for (int i = 0; i < slices.Length; i++)
             {
-                for (int gx = 0; gx < gridX; gx++)
-                {
-                    Rect subRect = new Rect(r.x + gx * cellW, r.y + gy * cellH, cellW, cellH);
-                    Sprite shardSprite = Sprite.Create(tex, subRect, new Vector2(0.5f, 0.5f), ppu);
+                ShatterShardSlice slice = slices[i];
+                Vector2 localOffset = slice.LocalUnitOffset;
+                Vector3 spawnPos = basePos + new Vector3(localOffset.x * scale.x, localOffset.y * scale.y, 0f);
 
-                    var shardGo = new GameObject("PixelShard");
-                    Vector2 localOffset = new Vector2((gx - 1f) * (cellW / ppu), (gy - 0.5f) * (cellH / ppu));
-                    shardGo.transform.position = basePos + new Vector3(localOffset.x * scale.x, localOffset.y * scale.y, 0f);
-                    shardGo.transform.localScale = scale;
+                PixelShatterVfx shard = pool.SpawnFactory(ShardPoolKey, CreateTemplate, spawnPos, Quaternion.identity);
+                if (shard == null) continue;
 
-                    var sr = shardGo.AddComponent<SpriteRenderer>();
-                    sr.sprite = shardSprite;
-                    sr.sortingOrder = sourceRenderer.sortingOrder + 2;
+                shard.transform.localScale = scale;
+                shard._sr.sprite = slice.Sprite;
+                shard._sr.sortingOrder = sortOrder;
+                shard._sr.color = tint;
 
-                    var vfx = shardGo.AddComponent<PixelShatterVfx>();
-                    vfx._sr = sr;
-                    Vector2 scatter = (localOffset.normalized + Random.insideUnitCircle * 0.75f + hitDir * 0.65f).normalized;
-                    vfx._vel = scatter * Random.Range(2.2f, 5.2f);
-                    vfx._zHeight = Mathf.Max(0.05f, localOffset.y);
-                    vfx._zVel = Random.Range(2.5f, 5.0f);
-                    vfx._spinSpeed = Random.Range(-540f, 540f);
-                    vfx._lifetime = Random.Range(0.55f, 0.9f);
-                    vfx._initialTint = isElectric ? new Color(0.75f, 0.96f, 1f, 1f) : Color.white;
-                    sr.color = vfx._initialTint;
-                }
+                Vector2 scatter = (localOffset.normalized + Random.insideUnitCircle * 0.75f + hitDir * 0.65f).normalized;
+                shard._vel = scatter * Random.Range(2.2f, 5.2f);
+                shard._zHeight = Mathf.Max(0.05f, localOffset.y);
+                shard._zVel = Random.Range(2.5f, 5.0f);
+                shard._spinSpeed = Random.Range(-540f, 540f);
+                shard._lifetime = Random.Range(0.55f, 0.9f);
+                shard._elapsed = 0f;
+                shard._initialTint = tint;
             }
+        }
+
+        private static PixelShatterVfx CreateTemplate()
+        {
+            var go = new GameObject("PixelShard");
+            var sr = go.AddComponent<SpriteRenderer>();
+            var vfx = go.AddComponent<PixelShatterVfx>();
+            vfx._sr = sr;
+            return vfx;
+        }
+
+        private void Awake()
+        {
+            if (_sr == null) _sr = GetComponent<SpriteRenderer>();
+        }
+
+        public void OnSpawnedFromPool()
+        {
+            _elapsed = 0f;
+        }
+
+        public void OnReturnedToPool()
+        {
+            if (_sr != null) _sr.sprite = null;
         }
 
         private void Update()
@@ -569,11 +646,10 @@ namespace Alchemy.Gameplay
             _elapsed += dt;
             if (_elapsed >= _lifetime)
             {
-                Destroy(gameObject);
+                PoolService.ReturnOrDestroy(gameObject);
                 return;
             }
 
-            // Horizontal scatter + vertical bounce
             _zVel -= 14f * dt;
             _zHeight += _zVel * dt;
             if (_zHeight < 0f)

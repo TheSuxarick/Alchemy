@@ -1,4 +1,5 @@
 using System;
+using Alchemy.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +9,7 @@ namespace Alchemy.Input
     /// Centralized input service wrapping <see cref="InputSystem_Actions"/>.
     /// Owns Gameplay vs UI action map switching, drawing-mode guards, and binding override persistence.
     /// </summary>
-    public class InputReader : MonoBehaviour, InputSystem_Actions.IPlayerActions, InputSystem_Actions.IUIActions
+    public sealed class InputReader : MonoBehaviour, InputSystem_Actions.IPlayerActions, InputSystem_Actions.IUIActions
     {
         public const string BindingOverridesPrefsKey = "InputBindingOverrides";
 
@@ -62,6 +63,12 @@ namespace Alchemy.Input
         public event Action ToggleGrimoirePressed;
         public event Action CancelPressed;
         public event Action CloseGrimoirePressed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetDomainState()
+        {
+            _instance = null;
+        }
 
         private void Awake()
         {
@@ -136,7 +143,7 @@ namespace Alchemy.Input
         {
             if (_actions == null) return;
             PlayerPrefs.SetString(BindingOverridesPrefsKey, _actions.asset.SaveBindingOverridesAsJson());
-            PlayerPrefs.Save();
+            PrefsSaveScheduler.MarkDirty();
         }
 
         public void LoadBindingOverrides()
@@ -154,7 +161,7 @@ namespace Alchemy.Input
             if (_actions == null) return;
             _actions.asset.RemoveAllBindingOverrides();
             PlayerPrefs.DeleteKey(BindingOverridesPrefsKey);
-            PlayerPrefs.Save();
+            PrefsSaveScheduler.MarkDirty();
         }
 
         // --- IPlayerActions ---
@@ -198,16 +205,18 @@ namespace Alchemy.Input
 
         public void OnPause(InputAction.CallbackContext context)
         {
-            // Ignore pause while drawing a rune or on the same frame we just left UI mode.
             if (context.performed && !IsDrawHeld && Time.frameCount != _modeSwitchFrame)
+            {
                 PausePressed?.Invoke();
+            }
         }
 
         public void OnToggleGrimoire(InputAction.CallbackContext context)
         {
-            // Ignore grimoire toggle while drawing a rune or on the same frame we just left UI mode.
             if (context.performed && !IsDrawHeld && Time.frameCount != _modeSwitchFrame)
+            {
                 ToggleGrimoirePressed?.Invoke();
+            }
         }
 
         // --- IUIActions ---
@@ -218,7 +227,9 @@ namespace Alchemy.Input
         public void OnCancel(InputAction.CallbackContext context)
         {
             if (context.performed && Time.frameCount != _modeSwitchFrame)
+            {
                 CancelPressed?.Invoke();
+            }
         }
 
         public void OnPoint(InputAction.CallbackContext context) { }
@@ -232,7 +243,9 @@ namespace Alchemy.Input
         public void OnCloseGrimoire(InputAction.CallbackContext context)
         {
             if (context.performed && Time.frameCount != _modeSwitchFrame)
+            {
                 CloseGrimoirePressed?.Invoke();
+            }
         }
     }
 }

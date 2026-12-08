@@ -12,7 +12,7 @@ namespace Alchemy.SpellDrawing
         public int expectedStrokeCount;
     }
 
-    public class GlyphMatchResult
+    public sealed class GlyphMatchResult
     {
         public SpellData bestSpell;
         public float precisionPercent;
@@ -22,12 +22,27 @@ namespace Alchemy.SpellDrawing
         public float pathLengthPixels;
         public float speedNormalized;
         public float boostMultiplier;
-        public List<SpellScoreEntry> allScores = new List<SpellScoreEntry>();
+        public readonly List<SpellScoreEntry> allScores = new List<SpellScoreEntry>(8);
+
+        public void Reset()
+        {
+            bestSpell = null;
+            precisionPercent = 0f;
+            isRecognized = false;
+            drawnStrokeCount = 0;
+            drawDurationSeconds = 0.05f;
+            pathLengthPixels = 0f;
+            speedNormalized = 0f;
+            boostMultiplier = 0f;
+            allScores.Clear();
+        }
     }
 
     /// <summary>
-    /// Multi-stroke alchemical rune recognizer based on joint stroke-cloud normalization
+    /// Zero-allocation multi-stroke alchemical rune recognizer based on joint stroke-cloud normalization
     /// and $1/$P-style point-cloud resampling with bounded rotation and stroke-order invariance.
+    /// Static spell templates are pre-normalized once on <see cref="SpellData"/>; live recognition reuses
+    /// fixed scratch buffers without per-frame heap allocations.
     /// </summary>
     public static class GlyphRecognizer
     {
@@ -35,14 +50,80 @@ namespace Alchemy.SpellDrawing
         public const float RecognitionThresholdPercent = 60f;
         public const float SuperchargeThresholdPercent = 85f;
 
+        private const int MaxBufferedStrokes = 8;
         private const float MaxRotationDegrees = 18f;
         private const float RotationStepDegrees = 4.5f;
 
-        private struct NormalizedRune
+        internal sealed class PreparedRune
         {
-            public List<List<Vector2>> strokes;
-            public List<float> windings;
-            public float overallAspect;
+            public Vector2[][] Strokes;
+            public float[] Windings;
+            public float OverallAspect;
+            public int StrokeCount;
+        }
+
+        private sealed class CandidateWorkspace
+        {
+            public readonly List<IReadOnlyList<Vector2>> ValidStrokes = new List<IReadOnlyList<Vector2>>(MaxBufferedStrokes);
+            public readonly List<Vector2> CleanPointScratch = new List<Vector2>(256);
+            public readonly List<Vector2> MergedPointsScratch = new List<Vector2>(512);
+            public readonly Vector2[][] StrokeBuffers;
+            public readonly float[] WindingBuffers = new float[MaxBufferedStrokes];
+            public readonly Vector2[] MergedStrokeBuffer = new Vector2[ResamplePointCount];
+            public readonly float[] MergedWindingBuffer = new float[1];
+            public readonly Vector2[][] SingleStrokeWrapper;
+
+            public float OverallAspect;
+            public int ActiveStrokeCount;
+            public float MergedAspect;
+            public bool HasMergedSingleStroke;
+
+            public CandidateWorkspace()
+            {
+                StrokeBuffers = new Vector2[MaxBufferedStrokes][];
+                for (int i = 0; i < MaxBufferedStrokes; i++)
+                {
+                    StrokeBuffers[i] = new Vector2[ResamplePointCount];
+                }
+                SingleStrokeWrapper = new[] { MergedStrokeBuffer };
+            }
+        }
+
+        private static readonly CandidateWorkspace Workspace = new CandidateWorkspace();
+
+        private static readonly int[][] Permutations1 = { new[] { 0 } };
+        private static readonly int[][] Permutations2Identity = { new[] { 0, 1 } };
+        private static readonly int[][] Permutations2Any = { new[] { 0, 1 }, new[] { 1, 0 } };
+        private static readonly int[][] Permutations3Identity = { new[] { 0, 1, 2 } };
+        private static readonly int[][] Permutations3Any =
+        {
+            new[] { 0, 1, 2 },
+            new[] { 0, 2, 1 },
+            new[] { 1, 0, 2 },
+            new[] { 1, 2, 0 },
+            new[] { 2, 0, 1 },
+            new[] { 2, 1, 0 }
+        };
+
+        private static readonly Dictionary<int, int[][]> IdentityOrderingsCache = new Dictionary<int, int[][]>(4);
+        private static readonly Comparison<SpellScoreEntry> ScoreDescendingComparison =
+            (a, b) => b.precisionPercent.CompareTo(a.precisionPercent);
+
+        // Precomputed cos/sin table for [-18..+18] step 4.5 (9 angles)
+        private static readonly float[] RotationCos;
+        private static readonly float[] RotationSin;
+
+        static GlyphRecognizer()
+        {
+            int steps = Mathf.RoundToInt((MaxRotationDegrees * 2f) / RotationStepDegrees) + 1;
+            RotationCos = new float[steps];
+            RotationSin = new float[steps];
+            for (int i = 0; i < steps; i++)
+            {
+                float rad = (-MaxRotationDegrees + i * RotationStepDegrees) * Mathf.Deg2Rad;
+                RotationCos[i] = Mathf.Cos(rad);
+                RotationSin[i] = Mathf.Sin(rad);
+            }
         }
 
         public static GlyphMatchResult Recognize(
@@ -50,7 +131,7 @@ namespace Alchemy.SpellDrawing
             IReadOnlyList<SpellData> candidateSpells,
             float drawDurationSeconds)
         {
-            var single = new List<IReadOnlyList<Vector2>> { rawScreenPoints };
+            var single = new List<IReadOnlyList<Vector2>>(1) { rawScreenPoints };
             return Recognize(single, candidateSpells, drawDurationSeconds);
         }
 
@@ -59,22 +140,37 @@ namespace Alchemy.SpellDrawing
             IReadOnlyList<SpellData> candidateSpells,
             float drawDurationSeconds)
         {
-            var result = new GlyphMatchResult
-            {
-                drawDurationSeconds = Mathf.Max(0.05f, drawDurationSeconds)
-            };
+            var result = new GlyphMatchResult();
+            RecognizeInto(rawScreenStrokes, candidateSpells, drawDurationSeconds, result);
+            return result;
+        }
 
-            if (rawScreenStrokes == null || rawScreenStrokes.Count == 0 || candidateSpells == null || candidateSpells.Count == 0)
+        /// <summary>
+        /// Zero-allocation recognition overload that writes scores into an existing <see cref="GlyphMatchResult"/>.
+        /// </summary>
+        public static void RecognizeInto(
+            IReadOnlyList<IReadOnlyList<Vector2>> rawScreenStrokes,
+            IReadOnlyList<SpellData> candidateSpells,
+            float drawDurationSeconds,
+            GlyphMatchResult result)
+        {
+            if (result == null) return;
+            result.Reset();
+            result.drawDurationSeconds = Mathf.Max(0.05f, drawDurationSeconds);
+
+            if (rawScreenStrokes == null || rawScreenStrokes.Count == 0 ||
+                candidateSpells == null || candidateSpells.Count == 0)
             {
-                return result;
+                return;
             }
 
-            // Filter out tiny accidental clicks
-            var validStrokes = new List<IReadOnlyList<Vector2>>();
+            List<IReadOnlyList<Vector2>> validStrokes = Workspace.ValidStrokes;
+            validStrokes.Clear();
             float totalLength = 0f;
-            for (int i = 0; i < rawScreenStrokes.Count; i++)
+
+            for (int i = 0; i < rawScreenStrokes.Count && validStrokes.Count < MaxBufferedStrokes; i++)
             {
-                var stroke = rawScreenStrokes[i];
+                IReadOnlyList<Vector2> stroke = rawScreenStrokes[i];
                 if (stroke == null || stroke.Count < 2) continue;
                 float len = PathLength(stroke);
                 if (len >= 12f)
@@ -88,10 +184,17 @@ namespace Alchemy.SpellDrawing
             result.pathLengthPixels = totalLength;
             if (validStrokes.Count == 0 || totalLength < 25f)
             {
-                return result;
+                return;
             }
 
-            NormalizedRune candidateNorm = NormalizeMultiStroke(validStrokes);
+            NormalizeStrokesIntoBuffers(
+                validStrokes,
+                validStrokes.Count,
+                Workspace.StrokeBuffers,
+                Workspace.WindingBuffers,
+                out Workspace.OverallAspect);
+            Workspace.ActiveStrokeCount = validStrokes.Count;
+            Workspace.HasMergedSingleStroke = false;
 
             SpellData bestSpell = null;
             float bestPrecision = 0f;
@@ -99,41 +202,39 @@ namespace Alchemy.SpellDrawing
             for (int i = 0; i < candidateSpells.Count; i++)
             {
                 SpellData spell = candidateSpells[i];
-                if (spell == null || !spell.HasValidTemplate()) continue;
+                if (spell == null) continue;
+
+                IReadOnlyList<PreparedRune> preparedTemplates = spell.GetPreparedTemplates();
+                if (preparedTemplates.Count == 0) continue;
 
                 float spellBestScore = 0f;
-                int expectedCount = spell.GetPrimaryStrokeCount();
+                int expectedCount = preparedTemplates[0].StrokeCount;
 
-                for (int t = 0; t < spell.idealTemplates.Count; t++)
+                for (int t = 0; t < preparedTemplates.Count; t++)
                 {
-                    var template = spell.idealTemplates[t];
-                    if (template == null) continue;
+                    PreparedRune templateNorm = preparedTemplates[t];
+                    if (templateNorm == null || templateNorm.StrokeCount == 0) continue;
 
-                    List<List<Vector2>> templateStrokes = template.GetStrokes();
-                    if (templateStrokes.Count == 0) continue;
-
-                    NormalizedRune templateNorm = NormalizeMultiStroke(templateStrokes);
-                    float score = 0f;
-
-                    if (validStrokes.Count == templateStrokes.Count)
+                    float score;
+                    if (validStrokes.Count == templateNorm.StrokeCount)
                     {
-                        score = CompareMultiStrokeRunes(
-                            candidateNorm,
+                        score = ComparePreparedRunes(
+                            Workspace.StrokeBuffers,
+                            Workspace.WindingBuffers,
+                            Workspace.OverallAspect,
+                            validStrokes.Count,
                             templateNorm,
                             spell.allowReverseStroke,
                             spell.allowAnyStrokeOrder);
                     }
-                    else if (templateStrokes.Count == 1 && validStrokes.Count > 1 && validStrokes.Count <= 4)
+                    else if (templateNorm.StrokeCount == 1 && validStrokes.Count > 1 && validStrokes.Count <= 4)
                     {
-                        // Allow drawing a 1-stroke shape (like a 4-sided square or 3-sided triangle) by lifting the mouse at corners
-                        var merged = new List<Vector2>();
-                        for (int s = 0; s < validStrokes.Count; s++)
-                        {
-                            merged.AddRange(validStrokes[s]);
-                        }
-                        NormalizedRune mergedCandidate = NormalizeMultiStroke(new List<IReadOnlyList<Vector2>> { merged });
-                        score = CompareMultiStrokeRunes(
-                            mergedCandidate,
+                        EnsureMergedSingleStrokeCandidate(validStrokes);
+                        score = ComparePreparedRunes(
+                            Workspace.SingleStrokeWrapper,
+                            Workspace.MergedWindingBuffer,
+                            Workspace.MergedAspect,
+                            1,
                             templateNorm,
                             spell.allowReverseStroke,
                             spell.allowAnyStrokeOrder);
@@ -163,12 +264,11 @@ namespace Alchemy.SpellDrawing
                 }
             }
 
-            result.allScores.Sort((a, b) => b.precisionPercent.CompareTo(a.precisionPercent));
+            result.allScores.Sort(ScoreDescendingComparison);
             result.bestSpell = bestSpell;
             result.precisionPercent = bestPrecision;
             result.isRecognized = bestSpell != null && bestPrecision >= RecognitionThresholdPercent;
 
-            // Speed calculation scaled gently by stroke count (more strokes get slightly more time)
             float slowCap = 1.4f + (validStrokes.Count - 1) * 0.65f;
             float fastCap = 0.28f + (validStrokes.Count - 1) * 0.22f;
             float speedNorm = Mathf.Clamp01(Mathf.InverseLerp(slowCap, fastCap, result.drawDurationSeconds));
@@ -182,60 +282,178 @@ namespace Alchemy.SpellDrawing
             {
                 float precisionFactor = Mathf.InverseLerp(RecognitionThresholdPercent, 100f, bestPrecision);
                 float precisionBonus = precisionFactor * 0.45f;
-                float speedBonus = (bestPrecision >= SuperchargeThresholdPercent)
+                float speedBonus = bestPrecision >= SuperchargeThresholdPercent
                     ? speedNorm * 0.30f
                     : speedNorm * 0.12f;
 
                 result.boostMultiplier = Mathf.Clamp(1.0f + precisionBonus + speedBonus, 1.0f, 1.75f);
             }
-
-            return result;
         }
 
-        private static float CompareMultiStrokeRunes(
-            NormalizedRune candidate,
-            NormalizedRune template,
+        internal static PreparedRune BuildPreparedRune(IReadOnlyList<List<Vector2>> rawStrokes)
+        {
+            if (rawStrokes == null || rawStrokes.Count == 0) return null;
+
+            int count = Mathf.Min(rawStrokes.Count, MaxBufferedStrokes);
+            var strokes = new Vector2[count][];
+            var windings = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                strokes[i] = new Vector2[ResamplePointCount];
+            }
+
+            NormalizeStrokesIntoBuffers(rawStrokes, count, strokes, windings, out float aspect);
+
+            return new PreparedRune
+            {
+                Strokes = strokes,
+                Windings = windings,
+                OverallAspect = aspect,
+                StrokeCount = count
+            };
+        }
+
+        private static void EnsureMergedSingleStrokeCandidate(List<IReadOnlyList<Vector2>> validStrokes)
+        {
+            if (Workspace.HasMergedSingleStroke) return;
+
+            List<Vector2> merged = Workspace.MergedPointsScratch;
+            merged.Clear();
+            for (int s = 0; s < validStrokes.Count; s++)
+            {
+                IReadOnlyList<Vector2> st = validStrokes[s];
+                for (int p = 0; p < st.Count; p++)
+                {
+                    merged.Add(st[p]);
+                }
+            }
+
+            ResampleInto(merged, Workspace.MergedStrokeBuffer, Workspace.CleanPointScratch);
+            Workspace.MergedWindingBuffer[0] = CalculateTotalWinding(Workspace.MergedStrokeBuffer);
+            NormalizeStrokeArrayCloud(Workspace.SingleStrokeWrapper, 1, out Workspace.MergedAspect);
+            Workspace.HasMergedSingleStroke = true;
+        }
+
+        private static void NormalizeStrokesIntoBuffers<TList>(
+            IReadOnlyList<TList> rawStrokes,
+            int strokeCount,
+            Vector2[][] destStrokes,
+            float[] destWindings,
+            out float overallAspect)
+            where TList : IReadOnlyList<Vector2>
+        {
+            for (int i = 0; i < strokeCount; i++)
+            {
+                ResampleInto(rawStrokes[i], destStrokes[i], Workspace.CleanPointScratch);
+                destWindings[i] = CalculateTotalWinding(destStrokes[i]);
+            }
+
+            NormalizeStrokeArrayCloud(destStrokes, strokeCount, out overallAspect);
+        }
+
+        private static void NormalizeStrokeArrayCloud(Vector2[][] strokes, int strokeCount, out float overallAspect)
+        {
+            int totalPoints = strokeCount * ResamplePointCount;
+            if (totalPoints == 0)
+            {
+                overallAspect = 1f;
+                return;
+            }
+
+            Vector2 sum = Vector2.zero;
+            for (int s = 0; s < strokeCount; s++)
+            {
+                Vector2[] stroke = strokes[s];
+                for (int i = 0; i < ResamplePointCount; i++)
+                {
+                    sum += stroke[i];
+                }
+            }
+
+            Vector2 centroid = sum / totalPoints;
+            float minX = float.MaxValue, maxX = float.MinValue;
+            float minY = float.MaxValue, maxY = float.MinValue;
+
+            for (int s = 0; s < strokeCount; s++)
+            {
+                Vector2[] stroke = strokes[s];
+                for (int i = 0; i < ResamplePointCount; i++)
+                {
+                    Vector2 centered = stroke[i] - centroid;
+                    stroke[i] = centered;
+                    if (centered.x < minX) minX = centered.x;
+                    if (centered.x > maxX) maxX = centered.x;
+                    if (centered.y < minY) minY = centered.y;
+                    if (centered.y > maxY) maxY = centered.y;
+                }
+            }
+
+            float width = Mathf.Max(0.0001f, maxX - minX);
+            float height = Mathf.Max(0.0001f, maxY - minY);
+            float maxDim = Mathf.Max(width, height);
+            float minDim = Mathf.Min(width, height);
+
+            overallAspect = Mathf.Clamp01(minDim / maxDim);
+            float blendNonUniform = Mathf.InverseLerp(0.18f, 0.45f, overallAspect);
+            float invScaleX = 1f / Mathf.Lerp(maxDim, width, blendNonUniform);
+            float invScaleY = 1f / Mathf.Lerp(maxDim, height, blendNonUniform);
+
+            for (int s = 0; s < strokeCount; s++)
+            {
+                Vector2[] stroke = strokes[s];
+                for (int i = 0; i < ResamplePointCount; i++)
+                {
+                    stroke[i].x *= invScaleX;
+                    stroke[i].y *= invScaleY;
+                }
+            }
+        }
+
+        private static float ComparePreparedRunes(
+            Vector2[][] candidateStrokes,
+            float[] candidateWindings,
+            float candidateAspect,
+            int strokeCount,
+            PreparedRune template,
             bool allowReverse,
             bool allowAnyOrder)
         {
-            int strokeCount = candidate.strokes.Count;
-            if (strokeCount == 0 || strokeCount != template.strokes.Count) return 0f;
+            if (strokeCount == 0 || strokeCount != template.StrokeCount) return 0f;
 
-            // Generate stroke-index mappings (full permutations for <= 3 strokes, greedy for 4+)
-            List<int[]> orderings = GetStrokeOrderings(strokeCount, allowAnyOrder);
-
+            int[][] orderings = GetStrokeOrderings(strokeCount, allowAnyOrder);
             float bestScore = 0f;
+            int rotCount = RotationCos.Length;
 
-            for (int o = 0; o < orderings.Count; o++)
+            float aspectDiff = Mathf.Abs(candidateAspect - template.OverallAspect);
+            float aspectPenalty = Mathf.Clamp01(aspectDiff - 0.35f) * 0.15f;
+
+            for (int o = 0; o < orderings.Length; o++)
             {
                 int[] order = orderings[o];
 
-                for (float angleDeg = -MaxRotationDegrees; angleDeg <= MaxRotationDegrees; angleDeg += RotationStepDegrees)
+                float totalWindingDiff = 0f;
+                for (int s = 0; s < strokeCount; s++)
                 {
-                    float rad = angleDeg * Mathf.Deg2Rad;
+                    totalWindingDiff += Mathf.Abs(candidateWindings[s] - template.Windings[order[s]]);
+                }
+                float avgWindingDiff = totalWindingDiff / strokeCount;
+                float windingPenalty = Mathf.Clamp01(avgWindingDiff / (Mathf.PI * 3.0f)) * 0.18f;
+
+                for (int r = 0; r < rotCount; r++)
+                {
+                    float cos = RotationCos[r];
+                    float sin = RotationSin[r];
                     float totalDist = 0f;
-                    float totalWindingDiff = 0f;
 
                     for (int s = 0; s < strokeCount; s++)
                     {
-                        List<Vector2> cStroke = candidate.strokes[s];
-                        int tIdx = order[s];
-                        List<Vector2> tStroke = template.strokes[tIdx];
-
-                        float dist = BestPathDistanceRotated(cStroke, tStroke, rad, allowReverse);
-
-                        totalDist += dist;
-                        totalWindingDiff += Mathf.Abs(candidate.windings[s] - template.windings[tIdx]);
+                        Vector2[] cStroke = candidateStrokes[s];
+                        Vector2[] tStroke = template.Strokes[order[s]];
+                        totalDist += BestPathDistanceRotated(cStroke, tStroke, cos, sin, allowReverse);
                     }
 
                     float avgDist = totalDist / strokeCount;
-                    float avgWindingDiff = totalWindingDiff / strokeCount;
-
-                    float spatialSimilarity = Mathf.Clamp01(1f - (avgDist / 0.36f));
-                    float windingPenalty = Mathf.Clamp01(avgWindingDiff / (Mathf.PI * 3.0f)) * 0.18f;
-                    float aspectDiff = Mathf.Abs(candidate.overallAspect - template.overallAspect);
-                    float aspectPenalty = Mathf.Clamp01(aspectDiff - 0.35f) * 0.15f;
-
+                    float spatialSimilarity = Mathf.Clamp01(1f - avgDist / 0.36f);
                     float combined = Mathf.Clamp01(spatialSimilarity - windingPenalty - aspectPenalty);
                     float curved = Mathf.Pow(combined, 0.85f) * 100f;
 
@@ -249,97 +467,25 @@ namespace Alchemy.SpellDrawing
             return Mathf.Clamp(bestScore, 0f, 99.9f);
         }
 
-        private static List<int[]> GetStrokeOrderings(int count, bool allowAnyOrder)
+        private static int[][] GetStrokeOrderings(int count, bool allowAnyOrder)
         {
-            var result = new List<int[]>();
-            if (!allowAnyOrder || count <= 1)
+            if (count <= 1) return Permutations1;
+            if (count == 2) return allowAnyOrder ? Permutations2Any : Permutations2Identity;
+            if (count == 3) return allowAnyOrder ? Permutations3Any : Permutations3Identity;
+
+            if (!IdentityOrderingsCache.TryGetValue(count, out int[][] cached))
             {
-                int[] identity = new int[count];
+                var identity = new int[count];
                 for (int i = 0; i < count; i++) identity[i] = i;
-                result.Add(identity);
-                return result;
+                cached = new[] { identity };
+                IdentityOrderingsCache[count] = cached;
             }
-
-            if (count == 2)
-            {
-                result.Add(new[] { 0, 1 });
-                result.Add(new[] { 1, 0 });
-                return result;
-            }
-
-            if (count == 3)
-            {
-                result.Add(new[] { 0, 1, 2 });
-                result.Add(new[] { 0, 2, 1 });
-                result.Add(new[] { 1, 0, 2 });
-                result.Add(new[] { 1, 2, 0 });
-                result.Add(new[] { 2, 0, 1 });
-                result.Add(new[] { 2, 1, 0 });
-                return result;
-            }
-
-            // For 4+ strokes, keep identity order to avoid factorial blowup
-            int[] fallback = new int[count];
-            for (int i = 0; i < count; i++) fallback[i] = i;
-            result.Add(fallback);
-            return result;
-        }
-
-        private static NormalizedRune NormalizeMultiStroke(IReadOnlyList<IReadOnlyList<Vector2>> rawStrokes)
-        {
-            var resampledStrokes = new List<List<Vector2>>(rawStrokes.Count);
-            var windings = new List<float>(rawStrokes.Count);
-            var allPoints = new List<Vector2>(rawStrokes.Count * ResamplePointCount);
-
-            for (int i = 0; i < rawStrokes.Count; i++)
-            {
-                List<Vector2> resampled = Resample(rawStrokes[i], ResamplePointCount);
-                resampledStrokes.Add(resampled);
-                windings.Add(CalculateTotalWinding(resampled));
-                allPoints.AddRange(resampled);
-            }
-
-            Vector2 centroid = Centroid(allPoints);
-            for (int s = 0; s < resampledStrokes.Count; s++)
-            {
-                var stroke = resampledStrokes[s];
-                for (int i = 0; i < stroke.Count; i++)
-                {
-                    stroke[i] -= centroid;
-                }
-            }
-
-            Rect bounds = BoundingBox(allPoints);
-            float width = Mathf.Max(0.0001f, bounds.width);
-            float height = Mathf.Max(0.0001f, bounds.height);
-            float maxDim = Mathf.Max(width, height);
-            float minDim = Mathf.Min(width, height);
-
-            float aspectBalance = Mathf.Clamp01(minDim / maxDim);
-            float blendNonUniform = Mathf.InverseLerp(0.18f, 0.45f, aspectBalance);
-            float scaleX = Mathf.Lerp(maxDim, width, blendNonUniform);
-            float scaleY = Mathf.Lerp(maxDim, height, blendNonUniform);
-
-            for (int s = 0; s < resampledStrokes.Count; s++)
-            {
-                var stroke = resampledStrokes[s];
-                for (int i = 0; i < stroke.Count; i++)
-                {
-                    stroke[i] = new Vector2(stroke[i].x / scaleX, stroke[i].y / scaleY);
-                }
-            }
-
-            return new NormalizedRune
-            {
-                strokes = resampledStrokes,
-                windings = windings,
-                overallAspect = aspectBalance
-            };
+            return cached;
         }
 
         /// <summary>
         /// Normalizes all strokes jointly into [0..1] canvas coordinates, preserving relative
-        /// positions and sizes between strokes.
+        /// positions and sizes between strokes (used by Spell Glyph Studio & Editor tools).
         /// </summary>
         public static List<List<Vector2>> NormalizeMultiStrokesToUnitBox(
             IReadOnlyList<IReadOnlyList<Vector2>> rawStrokes,
@@ -348,21 +494,35 @@ namespace Alchemy.SpellDrawing
             var result = new List<List<Vector2>>();
             if (rawStrokes == null || rawStrokes.Count == 0) return result;
 
-            var allPts = new List<Vector2>();
+            float minX = float.MaxValue, maxX = float.MinValue;
+            float minY = float.MaxValue, maxY = float.MinValue;
+            int totalPts = 0;
+
             for (int s = 0; s < rawStrokes.Count; s++)
             {
-                if (rawStrokes[s] != null) allPts.AddRange(rawStrokes[s]);
+                IReadOnlyList<Vector2> st = rawStrokes[s];
+                if (st == null) continue;
+                for (int i = 0; i < st.Count; i++)
+                {
+                    Vector2 p = st[i];
+                    if (p.x < minX) minX = p.x;
+                    if (p.x > maxX) maxX = p.x;
+                    if (p.y < minY) minY = p.y;
+                    if (p.y > maxY) maxY = p.y;
+                    totalPts++;
+                }
             }
-            if (allPts.Count == 0) return result;
 
-            Rect bounds = BoundingBox(allPts);
+            if (totalPts == 0) return result;
+
+            Rect bounds = Rect.MinMaxRect(minX, minY, maxX, maxY);
             float maxDim = Mathf.Max(bounds.width, bounds.height, 0.0001f);
             Vector2 center = bounds.center;
             float usableSpan = 1f - padding * 2f;
 
             for (int s = 0; s < rawStrokes.Count; s++)
             {
-                var stroke = rawStrokes[s];
+                IReadOnlyList<Vector2> stroke = rawStrokes[s];
                 if (stroke == null || stroke.Count < 2) continue;
 
                 var normStroke = new List<Vector2>(stroke.Count);
@@ -379,80 +539,107 @@ namespace Alchemy.SpellDrawing
 
         public static List<Vector2> NormalizePointsToUnitBox(IReadOnlyList<Vector2> rawPoints, float padding = 0.1f)
         {
-            var multi = NormalizeMultiStrokesToUnitBox(new List<IReadOnlyList<Vector2>> { rawPoints }, padding);
+            var multi = NormalizeMultiStrokesToUnitBox(new List<IReadOnlyList<Vector2>>(1) { rawPoints }, padding);
             return multi.Count > 0 ? multi[0] : new List<Vector2>();
         }
 
         public static List<Vector2> Resample(IReadOnlyList<Vector2> points, int targetCount)
         {
-            var source = new List<Vector2>(points.Count);
-            for (int i = 0; i < points.Count; i++)
+            if (points == null || points.Count == 0 || targetCount <= 0)
             {
-                if (source.Count == 0 || Vector2.Distance(source[source.Count - 1], points[i]) > 0.0001f)
-                {
-                    source.Add(points[i]);
-                }
+                return new List<Vector2>();
             }
 
-            if (source.Count == 0) return new List<Vector2>();
-
-            if (source.Count == 1)
-            {
-                var single = new List<Vector2>(targetCount);
-                for (int i = 0; i < targetCount; i++) single.Add(source[0]);
-                return single;
-            }
-
-            float totalLength = PathLength(source);
-            float interval = totalLength / (targetCount - 1);
-            float accumulated = 0f;
-
-            var resampled = new List<Vector2>(targetCount) { source[0] };
-
-            int idx = 1;
-            while (idx < source.Count)
-            {
-                Vector2 prev = source[idx - 1];
-                Vector2 curr = source[idx];
-                float segmentDist = Vector2.Distance(prev, curr);
-
-                if (accumulated + segmentDist >= interval && segmentDist > 0.00001f)
-                {
-                    float t = (interval - accumulated) / segmentDist;
-                    Vector2 newPoint = Vector2.Lerp(prev, curr, t);
-                    resampled.Add(newPoint);
-                    source.Insert(idx, newPoint);
-                    accumulated = 0f;
-                }
-                else
-                {
-                    accumulated += segmentDist;
-                }
-                idx++;
-            }
-
-            while (resampled.Count < targetCount)
-            {
-                resampled.Add(source[source.Count - 1]);
-            }
-
-            if (resampled.Count > targetCount)
-            {
-                resampled.RemoveRange(targetCount, resampled.Count - targetCount);
-            }
-
-            return resampled;
+            var buffer = new Vector2[targetCount];
+            var scratch = new List<Vector2>(points.Count);
+            ResampleInto(points, buffer, scratch);
+            return new List<Vector2>(buffer);
         }
 
-        private static float CalculateTotalWinding(IReadOnlyList<Vector2> points)
+        /// <summary>
+        /// Single-pass O(N) polyline resampler with zero List.Insert shifts and zero heap allocations.
+        /// </summary>
+        private static void ResampleInto(IReadOnlyList<Vector2> points, Vector2[] destination, List<Vector2> cleanScratch)
         {
-            if (points == null || points.Count < 3) return 0f;
+            int targetCount = destination.Length;
+            cleanScratch.Clear();
+
+            if (points != null)
+            {
+                for (int i = 0; i < points.Count; i++)
+                {
+                    Vector2 pt = points[i];
+                    if (cleanScratch.Count == 0 || (cleanScratch[cleanScratch.Count - 1] - pt).sqrMagnitude > 1e-8f)
+                    {
+                        cleanScratch.Add(pt);
+                    }
+                }
+            }
+
+            if (cleanScratch.Count == 0)
+            {
+                Array.Clear(destination, 0, targetCount);
+                return;
+            }
+
+            if (cleanScratch.Count == 1 || targetCount == 1)
+            {
+                Vector2 only = cleanScratch[0];
+                for (int i = 0; i < targetCount; i++) destination[i] = only;
+                return;
+            }
+
+            float totalLength = PathLength(cleanScratch);
+            if (totalLength <= 1e-5f)
+            {
+                Vector2 first = cleanScratch[0];
+                for (int i = 0; i < targetCount; i++) destination[i] = first;
+                return;
+            }
+
+            float interval = totalLength / (targetCount - 1);
+            float accumulated = 0f;
+            int outIndex = 0;
+            destination[outIndex++] = cleanScratch[0];
+
+            for (int i = 1; i < cleanScratch.Count && outIndex < targetCount; i++)
+            {
+                Vector2 segStart = cleanScratch[i - 1];
+                Vector2 segEnd = cleanScratch[i];
+                float remainingSeg = Vector2.Distance(segStart, segEnd);
+                if (remainingSeg <= 1e-6f) continue;
+
+                while (accumulated + remainingSeg >= interval && outIndex < targetCount)
+                {
+                    float needed = interval - accumulated;
+                    float t = needed / remainingSeg;
+                    Vector2 newPoint = Vector2.LerpUnclamped(segStart, segEnd, t);
+                    destination[outIndex++] = newPoint;
+
+                    segStart = newPoint;
+                    remainingSeg -= needed;
+                    accumulated = 0f;
+                }
+
+                accumulated += remainingSeg;
+            }
+
+            Vector2 tail = cleanScratch[cleanScratch.Count - 1];
+            while (outIndex < targetCount)
+            {
+                destination[outIndex++] = tail;
+            }
+        }
+
+        private static float CalculateTotalWinding(Vector2[] points)
+        {
+            if (points == null || points.Length < 3) return 0f;
             float totalAbsAngle = 0f;
-            for (int i = 1; i < points.Count - 1; i++)
+            for (int i = 1; i < points.Length - 1; i++)
             {
                 Vector2 v1 = points[i] - points[i - 1];
                 Vector2 v2 = points[i + 1] - points[i];
-                if (v1.sqrMagnitude > 0.000001f && v2.sqrMagnitude > 0.000001f)
+                if (v1.sqrMagnitude > 1e-6f && v2.sqrMagnitude > 1e-6f)
                 {
                     float angle = Vector2.SignedAngle(v1, v2) * Mathf.Deg2Rad;
                     totalAbsAngle += Mathf.Abs(angle);
@@ -462,36 +649,35 @@ namespace Alchemy.SpellDrawing
         }
 
         private static float BestPathDistanceRotated(
-            IReadOnlyList<Vector2> a,
-            IReadOnlyList<Vector2> b,
-            float radians,
+            Vector2[] a,
+            Vector2[] b,
+            float cos,
+            float sin,
             bool allowReverse)
         {
-            int count = Mathf.Min(a.Count, b.Count);
+            int count = Mathf.Min(a.Length, b.Length);
             if (count == 0) return float.MaxValue;
 
-            float best = PathDistanceRotated(a, b, radians, reverseTemplate: false, shift: 0);
+            float best = PathDistanceRotated(a, b, count, cos, sin, reverseTemplate: false, shift: 0);
             if (allowReverse)
             {
-                float rev = PathDistanceRotated(a, b, radians, reverseTemplate: true, shift: 0);
+                float rev = PathDistanceRotated(a, b, count, cos, sin, reverseTemplate: true, shift: 0);
                 if (rev < best) best = rev;
             }
 
-            // If template or candidate is a closed loop (e.g. Square, Triangle, Circle), test cyclic starting-point shifts
-            // so starting at ANY corner or drawing clockwise vs counter-clockwise matches seamlessly!
-            bool isClosedLoop = Vector2.Distance(b[0], b[count - 1]) < 0.35f ||
-                                Vector2.Distance(a[0], a[count - 1]) < 0.35f;
+            bool isClosedLoop = (b[0] - b[count - 1]).sqrMagnitude < 0.1225f ||
+                                (a[0] - a[count - 1]).sqrMagnitude < 0.1225f;
             if (isClosedLoop)
             {
                 const int shiftStep = 3;
                 for (int shift = shiftStep; shift < count; shift += shiftStep)
                 {
-                    float dFwd = PathDistanceRotated(a, b, radians, reverseTemplate: false, shift: shift);
+                    float dFwd = PathDistanceRotated(a, b, count, cos, sin, reverseTemplate: false, shift: shift);
                     if (dFwd < best) best = dFwd;
 
                     if (allowReverse)
                     {
-                        float dRev = PathDistanceRotated(a, b, radians, reverseTemplate: true, shift: shift);
+                        float dRev = PathDistanceRotated(a, b, count, cos, sin, reverseTemplate: true, shift: shift);
                         if (dRev < best) best = dRev;
                     }
                 }
@@ -501,30 +687,31 @@ namespace Alchemy.SpellDrawing
         }
 
         private static float PathDistanceRotated(
-            IReadOnlyList<Vector2> a,
-            IReadOnlyList<Vector2> b,
-            float radians,
+            Vector2[] a,
+            Vector2[] b,
+            int count,
+            float cos,
+            float sin,
             bool reverseTemplate,
             int shift)
         {
-            int count = Mathf.Min(a.Count, b.Count);
-            if (count == 0) return float.MaxValue;
-
-            float cos = Mathf.Cos(radians);
-            float sin = Mathf.Sin(radians);
             float sum = 0f;
-
             for (int i = 0; i < count; i++)
             {
                 Vector2 p = a[i];
-                Vector2 rotated = new Vector2(p.x * cos - p.y * sin, p.x * sin + p.y * cos);
+                float rx = p.x * cos - p.y * sin;
+                float ry = p.x * sin + p.y * cos;
+
                 int bIdx = (i + shift) % count;
                 if (reverseTemplate)
                 {
-                    bIdx = (count - 1 - bIdx + count) % count;
+                    bIdx = count - 1 - bIdx;
                 }
+
                 Vector2 target = b[bIdx];
-                sum += Vector2.Distance(rotated, target);
+                float dx = rx - target.x;
+                float dy = ry - target.y;
+                sum += Mathf.Sqrt(dx * dx + dy * dy);
             }
 
             return sum / count;
@@ -532,42 +719,23 @@ namespace Alchemy.SpellDrawing
 
         public static float PathLength(IReadOnlyList<Vector2> points)
         {
+            if (points == null || points.Count < 2) return 0f;
             float length = 0f;
+            Vector2 prev = points[0];
             for (int i = 1; i < points.Count; i++)
             {
-                length += Vector2.Distance(points[i - 1], points[i]);
+                Vector2 curr = points[i];
+                length += Vector2.Distance(prev, curr);
+                prev = curr;
             }
             return length;
         }
 
-        private static Vector2 Centroid(IReadOnlyList<Vector2> points)
-        {
-            if (points.Count == 0) return Vector2.zero;
-            Vector2 sum = Vector2.zero;
-            for (int i = 0; i < points.Count; i++) sum += points[i];
-            return sum / points.Count;
-        }
-
-        private static Rect BoundingBox(IReadOnlyList<Vector2> points)
-        {
-            float minX = float.MaxValue, maxX = float.MinValue;
-            float minY = float.MaxValue, maxY = float.MinValue;
-
-            for (int i = 0; i < points.Count; i++)
-            {
-                Vector2 p = points[i];
-                if (p.x < minX) minX = p.x;
-                if (p.x > maxX) maxX = p.x;
-                if (p.y < minY) minY = p.y;
-                if (p.y > maxY) maxY = p.y;
-            }
-
-            return Rect.MinMaxRect(minX, minY, maxX, maxY);
-        }
-
         public static List<Vector2> GenerateDefaultTemplate(string elementId)
         {
-            var pts = new List<Vector2>();
+            var pts = new List<Vector2>(48);
+            if (string.IsNullOrEmpty(elementId)) return pts;
+
             switch (elementId.ToLowerInvariant())
             {
                 case "fire":
