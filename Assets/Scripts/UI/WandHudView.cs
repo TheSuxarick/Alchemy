@@ -20,9 +20,24 @@ namespace Alchemy.UI
         private const int HeartPitchPx = 17;
         private const int HeartInsetPx = 6;
         private const float HeartScale = 3f;
-        private const float OrbSize = 74f;
+        private const int GlobePx = 32;            // source pixels per side
+        private const int GlobeBottomRows = 3;     // glass starts 3 source px above the bottom edge
+        private const int GlobeInnerRows = 26;     // glass height in source px
+        private const float OrbSize = GlobePx * HeartScale; // 96: same 3x pixel scale as the hearts
         private const float ScreenMargin = 20f;
         private const float OrbSpacing = 14f;
+        private const float GlobeBottomMargin = 12f;
+
+        private static readonly Color GlobeOutlineColor = new Color32(0x1B, 0x20, 0x30, 255);
+        private static readonly Color GlobeGlassColor = new Color32(0x14, 0x23, 0x3F, 255);
+        private static readonly Color NeutralRingColor = new Color32(0x6B, 0x7A, 0x94, 255);
+        private static readonly Color LiquidBodyColor = new Color32(0x4C, 0x7C, 0xE8, 255);
+        private static readonly Color LiquidMidColor = new Color32(0x6A, 0x95, 0xF2, 255);
+        private static readonly Color LiquidSurfaceColor = new Color32(0xA9, 0xC6, 0xFF, 255);
+
+        private static Sprite _globeOuterSprite;
+        private static Sprite _globeRingSprite;
+        private static Sprite _globeInnerSprite;
 
         private static readonly string[] CachedChargeLabels = BuildChargeStrings(64);
 
@@ -36,6 +51,7 @@ namespace Alchemy.UI
 
         private RectTransform _orbRoot;
         private Image _orbOuterRing;
+        private RectTransform _liquidRect;
         private TextMeshProUGUI _chargeCountLabel;
         private GameObject _pillRoot;
         private RectTransform _pillRect;
@@ -159,19 +175,50 @@ namespace Alchemy.UI
                 fillRt.offsetMax = new Vector2(-3f, -3f);
             }
 
-            // Elemental Spell Charge Orb
-            Sprite circleSprite = Core.ProceduralSpriteCache.GetCircleSprite(128);
-            _orbOuterRing = UiBuilderUtility.CreatePanel("SpellOrbOuter", parent, new Color(0.42f, 0.48f, 0.58f, 0.95f), circleSprite);
-            _orbRoot = _orbOuterRing.rectTransform;
+            // Mana globe: pixel-art glass orb. Liquid level = remaining wand charges / max charges.
+            EnsureGlobeSprites();
+            _orbRoot = UiBuilderUtility.CreateRect("ManaGlobe", parent);
             _orbRoot.anchorMin = _orbRoot.anchorMax = Vector2.zero;
             _orbRoot.pivot = Vector2.zero;
-            _orbRoot.anchoredPosition = new Vector2(ScreenMargin + heartsWidth + OrbSpacing, ScreenMargin);
+            _orbRoot.anchoredPosition = new Vector2(ScreenMargin + heartsWidth + OrbSpacing, GlobeBottomMargin);
             _orbRoot.sizeDelta = new Vector2(OrbSize, OrbSize);
 
-            Image orbInner = UiBuilderUtility.CreatePanel("SpellOrbInner", _orbRoot, new Color(0.08f, 0.14f, 0.26f, 0.95f), circleSprite);
-            UiBuilderUtility.StretchFull(orbInner.rectTransform, 5f);
+            Image outline = UiBuilderUtility.CreatePanel("GlobeOutline", _orbRoot, GlobeOutlineColor, _globeOuterSprite);
+            UiBuilderUtility.StretchFull(outline.rectTransform);
 
-            _chargeCountLabel = UiBuilderUtility.CreateLabel("ChargeCount", _orbRoot, "0", 26f, Color.white);
+            _orbOuterRing = UiBuilderUtility.CreatePanel("GlobeRing", _orbRoot, NeutralRingColor, _globeRingSprite);
+            UiBuilderUtility.StretchFull(_orbOuterRing.rectTransform);
+
+            Image glass = UiBuilderUtility.CreatePanel("GlobeGlass", _orbRoot, GlobeGlassColor, _globeInnerSprite);
+            UiBuilderUtility.StretchFull(glass.rectTransform);
+            var mask = glass.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = true;
+
+            _liquidRect = UiBuilderUtility.CreatePanel("Liquid", glass.rectTransform, LiquidBodyColor).rectTransform;
+            _liquidRect.anchorMin = Vector2.zero;
+            _liquidRect.anchorMax = new Vector2(1f, 0f);
+            _liquidRect.offsetMin = _liquidRect.offsetMax = Vector2.zero;
+
+            CreateLiquidRow("LiquidSurface", 0, LiquidSurfaceColor);
+            CreateLiquidRow("LiquidSurface2", 1, LiquidMidColor);
+
+            // Glass specular pixels (source-pixel coordinates, top-down).
+            var shine = new Color(1f, 1f, 1f, 0.7f);
+            CreateGlobePixel("Shine1", glass.rectTransform, 7, 9, 2, 1, shine);
+            CreateGlobePixel("Shine2", glass.rectTransform, 6, 10, 1, 2, shine);
+            CreateGlobePixel("Shine3", glass.rectTransform, 11, 6, 3, 1, shine);
+
+            // Charge badge, bottom-right of the globe.
+            Image badgeBorder = UiBuilderUtility.CreatePanel("ChargeBadge", _orbRoot, Color.white);
+            RectTransform badgeRt = badgeBorder.rectTransform;
+            badgeRt.anchorMin = badgeRt.anchorMax = new Vector2(1f, 0f);
+            badgeRt.pivot = new Vector2(1f, 0f);
+            badgeRt.anchoredPosition = new Vector2(10f, -4f);
+            badgeRt.sizeDelta = new Vector2(40f, 28f);
+            Image badgeBg = UiBuilderUtility.CreatePanel("BadgeInner", badgeRt, GlobeOutlineColor);
+            UiBuilderUtility.StretchFull(badgeBg.rectTransform, 3f);
+
+            _chargeCountLabel = UiBuilderUtility.CreateLabel("ChargeCount", badgeRt, "0", 18f, Color.white);
             UiBuilderUtility.StretchFull(_chargeCountLabel.rectTransform, 0f);
 
             // Top Active Element Pill Tag
@@ -229,8 +276,14 @@ namespace Alchemy.UI
             int charges = _spells != null ? Mathf.Max(0, _spells.remainingCharges) : 0;
             bool hasSpell = activeSpell != null && charges > 0;
 
-            Color elemColor = hasSpell ? activeSpell.spellColor : new Color(0.42f, 0.48f, 0.58f, 1f);
-            _orbOuterRing.color = new Color(elemColor.r, elemColor.g, elemColor.b, 0.95f);
+            Color elemColor = hasSpell ? activeSpell.spellColor : NeutralRingColor;
+            _orbOuterRing.color = new Color(elemColor.r, elemColor.g, elemColor.b, 1f);
+
+            int maxCharges = activeSpell != null ? Mathf.Max(1, activeSpell.maxCharges) : 1;
+            float fill = hasSpell ? Mathf.Clamp01(charges / (float)maxCharges) : 0f;
+            int rows = hasSpell ? Mathf.Max(1, Mathf.RoundToInt(fill * GlobeInnerRows)) : 0;
+            _liquidRect.anchorMax = new Vector2(1f, (GlobeBottomRows + rows) / (float)GlobePx);
+            _liquidRect.gameObject.SetActive(rows > 0);
 
             _chargeCountLabel.text = charges < CachedChargeLabels.Length
                 ? CachedChargeLabels[charges]
@@ -248,6 +301,61 @@ namespace Alchemy.UI
             {
                 _pillRoot.SetActive(false);
             }
+        }
+
+        // One 3-screen-px row at the top of the liquid; row 0 = surface highlight, row 1 = mid tone.
+        private void CreateLiquidRow(string name, int rowIndex, Color color)
+        {
+            Image row = UiBuilderUtility.CreatePanel(name, _liquidRect, color);
+            RectTransform rt = row.rectTransform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.sizeDelta = new Vector2(0f, OrbSize / GlobePx);
+            rt.anchoredPosition = new Vector2(0f, -rowIndex * OrbSize / GlobePx);
+        }
+
+        private static void CreateGlobePixel(string name, RectTransform parent, int x, int yTopDown, int w, int h, Color color)
+        {
+            Image img = UiBuilderUtility.CreatePanel(name, parent, color);
+            RectTransform rt = img.rectTransform;
+            rt.anchorMin = new Vector2(x / (float)GlobePx, 1f - (yTopDown + h) / (float)GlobePx);
+            rt.anchorMax = new Vector2((x + w) / (float)GlobePx, 1f - yTopDown / (float)GlobePx);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+
+        private static void EnsureGlobeSprites()
+        {
+            if (_globeOuterSprite != null) return;
+            _globeOuterSprite = BuildPixelCircle(GlobePx / 2f);
+            _globeRingSprite = BuildPixelCircle(GlobePx / 2f - 1f);
+            _globeInnerSprite = BuildPixelCircle(GlobePx / 2f - 3f);
+        }
+
+        private static Sprite BuildPixelCircle(float radius)
+        {
+            var tex = new Texture2D(GlobePx, GlobePx, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                name = "ManaGlobeCircle"
+            };
+            float c = GlobePx / 2f;
+            var px = new Color32[GlobePx * GlobePx];
+            for (int y = 0; y < GlobePx; y++)
+            {
+                for (int x = 0; x < GlobePx; x++)
+                {
+                    float dx = x + 0.5f - c;
+                    float dy = y + 0.5f - c;
+                    px[y * GlobePx + x] = dx * dx + dy * dy < radius * radius
+                        ? new Color32(255, 255, 255, 255)
+                        : new Color32(0, 0, 0, 0);
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0, 0, GlobePx, GlobePx), new Vector2(0.5f, 0.5f), GlobePx);
         }
 
         private static Rect ToUvRect(Texture2D tex, RectInt topDownPx)
