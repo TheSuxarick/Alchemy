@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Darkness
   description: Custom alchemy spell.
   spellColor: {r: 0, g: 0, b: 0, a: 1}
-  maxCharges: 10
+  drawManaCost: 16
+  shootManaCost: 30
   pinnedToOverlay: 1
   attributes: 32
   knockbackForce: 6

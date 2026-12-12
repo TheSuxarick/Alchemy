@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Water
   description: Horizontal wave (~) glyph.
   spellColor: {r: 0.2, g: 0.65, b: 1, a: 1}
-  maxCharges: 10
+  drawManaCost: 8
+  shootManaCost: 14
   pinnedToOverlay: 1
   attributes: 4
   knockbackForce: 5

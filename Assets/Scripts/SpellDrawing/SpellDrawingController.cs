@@ -43,9 +43,16 @@ namespace Alchemy.SpellDrawing
         [Tooltip("Sprout Lands UI pack: Inventory_Light_Herat_Spritesheet")]
         public Texture2D heartSheet;
 
+        [Header("Mana")]
+        [Min(1f)] public float maxMana = 100f;
+        [Tooltip("Mana restored per second once the regen delay has passed.")]
+        [Min(0f)] public float manaRegenPerSecond = 6f;
+        [Tooltip("Seconds after spending mana before regeneration resumes.")]
+        [Min(0f)] public float manaRegenDelay = 1.2f;
+
         [Header("Active Wand State (Read-Only Preview)")]
         public SpellData activeSpell;
-        public int remainingCharges;
+        public float currentMana = 100f;
         public float activeBoostMultiplier = 1f;
         public float lastPrecisionPercent;
         public float lastDrawDuration;
@@ -78,11 +85,50 @@ namespace Alchemy.SpellDrawing
         public event Action StrokesUpdated;
         public event Action<GlyphMatchResult> LiveMatchUpdated;
         public event Action WandStateChanged;
+        /// <summary>Raised when mana changes by a whole point (spend or regen): (current, max).</summary>
+        public event Action<float, float> ManaChanged;
+
+        private float _lastManaSpendTime = float.NegativeInfinity;
+        private int _lastReportedMana = -1;
+
+        /// <summary>True once a rune has been drawn and a spell is loaded into the wand.</summary>
+        public bool HasLoadedSpell => activeSpell != null;
+        /// <summary>True when a spell is loaded and the player has enough mana for one shot.</summary>
+        public bool CanShootActiveSpell => activeSpell != null && currentMana >= activeSpell.shootManaCost;
+        public int ShotsAvailable => activeSpell == null || activeSpell.shootManaCost <= 0f
+            ? 0
+            : Mathf.FloorToInt(currentMana / activeSpell.shootManaCost + 0.0001f);
         public event Action<string, Color, float> FeedbackRequested;
 
         private void Awake()
         {
             EnsureDefaultSpellsLoaded();
+            currentMana = maxMana;
+        }
+
+        private bool TrySpendMana(float amount)
+        {
+            if (currentMana + 0.0001f < amount) return false;
+            currentMana = Mathf.Max(0f, currentMana - amount);
+            _lastManaSpendTime = Time.time;
+            ReportMana(force: true);
+            return true;
+        }
+
+        private void TickManaRegen()
+        {
+            if (currentMana >= maxMana || manaRegenPerSecond <= 0f) return;
+            if (Time.time - _lastManaSpendTime < manaRegenDelay) return;
+            currentMana = Mathf.Min(maxMana, currentMana + manaRegenPerSecond * Time.deltaTime);
+            ReportMana(force: false);
+        }
+
+        private void ReportMana(bool force)
+        {
+            int whole = Mathf.FloorToInt(currentMana);
+            if (!force && whole == _lastReportedMana) return;
+            _lastReportedMana = whole;
+            ManaChanged?.Invoke(currentMana, maxMana);
         }
 
         private void OnEnable()
@@ -165,7 +211,8 @@ namespace Alchemy.SpellDrawing
             spell.spellId = id;
             spell.displayName = title;
             spell.spellColor = color;
-            spell.maxCharges = 10;
+            spell.drawManaCost = 10f;
+            spell.shootManaCost = 15f;
             spell.pinnedToOverlay = true;
             spell.SetSingleIdealTemplate(GlyphRecognizer.GenerateDefaultTemplate(id), "Default Ideal");
             return spell;
@@ -173,6 +220,11 @@ namespace Alchemy.SpellDrawing
 
         private void Update()
         {
+            if (!TimeScaleService.IsMenuPaused)
+            {
+                TickManaRegen();
+            }
+
             if (TimeScaleService.IsMenuPaused || _input == null || _input.IsUIMode)
             {
                 _castDownBuffered = false;
@@ -345,15 +397,22 @@ namespace Alchemy.SpellDrawing
 
             if (_finalMatchBuffer.isRecognized && _finalMatchBuffer.bestSpell != null)
             {
-                activeSpell = _finalMatchBuffer.bestSpell;
-                remainingCharges = activeSpell.maxCharges;
+                SpellData recognized = _finalMatchBuffer.bestSpell;
+                if (!TrySpendMana(recognized.drawManaCost))
+                {
+                    EmitFeedback($"Not enough mana! ({Mathf.CeilToInt(recognized.drawManaCost)})", new Color(0.45f, 0.6f, 1f), 1.0f);
+                    AudioManager.Instance.PlaySfx("rune_fizzle", 0.75f, 0.05f);
+                    return;
+                }
+
+                activeSpell = recognized;
                 activeBoostMultiplier = _finalMatchBuffer.boostMultiplier;
                 lastPrecisionPercent = _finalMatchBuffer.precisionPercent;
                 lastDrawDuration = _finalMatchBuffer.drawDurationSeconds;
 
                 WandStateChanged?.Invoke();
                 EmitFeedback(
-                    $"+{remainingCharges} {activeSpell.displayName} ({_finalMatchBuffer.boostMultiplier:F1}x)",
+                    $"{activeSpell.displayName} ready ({_finalMatchBuffer.boostMultiplier:F1}x) -{Mathf.CeilToInt(activeSpell.drawManaCost)} mana",
                     activeSpell.spellColor,
                     1.25f);
                 AudioManager.Instance.PlaySfx("rune_success", 0.85f, 0.03f);
@@ -383,15 +442,20 @@ namespace Alchemy.SpellDrawing
 
         private void TryShootChargedSpell()
         {
-            if (activeSpell == null || remainingCharges <= 0)
+            if (activeSpell == null)
             {
-                EmitFeedback("0 Charges!", new Color(1f, 0.75f, 0.3f), 1.0f);
+                EmitFeedback("Draw a rune first!", new Color(1f, 0.75f, 0.3f), 1.0f);
                 AudioManager.Instance.PlaySfx("wand_empty", 0.7f, 0.05f);
                 return;
             }
 
-            remainingCharges--;
-            WandStateChanged?.Invoke();
+            if (!TrySpendMana(activeSpell.shootManaCost))
+            {
+                EmitFeedback($"Not enough mana! ({Mathf.CeilToInt(activeSpell.shootManaCost)})", new Color(0.45f, 0.6f, 1f), 1.0f);
+                AudioManager.Instance.PlaySfx("wand_empty", 0.7f, 0.05f);
+                return;
+            }
+
 
             if (activeSpell.castClip != null)
             {
@@ -403,11 +467,6 @@ namespace Alchemy.SpellDrawing
             }
 
             SpellCastRequested?.Invoke(new SpellCastPayload(activeSpell, activeBoostMultiplier));
-
-            if (remainingCharges == 0)
-            {
-                EmitFeedback("0 Charges!", new Color(0.85f, 0.85f, 0.9f), 1.0f);
-            }
         }
 
         private void EmitFeedback(string text, Color color, float duration)

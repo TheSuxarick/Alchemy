@@ -236,14 +236,14 @@ namespace Alchemy.UI
             }
 
             SpellData spell = _spells != null ? _spells.activeSpell : null;
-            int charges = _spells != null ? _spells.remainingCharges : 0;
-            bool loaded = spell != null && charges > 0;
+            int shots = _spells != null ? _spells.ShotsAvailable : 0;
+            bool loaded = spell != null;
 
             if (loadedName != null) loadedName.text = loaded ? spell.displayName : "Empty";
             if (loadedInfo != null)
             {
                 loadedInfo.text = loaded
-                    ? $"{charges} left · {_spells.activeBoostMultiplier:0.0}x boost"
+                    ? $"{shots} shots · {spell.shootManaCost:0} mana each ·{_spells.activeBoostMultiplier:0.0}x boost"
                     : "Draw a rune to load";
             }
 
@@ -271,7 +271,7 @@ namespace Alchemy.UI
                 {
                     if (chargePips[i] != null)
                     {
-                        chargePips[i].color = loaded && i < charges ? pipOn : pipEmpty;
+                        chargePips[i].color = loaded && i < shots ? pipOn : pipEmpty;
                     }
                 }
             }

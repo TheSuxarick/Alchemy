@@ -415,7 +415,7 @@ namespace Alchemy.Gameplay
         {
             if (_bodyRenderer == null || _bodyRenderer.sprite == null || _visualRoot == null) return;
 
-            Color tint = (_spellController != null && _spellController.activeSpell != null && _spellController.remainingCharges > 0)
+            Color tint = (_spellController != null && _spellController.CanShootActiveSpell)
                 ? _spellController.activeSpell.spellColor
                 : new Color(0.55f, 0.85f, 1f, 1f);
 
@@ -507,9 +507,7 @@ namespace Alchemy.Gameplay
                 _bodyAnimator.SetFloat(MoveYHash, facing.y);
             }
 
-            bool isCharged = _spellController != null &&
-                             _spellController.activeSpell != null &&
-                             _spellController.remainingCharges > 0;
+            bool isCharged = _spellController != null && _spellController.CanShootActiveSpell;
 
             if (_wandTipRenderer != null && _wandGlowRenderer != null)
             {

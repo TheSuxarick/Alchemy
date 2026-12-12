@@ -52,6 +52,7 @@ namespace Alchemy.UI
         private RectTransform _orbRoot;
         private Image _orbOuterRing;
         private RectTransform _liquidRect;
+        private RectTransform _costLine;
         private TextMeshProUGUI _chargeCountLabel;
         private GameObject _pillRoot;
         private RectTransform _pillRect;
@@ -90,6 +91,7 @@ namespace Alchemy.UI
             if (_spells != null)
             {
                 _spells.WandStateChanged += RefreshWandOrb;
+                _spells.ManaChanged += OnManaChanged;
             }
         }
 
@@ -102,7 +104,13 @@ namespace Alchemy.UI
             if (_spells != null)
             {
                 _spells.WandStateChanged -= RefreshWandOrb;
+                _spells.ManaChanged -= OnManaChanged;
             }
+        }
+
+        private void OnManaChanged(float current, float max)
+        {
+            RefreshWandOrb();
         }
 
         private void OnPlayerHealthChanged(float current, float max)
@@ -202,6 +210,10 @@ namespace Alchemy.UI
             CreateLiquidRow("LiquidSurface", 0, LiquidSurfaceColor);
             CreateLiquidRow("LiquidSurface2", 1, LiquidMidColor);
 
+            _costLine = UiBuilderUtility.CreatePanel("ShootCostLine", glass.rectTransform, new Color(1f, 1f, 1f, 0.6f)).rectTransform;
+            _costLine.pivot = new Vector2(0.5f, 0.5f);
+            _costLine.gameObject.SetActive(false);
+
             // Glass specular pixels (source-pixel coordinates, top-down).
             var shine = new Color(1f, 1f, 1f, 0.7f);
             CreateGlobePixel("Shine1", glass.rectTransform, 7, 9, 2, 1, shine);
@@ -272,22 +284,46 @@ namespace Alchemy.UI
         {
             if (_orbOuterRing == null) return;
 
-            SpellData activeSpell = _spells != null ? _spells.activeSpell : null;
-            int charges = _spells != null ? Mathf.Max(0, _spells.remainingCharges) : 0;
-            bool hasSpell = activeSpell != null && charges > 0;
+            if (_spells == null) return;
 
-            Color elemColor = hasSpell ? activeSpell.spellColor : NeutralRingColor;
+            SpellData activeSpell = _spells.activeSpell;
+            bool hasSpell = activeSpell != null;
+            bool canShoot = _spells.CanShootActiveSpell;
+            float maxMana = Mathf.Max(1f, _spells.maxMana);
+
+            // Ring: element colour when the next shot is affordable, washed out when it is not.
+            Color elemColor = !hasSpell ? NeutralRingColor
+                : canShoot ? activeSpell.spellColor
+                : Color.Lerp(activeSpell.spellColor, NeutralRingColor, 0.65f);
             _orbOuterRing.color = new Color(elemColor.r, elemColor.g, elemColor.b, 1f);
 
-            int maxCharges = activeSpell != null ? Mathf.Max(1, activeSpell.maxCharges) : 1;
-            float fill = hasSpell ? Mathf.Clamp01(charges / (float)maxCharges) : 0f;
-            int rows = hasSpell ? Mathf.Max(1, Mathf.RoundToInt(fill * GlobeInnerRows)) : 0;
+            // Liquid level = current mana, snapped to whole source-pixel rows.
+            float fill = Mathf.Clamp01(_spells.currentMana / maxMana);
+            int rows = fill <= 0.0001f ? 0 : Mathf.Max(1, Mathf.RoundToInt(fill * GlobeInnerRows));
             _liquidRect.anchorMax = new Vector2(1f, (GlobeBottomRows + rows) / (float)GlobePx);
             _liquidRect.gameObject.SetActive(rows > 0);
 
-            _chargeCountLabel.text = charges < CachedChargeLabels.Length
-                ? CachedChargeLabels[charges]
-                : charges.ToString();
+            // Tick marking the shoot cost: liquid above the line = the next shot is affordable.
+            if (_costLine != null)
+            {
+                bool showLine = hasSpell && activeSpell.shootManaCost > 0f;
+                _costLine.gameObject.SetActive(showLine);
+                if (showLine)
+                {
+                    int costRow = Mathf.Clamp(Mathf.RoundToInt(activeSpell.shootManaCost / maxMana * GlobeInnerRows), 1, GlobeInnerRows);
+                    float y = (GlobeBottomRows + costRow) / (float)GlobePx;
+                    _costLine.anchorMin = new Vector2(0f, y);
+                    _costLine.anchorMax = new Vector2(1f, y);
+                    _costLine.anchoredPosition = Vector2.zero;
+                    _costLine.sizeDelta = new Vector2(0f, OrbSize / GlobePx);
+                }
+            }
+
+            // Badge: how many shots of the loaded spell the current mana pays for.
+            int shots = Mathf.Max(0, _spells.ShotsAvailable);
+            _chargeCountLabel.text = shots < CachedChargeLabels.Length
+                ? CachedChargeLabels[shots]
+                : shots.ToString();
 
             if (hasSpell)
             {

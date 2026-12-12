@@ -16,7 +16,8 @@ MonoBehaviour:
   displayName: Earth
   description: Square box ([]) glyph.
   spellColor: {r: 0.45, g: 0.82, b: 0.3, a: 1}
-  maxCharges: 10
+  drawManaCost: 10
+  shootManaCost: 18
   pinnedToOverlay: 1
   attributes: 10
   knockbackForce: 12
