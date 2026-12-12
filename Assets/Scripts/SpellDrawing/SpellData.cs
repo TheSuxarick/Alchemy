@@ -78,6 +78,9 @@ namespace Alchemy.SpellDrawing
         [Tooltip("Mana spent on every shot of this spell. Cheaper spells let the player keep firing longer.")]
         [Min(0f)]
         public float shootManaCost = 15f;
+        [Tooltip("Minimum seconds between two shots of this spell.")]
+        [Range(0f, 3f)]
+        public float shotCooldown = 0.35f;
         public bool pinnedToOverlay = true;
 
         [Header("Elemental Attributes & Effects")]

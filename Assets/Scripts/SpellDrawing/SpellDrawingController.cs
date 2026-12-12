@@ -90,6 +90,7 @@ namespace Alchemy.SpellDrawing
 
         private float _lastManaSpendTime = float.NegativeInfinity;
         private int _lastReportedMana = -1;
+        private float _nextShotTime;
 
         /// <summary>True once a rune has been drawn and a spell is loaded into the wand.</summary>
         public bool HasLoadedSpell => activeSpell != null;
@@ -449,6 +450,12 @@ namespace Alchemy.SpellDrawing
                 return;
             }
 
+            // Cooldown between shots: silent, so rapid clicking doesn't spam feedback.
+            if (Time.time < _nextShotTime)
+            {
+                return;
+            }
+
             if (!TrySpendMana(activeSpell.shootManaCost))
             {
                 EmitFeedback($"Not enough mana! ({Mathf.CeilToInt(activeSpell.shootManaCost)})", new Color(0.45f, 0.6f, 1f), 1.0f);
@@ -456,6 +463,7 @@ namespace Alchemy.SpellDrawing
                 return;
             }
 
+            _nextShotTime = Time.time + activeSpell.shotCooldown;
 
             if (activeSpell.castClip != null)
             {
