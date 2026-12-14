@@ -50,6 +50,8 @@ namespace Alchemy.UI
         [Header("Options page")]
         [SerializeField] private Slider volumeSlider;
         [SerializeField] private TMP_Text volumeValue;
+        [SerializeField] private Slider musicSlider;
+        [SerializeField] private TMP_Text musicValue;
         [SerializeField] private Toggle fullscreenToggle;
 
         [Header("Scenes")]
@@ -73,6 +75,12 @@ namespace Alchemy.UI
                 volumeSlider.SetValueWithoutNotify(AudioListener.volume);
                 volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
                 UpdateVolumeLabel(AudioListener.volume);
+            }
+            if (musicSlider != null)
+            {
+                musicSlider.SetValueWithoutNotify(AudioManager.Instance.MusicVolume);
+                musicSlider.onValueChanged.AddListener(OnMusicChanged);
+                UpdateMusicLabel(AudioManager.Instance.MusicVolume);
             }
             if (fullscreenToggle != null)
             {
@@ -182,6 +190,11 @@ namespace Alchemy.UI
             {
                 volumeSlider.SetValueWithoutNotify(AudioListener.volume);
                 UpdateVolumeLabel(AudioListener.volume);
+            }
+            if (musicSlider != null)
+            {
+                musicSlider.SetValueWithoutNotify(AudioManager.Instance.MusicVolume);
+                UpdateMusicLabel(AudioManager.Instance.MusicVolume);
             }
             if (fullscreenToggle != null)
             {
@@ -302,6 +315,17 @@ namespace Alchemy.UI
         private void UpdateVolumeLabel(float v)
         {
             if (volumeValue != null) volumeValue.text = Mathf.RoundToInt(v * 100f).ToString();
+        }
+
+        private void OnMusicChanged(float v)
+        {
+            AudioManager.Instance.SetMusicVolume(v);
+            UpdateMusicLabel(v);
+        }
+
+        private void UpdateMusicLabel(float v)
+        {
+            if (musicValue != null) musicValue.text = Mathf.RoundToInt(v * 100f).ToString();
         }
 
         private static void OnFullscreenChanged(bool on) => GameSettings.Fullscreen = on;
