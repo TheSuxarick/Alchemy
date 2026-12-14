@@ -41,6 +41,9 @@ namespace Alchemy.UI
         private static Sprite _globeRingSprite;
         private static Sprite _globeInnerSprite;
 
+        /// <summary>Right edge (reference px from the screen's left) of the hearts + mana globe + charge badge cluster.</summary>
+        public static float ClusterRightEdgeX => ScreenMargin + HeartPanelPx.width * HeartScale + OrbSpacing + OrbSize + 10f;
+
         private static readonly string[] CachedChargeLabels = BuildChargeStrings(64);
 
         private PlayerController2D _player;

@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcdefc55958704b4d8120ea3302b33b5, type: 3}
+  m_Name: ItemHotbarSkin
+  m_EditorClassIdentifier: Alchemy.UI::Alchemy.UI.ItemHotbarSkin
+  slotNormal: {fileID: -6770974688828752445, guid: ecc1b196bff21c643b64bb9376ff126b, type: 3}
+  slotSelected: {fileID: -117590435295019542, guid: ecc1b196bff21c643b64bb9376ff126b, type: 3}

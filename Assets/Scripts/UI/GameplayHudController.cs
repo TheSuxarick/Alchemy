@@ -118,6 +118,16 @@ namespace Alchemy.UI
             var wandView = wandGo.GetComponent<WandHudView>();
             wandView.Initialize(wandRect, context.Player, context.SpellController);
 
+            // Layer 6: Bottom item hotbar, right of the hearts and mana globe
+            if (context.Inventory != null)
+            {
+                var hotbarGo = new GameObject("ItemHotbarLayer", typeof(RectTransform), typeof(ItemHotbarView));
+                var hotbarRect = hotbarGo.GetComponent<RectTransform>();
+                hotbarRect.SetParent(rootRect, false);
+                UiBuilderUtility.StretchFull(hotbarRect, 0f);
+                hotbarGo.GetComponent<ItemHotbarView>().Initialize(hotbarRect, context.Inventory);
+            }
+
             UpdateVisibilityForPause(TimeScaleService.IsMenuPaused);
         }
     }

@@ -22,6 +22,7 @@ namespace Alchemy.Gameplay
         public SpellDrawingController SpellController { get; private set; }
         public WaveManager2D WaveManager { get; private set; }
         public PoolService Pool { get; private set; }
+        public PlayerInventory Inventory { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -124,7 +125,21 @@ namespace Alchemy.Gameplay
                 WaveManager.InjectDependencies(Player, WorldMap);
             }
 
+            Inventory = new PlayerInventory();
+            SeedPlaceholderItems();
+
             GameplayEvents.PublishContextReady(this);
+        }
+
+        // Placeholder until pickups/drops exist: fill the hotbar so it is visible and testable.
+        private void SeedPlaceholderItems()
+        {
+            ItemData[] items = Resources.LoadAll<ItemData>("Items");
+            int[] counts = { 3, 5, 2, 4, 7 };
+            for (int i = 0; i < items.Length && i < Inventory.SlotCount && i < counts.Length; i++)
+            {
+                Inventory.Add(items[i], counts[i]);
+            }
         }
     }
 }
