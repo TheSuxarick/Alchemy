@@ -107,6 +107,15 @@ namespace Alchemy.Gameplay
             UnbindSpellController();
         }
 
+        /// <summary>Raises max health (wave-reward buff) and grants the same amount as current health.</summary>
+        public void AddMaxHealth(float amount)
+        {
+            if (amount <= 0f) return;
+            maxHealth += amount;
+            currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
+            NotifyHealthChanged();
+        }
+
         public void InjectDependencies(Camera mainCamera, WorldMapService worldMap, SpellDrawingController spellController)
         {
             _mainCamera = mainCamera;

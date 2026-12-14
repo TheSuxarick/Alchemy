@@ -296,7 +296,7 @@ namespace Alchemy.UI
             SpellData activeSpell = _spells.activeSpell;
             bool hasSpell = activeSpell != null;
             bool canShoot = _spells.CanShootActiveSpell;
-            float maxMana = Mathf.Max(1f, _spells.maxMana);
+            float maxMana = Mathf.Max(1f, _spells.EffectiveMaxMana);
 
             // Ring: element colour when the next shot is affordable, washed out when it is not.
             Color elemColor = !hasSpell ? NeutralRingColor
@@ -341,7 +341,7 @@ namespace Alchemy.UI
                 string tag = activeSpell.displayName.ToUpperInvariant();
                 if (_spells.IsFreshSwitch(activeSpell))
                 {
-                    tag += $" -{Mathf.RoundToInt((1f - _spells.freshSwitchCostMultiplier) * 100f)}%";
+                    tag += $" -{Mathf.RoundToInt((1f - _spells.EffectiveFreshSwitchMultiplier) * 100f)}%";
                 }
                 else if (repeatMult > 1.05f)
                 {

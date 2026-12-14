@@ -115,7 +115,7 @@ namespace Alchemy.SpellDrawing
             get
             {
                 if (activeSpell == null) return 0;
-                float steady = activeSpell.shootManaCost * RepeatCostMultiplier(activeSpell);
+                float steady = activeSpell.shootManaCost * RepeatCostMultiplier(activeSpell) * BuffCostMultiplier(activeSpell);
                 return steady <= 0f ? 0 : Mathf.FloorToInt(currentMana / steady + 0.0001f);
             }
         }
@@ -130,7 +130,8 @@ namespace Alchemy.SpellDrawing
         public float GetHeat(SpellData spell)
         {
             if (spell == null || !_heat.TryGetValue(spell, out var entry)) return 0f;
-            return Mathf.Max(0f, entry.heat - heatCoolPerSecond * (Time.time - entry.time));
+            float cooling = heatCoolPerSecond * (_buffs != null ? _buffs.HeatCoolingMultiplier : 1f);
+            return Mathf.Max(0f, entry.heat - cooling * (Time.time - entry.time));
         }
 
         /// <summary>Cost multiplier from repetition alone: 1 when fresh, rising with heat up to the cap.</summary>
@@ -146,9 +147,46 @@ namespace Alchemy.SpellDrawing
         public float CurrentShootCost(SpellData spell)
         {
             if (spell == null) return 0f;
-            float cost = spell.shootManaCost * RepeatCostMultiplier(spell);
-            if (IsFreshSwitch(spell)) cost *= freshSwitchCostMultiplier;
+            float cost = spell.shootManaCost * RepeatCostMultiplier(spell) * BuffCostMultiplier(spell);
+            if (IsFreshSwitch(spell)) cost *= EffectiveFreshSwitchMultiplier;
             return cost;
+        }
+
+        private float BuffCostMultiplier(SpellData spell)
+        {
+            return _buffs != null ? _buffs.SpellCostMultiplier(spell.NormalizedSpellId) : 1f;
+        }
+
+        /// <summary>First-shot-after-switch cost multiplier including wave-reward buffs.</summary>
+        public float EffectiveFreshSwitchMultiplier =>
+            freshSwitchCostMultiplier * (_buffs != null ? _buffs.SwitchCostMultiplier : 1f);
+
+        /// <summary>Maximum mana including wave-reward buffs.</summary>
+        public float EffectiveMaxMana => maxMana + (_buffs != null ? _buffs.MaxManaBonus : 0f);
+
+        private PlayerBuffs _buffs;
+
+        /// <summary>Wave-reward modifiers, injected by the gameplay context.</summary>
+        public PlayerBuffs Buffs
+        {
+            get => _buffs;
+            set
+            {
+                if (_buffs != null) _buffs.BuffApplied -= OnBuffApplied;
+                _buffs = value;
+                if (_buffs != null) _buffs.BuffApplied += OnBuffApplied;
+            }
+        }
+
+        private void OnBuffApplied(BuffEffect effect, float amount, string spellId)
+        {
+            if (effect == BuffEffect.MaxMana)
+            {
+                // New capacity arrives full, so the reward is felt immediately.
+                currentMana = Mathf.Min(EffectiveMaxMana, currentMana + amount);
+                ReportMana(force: true);
+            }
+            WandStateChanged?.Invoke();
         }
 
         private void TickHeatReport()
@@ -164,7 +202,7 @@ namespace Alchemy.SpellDrawing
         private void Awake()
         {
             EnsureDefaultSpellsLoaded();
-            currentMana = maxMana;
+            currentMana = EffectiveMaxMana;
         }
 
         private bool TrySpendMana(float amount)
@@ -178,9 +216,10 @@ namespace Alchemy.SpellDrawing
 
         private void TickManaRegen()
         {
-            if (currentMana >= maxMana || manaRegenPerSecond <= 0f) return;
+            float cap = EffectiveMaxMana;
+            if (currentMana >= cap || manaRegenPerSecond <= 0f) return;
             if (Time.time - _lastManaSpendTime < manaRegenDelay) return;
-            currentMana = Mathf.Min(maxMana, currentMana + manaRegenPerSecond * Time.deltaTime);
+            currentMana = Mathf.Min(cap, currentMana + manaRegenPerSecond * Time.deltaTime);
             ReportMana(force: false);
         }
 
@@ -189,7 +228,7 @@ namespace Alchemy.SpellDrawing
             int whole = Mathf.FloorToInt(currentMana);
             if (!force && whole == _lastReportedMana) return;
             _lastReportedMana = whole;
-            ManaChanged?.Invoke(currentMana, maxMana);
+            ManaChanged?.Invoke(currentMana, EffectiveMaxMana);
         }
 
         private void OnEnable()

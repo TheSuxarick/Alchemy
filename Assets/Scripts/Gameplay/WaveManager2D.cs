@@ -46,6 +46,7 @@ namespace Alchemy.Gameplay
         private WorldMapService _worldMap;
         private float _intermissionTimer;
         private bool _started;
+        private bool _awaitingReward;
 
         public void InjectDependencies(PlayerController2D player, WorldMapService worldMap)
         {
@@ -124,6 +125,7 @@ namespace Alchemy.Gameplay
                     break;
 
                 case WavePhase.Intermission:
+                    if (_awaitingReward) break;
                     _intermissionTimer -= Time.deltaTime;
                     if (_intermissionTimer <= 0f)
                     {
@@ -253,6 +255,22 @@ namespace Alchemy.Gameplay
                 lib != null ? lib.playerHeal : null));
 
             AudioManager.Instance.PlaySfx("player_respawn", 0.85f, 0.05f);
+
+            // Offer a blessing; the next wave waits until the reward screen is closed.
+            GameplayContext ctx = GameplayContext.Current;
+            _awaitingReward = GameplayEvents.PublishWaveReward(new WaveRewardRequest(
+                CurrentWave,
+                ctx != null ? ctx.Buffs : null,
+                ctx != null ? ctx.Inventory : null,
+                OnWaveRewardClosed));
+
+            StateChanged?.Invoke();
+        }
+
+        private void OnWaveRewardClosed()
+        {
+            _awaitingReward = false;
+            _intermissionTimer = Mathf.Min(_intermissionTimer, 1.2f);
             StateChanged?.Invoke();
         }
 

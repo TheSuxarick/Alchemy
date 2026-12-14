@@ -23,6 +23,7 @@ namespace Alchemy.Gameplay
         public WaveManager2D WaveManager { get; private set; }
         public PoolService Pool { get; private set; }
         public PlayerInventory Inventory { get; private set; }
+        public PlayerBuffs Buffs { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -127,7 +128,19 @@ namespace Alchemy.Gameplay
 
             Inventory = new PlayerInventory();
 
+            Buffs = new PlayerBuffs();
+            if (SpellController != null) SpellController.Buffs = Buffs;
+            Buffs.BuffApplied += OnBuffApplied;
+
             GameplayEvents.PublishContextReady(this);
+        }
+
+        private void OnBuffApplied(BuffEffect effect, float amount, string spellId)
+        {
+            if (effect == BuffEffect.MaxHealth && Player != null)
+            {
+                Player.AddMaxHealth(amount);
+            }
         }
     }
 }

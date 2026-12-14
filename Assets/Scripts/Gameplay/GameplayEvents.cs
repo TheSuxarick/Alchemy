@@ -1,4 +1,5 @@
 using System;
+using Alchemy.Core;
 using UnityEngine;
 
 namespace Alchemy.Gameplay
@@ -47,6 +48,25 @@ namespace Alchemy.Gameplay
     }
 
     /// <summary>
+    /// Asks the UI to show the post-wave blessing screen. The wave manager waits until <see cref="Close"/> is called.
+    /// </summary>
+    public sealed class WaveRewardRequest
+    {
+        public readonly int Wave;
+        public readonly PlayerBuffs Buffs;
+        public readonly PlayerInventory Inventory;
+        public readonly Action Close;
+
+        public WaveRewardRequest(int wave, PlayerBuffs buffs, PlayerInventory inventory, Action close)
+        {
+            Wave = wave;
+            Buffs = buffs;
+            Inventory = inventory;
+            Close = close;
+        }
+    }
+
+    /// <summary>
     /// Decoupled event hub bridging Gameplay systems (Context, Boss, Waves) to uGUI views in Alchemy.UI
     /// without introducing a circular assembly dependency from Gameplay -> UI.
     /// </summary>
@@ -57,6 +77,7 @@ namespace Alchemy.Gameplay
         public static event Action<GameplayContext> ContextReady;
         public static event Action<BossHudSnapshot> BossHudChanged;
         public static event Action<WaveBannerPayload> WaveBannerRequested;
+        public static event Action<WaveRewardRequest> WaveRewardRequested;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -65,6 +86,15 @@ namespace Alchemy.Gameplay
             ContextReady = null;
             BossHudChanged = null;
             WaveBannerRequested = null;
+            WaveRewardRequested = null;
+        }
+
+        /// <summary>Returns false when no UI is listening, so the caller should not wait.</summary>
+        public static bool PublishWaveReward(WaveRewardRequest request)
+        {
+            if (WaveRewardRequested == null) return false;
+            WaveRewardRequested.Invoke(request);
+            return true;
         }
 
         internal static void PublishContextReady(GameplayContext context)

@@ -271,7 +271,9 @@ namespace Alchemy.Gameplay
         /// <summary>Rolls the coin drop. Called once when the enemy dies.</summary>
         protected virtual void DropLoot()
         {
-            if (coinDropChance <= 0f || coinDropMax <= 0 || UnityEngine.Random.value > coinDropChance) return;
+            GameplayContext ctx = GameplayContext.Current;
+            float chance = coinDropChance + (ctx != null && ctx.Buffs != null ? ctx.Buffs.CoinDropChanceBonus : 0f);
+            if (chance <= 0f || coinDropMax <= 0 || UnityEngine.Random.value > chance) return;
 
             int count = UnityEngine.Random.Range(Mathf.Min(coinDropMin, coinDropMax), coinDropMax + 1);
             if (count > 0)

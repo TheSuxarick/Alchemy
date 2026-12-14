@@ -72,6 +72,16 @@ namespace Alchemy.Gameplay
             CoinsChanged?.Invoke(Coins);
         }
 
+        /// <summary>Spends coins if the player has enough. Returns false (and spends nothing) otherwise.</summary>
+        public bool TrySpendCoins(int amount)
+        {
+            if (amount <= 0) return true;
+            if (Coins < amount) return false;
+            Coins -= amount;
+            CoinsChanged?.Invoke(Coins);
+            return true;
+        }
+
         /// <summary>Removes up to <paramref name="amount"/> from a slot. Returns false if the slot is empty.</summary>
         public bool TryRemove(int index, int amount = 1)
         {
