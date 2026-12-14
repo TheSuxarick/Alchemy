@@ -24,6 +24,7 @@ namespace Alchemy.Gameplay
         public PoolService Pool { get; private set; }
         public PlayerInventory Inventory { get; private set; }
         public PlayerBuffs Buffs { get; private set; }
+        public SaveGameService Saves { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -131,6 +132,9 @@ namespace Alchemy.Gameplay
             Buffs = new PlayerBuffs();
             if (SpellController != null) SpellController.Buffs = Buffs;
             Buffs.BuffApplied += OnBuffApplied;
+
+            Saves = gameObject.AddComponent<SaveGameService>();
+            Saves.Initialize(this);
 
             GameplayEvents.PublishContextReady(this);
         }

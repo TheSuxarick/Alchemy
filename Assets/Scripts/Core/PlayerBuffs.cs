@@ -30,6 +30,7 @@ namespace Alchemy.Core
         private float _allSpellsCostMultiplier = 1f;
         private float _heatCoolingBonus;
         private float _switchCostMultiplier = 1f;
+        private readonly List<SavedBuff> _history = new List<SavedBuff>();
 
         public float MaxManaBonus { get; private set; }
         public float MaxHealthBonus { get; private set; }
@@ -37,6 +38,9 @@ namespace Alchemy.Core
         public float HeatCoolingMultiplier => 1f + _heatCoolingBonus;
         public float SwitchCostMultiplier => _switchCostMultiplier;
         public int AppliedCount { get; private set; }
+
+        /// <summary>Every buff applied this run, in order, so a save can replay them.</summary>
+        public IReadOnlyList<SavedBuff> History => _history;
 
         /// <summary>Raised after a buff is applied: (effect, amount, spellId).</summary>
         public event Action<BuffEffect, float, string> BuffApplied;
@@ -66,6 +70,7 @@ namespace Alchemy.Core
             }
 
             AppliedCount++;
+            _history.Add(new SavedBuff { effect = effect, amount = amount, spellId = spellId ?? "" });
             BuffApplied?.Invoke(effect, amount, spellId);
         }
 

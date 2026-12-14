@@ -72,7 +72,9 @@ namespace Alchemy.Gameplay
             bossGladeCenter = gladeCenter;
 
             ResolveDependencies();
-            StartWave(1, absorbPrePlacedSceneEnemies: true);
+            GameplayContext ctx = GameplayContext.Current;
+            int firstWave = ctx != null && ctx.Saves != null ? ctx.Saves.ResumeWave : 1;
+            StartWave(firstWave, absorbPrePlacedSceneEnemies: true);
         }
 
         public void RegisterSpawnedEnemy(Enemy2D enemy)
@@ -267,6 +269,7 @@ namespace Alchemy.Gameplay
                 ctx != null ? ctx.Buffs : null,
                 ctx != null ? ctx.Inventory : null,
                 OnWaveRewardClosed));
+            if (!_awaitingReward) Autosave();
 
             StateChanged?.Invoke();
         }
@@ -275,7 +278,14 @@ namespace Alchemy.Gameplay
         {
             _awaitingReward = false;
             _intermissionTimer = Mathf.Min(_intermissionTimer, 1.2f);
+            Autosave();
             StateChanged?.Invoke();
+        }
+
+        private void Autosave()
+        {
+            GameplayContext ctx = GameplayContext.Current;
+            if (ctx != null && ctx.Saves != null) ctx.Saves.SaveAfterWave(CurrentWave);
         }
 
         private Vector3 PickBossSpawnPosition(Vector3 playerPos)
