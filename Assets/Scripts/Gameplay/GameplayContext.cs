@@ -126,20 +126,8 @@ namespace Alchemy.Gameplay
             }
 
             Inventory = new PlayerInventory();
-            SeedPlaceholderItems();
 
             GameplayEvents.PublishContextReady(this);
-        }
-
-        // Placeholder until pickups/drops exist: fill the hotbar so it is visible and testable.
-        private void SeedPlaceholderItems()
-        {
-            ItemData[] items = Resources.LoadAll<ItemData>("Items");
-            int[] counts = { 3, 5, 2, 4, 7 };
-            for (int i = 0; i < items.Length && i < Inventory.SlotCount && i < counts.Length; i++)
-            {
-                Inventory.Add(items[i], counts[i]);
-            }
         }
     }
 }
