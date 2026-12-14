@@ -36,6 +36,8 @@ namespace Alchemy.Gameplay
         [Range(0f, 1f)] public float coinDropChance = 0.35f;
         [Min(0)] public int coinDropMin = 1;
         [Min(0)] public int coinDropMax = 1;
+        [Tooltip("Mana the player regains when this enemy dies.")]
+        [Min(0f)] public float manaOnKill = 4f;
 
         public event Action<Enemy2D> Defeated;
 
@@ -255,6 +257,7 @@ namespace Alchemy.Gameplay
             }
 
             DropLoot();
+            RefundMana();
             OnBeforeDespawnOnDeath();
 
             Action<Enemy2D> callback = Defeated;
@@ -277,6 +280,16 @@ namespace Alchemy.Gameplay
             position.x = Mathf.Clamp(position.x, -half, half);
             position.y = Mathf.Clamp(position.y, -half, half);
             return position;
+        }
+
+        private void RefundMana()
+        {
+            if (manaOnKill <= 0f) return;
+            GameplayContext ctx = GameplayContext.Current;
+            if (ctx != null && ctx.SpellController != null)
+            {
+                ctx.SpellController.RestoreMana(manaOnKill);
+            }
         }
 
         /// <summary>Rolls the coin drop. Called once when the enemy dies.</summary>

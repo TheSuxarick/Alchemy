@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Lightning
   description: Custom alchemy spell.
   spellColor: {r: 1, g: 0.9, b: 0.25, a: 1}
-  drawManaCost: 14
-  shootManaCost: 26
+  shootManaCost: 18
+  shotCooldown: 0.35
   pinnedToOverlay: 1
   attributes: 16
   knockbackForce: 5.5

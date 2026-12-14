@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Air
   description: Outward spiral (@) glyph.
   spellColor: {r: 0.75, g: 0.95, b: 1, a: 1}
-  drawManaCost: 6
-  shootManaCost: 10
+  shootManaCost: 7
+  shotCooldown: 0.35
   pinnedToOverlay: 1
   attributes: 2
   knockbackForce: 30

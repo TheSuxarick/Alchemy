@@ -44,11 +44,13 @@ namespace Alchemy.SpellDrawing
         public Texture2D heartSheet;
 
         [Header("Mana")]
-        [Min(1f)] public float maxMana = 100f;
+        [Min(1f)] public float maxMana = 120f;
         [Tooltip("Mana restored per second once the regen delay has passed.")]
-        [Min(0f)] public float manaRegenPerSecond = 6f;
+        [Min(0f)] public float manaRegenPerSecond = 14f;
         [Tooltip("Seconds after spending mana before regeneration resumes.")]
-        [Min(0f)] public float manaRegenDelay = 1.2f;
+        [Min(0f)] public float manaRegenDelay = 0.6f;
+        [Tooltip("Fraction of max mana restored when a wave is cleared.")]
+        [Range(0f, 1f)] public float manaRefillOnWaveClear = 0.5f;
 
         [Header("Variety (repetition cost)")]
         [Tooltip("Heat added to a spell by each shot of it.")]
@@ -212,6 +214,20 @@ namespace Alchemy.SpellDrawing
             _lastManaSpendTime = Time.time;
             ReportMana(force: true);
             return true;
+        }
+
+        /// <summary>Adds mana immediately (kill refunds, wave-clear refill), capped at the effective maximum.</summary>
+        public void RestoreMana(float amount)
+        {
+            if (amount <= 0f) return;
+            currentMana = Mathf.Min(EffectiveMaxMana, currentMana + amount);
+            ReportMana(force: false);
+        }
+
+        /// <summary>Restores the configured fraction of max mana after a wave is cleared.</summary>
+        public void RefillManaForWaveClear()
+        {
+            RestoreMana(EffectiveMaxMana * manaRefillOnWaveClear);
         }
 
         private void TickManaRegen()

@@ -16,8 +16,8 @@ MonoBehaviour:
   displayName: Fire
   description: Triangle (^) flame glyph.
   spellColor: {r: 1, g: 0.35, b: 0.15, a: 1}
-  drawManaCost: 12
-  shootManaCost: 22
+  shootManaCost: 15
+  shotCooldown: 0.35
   pinnedToOverlay: 1
   attributes: 1
   knockbackForce: 4.5

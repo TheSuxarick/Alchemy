@@ -258,6 +258,10 @@ namespace Alchemy.Gameplay
 
             // Offer a blessing; the next wave waits until the reward screen is closed.
             GameplayContext ctx = GameplayContext.Current;
+            if (ctx != null && ctx.SpellController != null)
+            {
+                ctx.SpellController.RefillManaForWaveClear();
+            }
             _awaitingReward = GameplayEvents.PublishWaveReward(new WaveRewardRequest(
                 CurrentWave,
                 ctx != null ? ctx.Buffs : null,
