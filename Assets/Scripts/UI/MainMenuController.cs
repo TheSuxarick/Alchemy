@@ -9,16 +9,16 @@ namespace Alchemy.UI
     public class MainMenuController : MonoBehaviour
     {
         [SerializeField] private string playScene = "SampleScene";
-        [Tooltip("Leave empty until a practice scene exists.")]
-        [SerializeField] private string spellPracticeScene = "";
         [Tooltip("Fallback only: Options opens the SettingsController in this scene when there is one.")]
         [SerializeField] private string optionsScene = "";
 
         private SettingsController _settings;
+        private SaveBookController _saves;
 
         private void Awake()
         {
             _settings = FindAnyObjectByType<SettingsController>();
+            _saves = FindAnyObjectByType<SaveBookController>();
         }
 
         private void Start()
@@ -26,16 +26,25 @@ namespace Alchemy.UI
             InputReader.Instance.SetUIMode();
         }
 
+        /// <summary>New run in the first blank save page; with every page written, opens the save book to pick one.</summary>
         public void Play()
         {
             AudioManager.Instance.PlayUi("ui_click");
-            Load(playScene);
+            if (_saves == null) _saves = FindAnyObjectByType<SaveBookController>();
+            if (_saves == null)
+            {
+                Load(playScene);
+                return;
+            }
+            if (!_saves.TryStartNewGameInEmptySlot()) _saves.Open();
         }
 
-        public void SpellPractice()
+        /// <summary>Opens the save book on the most recent page.</summary>
+        public void Continue()
         {
             AudioManager.Instance.PlayUi("ui_click");
-            Load(spellPracticeScene);
+            if (_saves == null) _saves = FindAnyObjectByType<SaveBookController>();
+            if (_saves != null) _saves.Open();
         }
 
         public void Options()
