@@ -4,14 +4,25 @@ using UnityEngine;
 
 namespace Alchemy.Gameplay
 {
-    /// <summary>
-    /// Pooled golden coin dropped by enemies. Pops out in a small arc, lands, bobs and spins (Sprout Lands emoji-sheet coin),
-    /// gets magnetised toward the player and adds to <see cref="PlayerInventory.Coins"/> on pickup.
-    /// </summary>
-    public sealed class CoinPickup2D : MonoBehaviour, IPoolable
+    public enum LootKind
     {
-        private const string PoolKey = "CoinPickup2D";
+        Coin,
+        ManaOrb
+    }
+
+    /// <summary>
+    /// Pooled loot dropped by enemies. Pops out in a small arc, lands, bobs, gets magnetised toward the player
+    /// and is collected on contact. Coins (Sprout Lands pixel coin) spin and add to <see cref="PlayerInventory.Coins"/>;
+    /// mana orbs (Raven Fantasy blue orb) pulse and restore mana.
+    /// </summary>
+    public sealed class LootPickup2D : MonoBehaviour, IPoolable
+    {
+        /// <summary>Mana restored by one orb.</summary>
+        public const float ManaOrbValue = 10f;
+
+        private const string PoolKey = "LootPickup2D";
         private const string CoinItemResource = "Items/Coin";
+        private const string ManaOrbItemResource = "Items/ManaOrb";
         private const float PixelsPerUnit = 64f;
 
         private const float Gravity = 22f;
@@ -29,7 +40,10 @@ namespace Alchemy.Gameplay
         private static ItemData _coinItem;
         private static bool _coinItemSearched;
         private static Sprite _coinSprite;
+        private static ItemData _manaOrbItem;
+        private static Sprite _manaOrbSprite;
 
+        private LootKind _kind;
         private Transform _visual;
         private SpriteRenderer _visualSr;
         private Transform _shadow;
@@ -65,42 +79,56 @@ namespace Alchemy.Gameplay
             _coinItem = null;
             _coinItemSearched = false;
             _coinSprite = null;
+            _manaOrbItem = null;
+            _manaOrbSprite = null;
         }
 
-        /// <summary>Spawns <paramref name="count"/> coins that pop out of <paramref name="origin"/>.</summary>
-        public static void SpawnBurst(Vector3 origin, int count)
+        /// <summary>Spawns <paramref name="count"/> pickups of a kind that pop out of <paramref name="origin"/>.</summary>
+        public static void SpawnBurst(Vector3 origin, int count, LootKind kind = LootKind.Coin)
         {
             PoolService pool = PoolService.Instance;
-            Sprite sprite = GetCoinSprite();
+            Sprite sprite = GetSprite(kind);
             if (pool == null || sprite == null) return;
 
             for (int i = 0; i < count; i++)
             {
-                CoinPickup2D coin = pool.SpawnFactory(PoolKey, CreateInstance, origin, Quaternion.identity);
-                if (coin == null) continue;
-                coin.Launch(origin, sprite);
+                LootPickup2D loot = pool.SpawnFactory(PoolKey, CreateInstance, origin, Quaternion.identity);
+                if (loot == null) continue;
+                loot.Launch(origin, sprite, kind);
             }
         }
 
-        private static Sprite GetCoinSprite()
+        private static Sprite GetSprite(LootKind kind)
         {
-            if (_coinSprite != null) return _coinSprite;
+            if (kind == LootKind.ManaOrb)
+            {
+                if (_manaOrbSprite != null) return _manaOrbSprite;
+                if (_manaOrbItem == null) _manaOrbItem = Resources.Load<ItemData>(ManaOrbItemResource);
+                _manaOrbSprite = BuildSprite(_manaOrbItem, "ManaOrbSprite");
+                return _manaOrbSprite;
+            }
 
-            ItemData item = CoinItem;
+            if (_coinSprite != null) return _coinSprite;
+            _coinSprite = BuildSprite(CoinItem, "CoinSprite");
+            return _coinSprite;
+        }
+
+        private static Sprite BuildSprite(ItemData item, string spriteName)
+        {
             if (item == null || !item.HasIcon) return null;
 
             Texture2D tex = item.iconSheet;
             RectInt r = item.iconRect;
             var rect = new Rect(r.x, tex.height - r.y - r.height, r.width, r.height);
-            _coinSprite = Sprite.Create(tex, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit);
-            _coinSprite.name = "CoinSprite";
-            return _coinSprite;
+            Sprite sprite = Sprite.Create(tex, rect, new Vector2(0.5f, 0.5f), PixelsPerUnit);
+            sprite.name = spriteName;
+            return sprite;
         }
 
-        private static CoinPickup2D CreateInstance()
+        private static LootPickup2D CreateInstance()
         {
             var go = new GameObject("CoinPickup");
-            var coin = go.AddComponent<CoinPickup2D>();
+            var coin = go.AddComponent<LootPickup2D>();
 
             var shadowGo = new GameObject("Shadow");
             shadowGo.transform.SetParent(go.transform, false);
@@ -120,8 +148,9 @@ namespace Alchemy.Gameplay
             return coin;
         }
 
-        private void Launch(Vector3 origin, Sprite sprite)
+        private void Launch(Vector3 origin, Sprite sprite, LootKind kind)
         {
+            _kind = kind;
             _visualSr.sprite = sprite;
             _visualSr.enabled = true;
 
@@ -218,18 +247,32 @@ namespace Alchemy.Gameplay
         private void Collect()
         {
             GameplayContext ctx = GameplayContext.Current;
-            if (ctx != null && ctx.Inventory != null)
-            {
-                ctx.Inventory.AddCoins(1);
-            }
-
             PvfxVfxLibrary lib = PvfxVfxLibrary.Instance;
-            if (lib != null && lib.coinPickup != null && lib.coinPickup.Length > 0)
+            Sprite[] sparkle = null;
+
+            if (_kind == LootKind.ManaOrb)
             {
-                SpellImpactVfx.Spawn(transform.position + new Vector3(0f, _height, 0f), lib.coinPickup, 22f, 1.4f);
+                if (ctx != null && ctx.SpellController != null)
+                {
+                    ctx.SpellController.RestoreMana(ManaOrbValue);
+                }
+                sparkle = lib != null ? lib.manaPickup : null;
+            }
+            else
+            {
+                if (ctx != null && ctx.Inventory != null)
+                {
+                    ctx.Inventory.AddCoins(1);
+                }
+                sparkle = lib != null ? lib.coinPickup : null;
             }
 
-            AudioManager.Instance.PlaySfx("ui_click", 0.55f, 0.12f);
+            if (sparkle != null && sparkle.Length > 0)
+            {
+                SpellImpactVfx.Spawn(transform.position + new Vector3(0f, _height, 0f), sparkle, 22f, 1.4f);
+            }
+
+            AudioManager.Instance.PlaySfx("ui_click", 0.55f, _kind == LootKind.ManaOrb ? -0.15f : 0.12f);
             PoolService.ReturnOrDestroy(gameObject);
         }
 
@@ -237,10 +280,19 @@ namespace Alchemy.Gameplay
         {
             transform.position = new Vector3(_ground.x, _ground.y, 0f);
 
-            // Spin: squash the sprite horizontally like a coin turning on its edge.
-            float spin = Mathf.Max(0.18f, Mathf.Abs(Mathf.Cos(_age * SpinRate + _spinPhase)));
             _visual.localPosition = new Vector3(0f, _height + 0.1f, 0f);
-            _visual.localScale = new Vector3(spin, 1f, 1f);
+            if (_kind == LootKind.ManaOrb)
+            {
+                // Orbs breathe instead of spinning.
+                float pulse = 1f + 0.1f * Mathf.Sin(_age * 7f + _spinPhase);
+                _visual.localScale = new Vector3(pulse, pulse, 1f);
+            }
+            else
+            {
+                // Spin: squash the sprite horizontally like a coin turning on its edge.
+                float spin = Mathf.Max(0.18f, Mathf.Abs(Mathf.Cos(_age * SpinRate + _spinPhase)));
+                _visual.localScale = new Vector3(spin, 1f, 1f);
+            }
 
             float shadowScale = Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(_height / 1.2f));
             _shadow.localScale = new Vector3(0.34f * shadowScale, 0.12f * shadowScale, 1f);

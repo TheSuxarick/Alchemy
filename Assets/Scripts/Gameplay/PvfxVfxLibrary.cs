@@ -36,6 +36,7 @@ namespace Alchemy.Gameplay
 
         [Header("Loot")]
         public Sprite[] coinPickup;
+        public Sprite[] manaPickup;
 
         [Header("Minotaur & Combat VFX")]
         public Sprite[] axeCleave;

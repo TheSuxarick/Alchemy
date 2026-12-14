@@ -106,7 +106,7 @@ namespace Alchemy.UI
         // Coin icon + total above the first slot.
         private void BuildCoinCounter(RectTransform root)
         {
-            ItemData coin = CoinPickup2D.CoinItem;
+            ItemData coin = LootPickup2D.CoinItem;
             float x = 0f;
 
             if (coin != null && coin.HasIcon)

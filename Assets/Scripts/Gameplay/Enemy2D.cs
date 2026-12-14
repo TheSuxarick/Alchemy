@@ -36,8 +36,12 @@ namespace Alchemy.Gameplay
         [Range(0f, 1f)] public float coinDropChance = 0.35f;
         [Min(0)] public int coinDropMin = 1;
         [Min(0)] public int coinDropMax = 1;
-        [Tooltip("Mana the player regains when this enemy dies.")]
-        [Min(0f)] public float manaOnKill = 4f;
+        [Tooltip("Mana the player regains instantly when this enemy dies (small baseline; orbs give the rest).")]
+        [Min(0f)] public float manaOnKill = 2f;
+        [Tooltip("Chance (0-1) that this enemy drops mana orbs when it dies.")]
+        [Range(0f, 1f)] public float manaOrbDropChance = 0.35f;
+        [Min(0)] public int manaOrbMin = 1;
+        [Min(0)] public int manaOrbMax = 1;
 
         public event Action<Enemy2D> Defeated;
 
@@ -297,12 +301,22 @@ namespace Alchemy.Gameplay
         {
             GameplayContext ctx = GameplayContext.Current;
             float chance = coinDropChance + (ctx != null && ctx.Buffs != null ? ctx.Buffs.CoinDropChanceBonus : 0f);
-            if (chance <= 0f || coinDropMax <= 0 || UnityEngine.Random.value > chance) return;
-
-            int count = UnityEngine.Random.Range(Mathf.Min(coinDropMin, coinDropMax), coinDropMax + 1);
-            if (count > 0)
+            if (chance > 0f && coinDropMax > 0 && UnityEngine.Random.value <= chance)
             {
-                CoinPickup2D.SpawnBurst(transform.position, count);
+                int coins = UnityEngine.Random.Range(Mathf.Min(coinDropMin, coinDropMax), coinDropMax + 1);
+                if (coins > 0)
+                {
+                    LootPickup2D.SpawnBurst(transform.position, coins, LootKind.Coin);
+                }
+            }
+
+            if (manaOrbDropChance > 0f && manaOrbMax > 0 && UnityEngine.Random.value <= manaOrbDropChance)
+            {
+                int orbs = UnityEngine.Random.Range(Mathf.Min(manaOrbMin, manaOrbMax), manaOrbMax + 1);
+                if (orbs > 0)
+                {
+                    LootPickup2D.SpawnBurst(transform.position, orbs, LootKind.ManaOrb);
+                }
             }
         }
     }

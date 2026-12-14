@@ -87,7 +87,10 @@ namespace Alchemy.Gameplay
             coinDropChance = 1f;
             coinDropMin = 8;
             coinDropMax = 12;
-            manaOnKill = 30f;
+            manaOnKill = 10f;
+            manaOrbDropChance = 1f;
+            manaOrbMin = 4;
+            manaOrbMax = 5;
 
             _baseCleaveDamage = cleaveDamage;
             _baseSlamDamage = slamDamage;

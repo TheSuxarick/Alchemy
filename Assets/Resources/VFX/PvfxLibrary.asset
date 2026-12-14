@@ -108,6 +108,27 @@ MonoBehaviour:
   - {fileID: 2029244521, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
   - {fileID: -580496328, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
   - {fileID: -1475801189, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  manaPickup:
+  - {fileID: 2110238187, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 1293788725, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 19235804, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -2139700670, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -1253849761, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -1357109944, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 1133511501, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 2088064410, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -573284885, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 783973892, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -1027612846, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -269279554, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 2143563252, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 653400573, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -1110581314, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 1436331868, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 1529025460, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -1908455520, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: 2093020795, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
+  - {fileID: -161157408, guid: 4823cf60db5ff2c4f9f361b9115541a6, type: 3}
   axeCleave:
   - {fileID: 1974185529, guid: 104f46dcc70737848a7cec06f09b8834, type: 3}
   - {fileID: -1315372289, guid: 104f46dcc70737848a7cec06f09b8834, type: 3}
