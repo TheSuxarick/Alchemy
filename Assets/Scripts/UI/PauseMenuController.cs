@@ -243,7 +243,7 @@ namespace Alchemy.UI
             if (loadedInfo != null)
             {
                 loadedInfo.text = loaded
-                    ? $"{shots} shots · {spell.shootManaCost:0} mana each ·{_spells.activeBoostMultiplier:0.0}x boost"
+                    ? $"{shots} shots · {_spells.CurrentShootCost(spell):0} mana next ·{_spells.activeBoostMultiplier:0.0}x boost"
                     : "Draw a rune to load";
             }
 

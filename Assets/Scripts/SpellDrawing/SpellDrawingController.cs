@@ -50,6 +50,18 @@ namespace Alchemy.SpellDrawing
         [Tooltip("Seconds after spending mana before regeneration resumes.")]
         [Min(0f)] public float manaRegenDelay = 1.2f;
 
+        [Header("Variety (repetition cost)")]
+        [Tooltip("Heat added to a spell by each shot of it.")]
+        [Min(0f)] public float heatPerShot = 1f;
+        [Tooltip("Heat every spell loses per second while not being shot.")]
+        [Min(0f)] public float heatCoolPerSecond = 1f;
+        [Tooltip("Each point of heat raises that spell's shot cost by this fraction of its base cost.")]
+        [Min(0f)] public float costPerHeat = 0.15f;
+        [Tooltip("Upper limit of the repetition cost multiplier.")]
+        [Min(1f)] public float maxCostMultiplier = 2.5f;
+        [Tooltip("Cost multiplier for the first shot after switching to a different spell.")]
+        [Range(0.1f, 1f)] public float freshSwitchCostMultiplier = 0.5f;
+
         [Header("Active Wand State (Read-Only Preview)")]
         public SpellData activeSpell;
         public float currentMana = 100f;
@@ -95,10 +107,58 @@ namespace Alchemy.SpellDrawing
         /// <summary>True once a rune has been drawn and a spell is loaded into the wand.</summary>
         public bool HasLoadedSpell => activeSpell != null;
         /// <summary>True when a spell is loaded and the player has enough mana for one shot.</summary>
-        public bool CanShootActiveSpell => activeSpell != null && currentMana >= activeSpell.shootManaCost;
-        public int ShotsAvailable => activeSpell == null || activeSpell.shootManaCost <= 0f
-            ? 0
-            : Mathf.FloorToInt(currentMana / activeSpell.shootManaCost + 0.0001f);
+        public bool CanShootActiveSpell => activeSpell != null && currentMana + 0.0001f >= CurrentShootCost(activeSpell);
+
+        /// <summary>Shots the current mana pays for at the spell's present repeat cost (ignores the one-off switch discount).</summary>
+        public int ShotsAvailable
+        {
+            get
+            {
+                if (activeSpell == null) return 0;
+                float steady = activeSpell.shootManaCost * RepeatCostMultiplier(activeSpell);
+                return steady <= 0f ? 0 : Mathf.FloorToInt(currentMana / steady + 0.0001f);
+            }
+        }
+
+        // Variety: shooting the same spell again and again heats it up and raises its cost.
+        // Heat is tracked per spell and cools over time, so rotating spells keeps every cost low.
+        private readonly Dictionary<SpellData, (float heat, float time)> _heat = new Dictionary<SpellData, (float, float)>();
+        private SpellData _lastShotSpell;
+        private int _lastHeatStep = -1;
+
+        /// <summary>Current heat of a spell (0 = fresh), cooled lazily from its last shot.</summary>
+        public float GetHeat(SpellData spell)
+        {
+            if (spell == null || !_heat.TryGetValue(spell, out var entry)) return 0f;
+            return Mathf.Max(0f, entry.heat - heatCoolPerSecond * (Time.time - entry.time));
+        }
+
+        /// <summary>Cost multiplier from repetition alone: 1 when fresh, rising with heat up to the cap.</summary>
+        public float RepeatCostMultiplier(SpellData spell)
+        {
+            return Mathf.Min(maxCostMultiplier, 1f + costPerHeat * GetHeat(spell));
+        }
+
+        /// <summary>True when shooting this spell now would be the first shot after switching from another one.</summary>
+        public bool IsFreshSwitch(SpellData spell) => spell != null && spell != _lastShotSpell;
+
+        /// <summary>Exact mana the next shot of this spell costs, including heat and the switch discount.</summary>
+        public float CurrentShootCost(SpellData spell)
+        {
+            if (spell == null) return 0f;
+            float cost = spell.shootManaCost * RepeatCostMultiplier(spell);
+            if (IsFreshSwitch(spell)) cost *= freshSwitchCostMultiplier;
+            return cost;
+        }
+
+        private void TickHeatReport()
+        {
+            if (activeSpell == null) return;
+            int step = Mathf.RoundToInt(GetHeat(activeSpell) * 4f);
+            if (step == _lastHeatStep) return;
+            _lastHeatStep = step;
+            WandStateChanged?.Invoke();
+        }
         public event Action<string, Color, float> FeedbackRequested;
 
         private void Awake()
@@ -212,7 +272,6 @@ namespace Alchemy.SpellDrawing
             spell.spellId = id;
             spell.displayName = title;
             spell.spellColor = color;
-            spell.drawManaCost = 10f;
             spell.shootManaCost = 15f;
             spell.pinnedToOverlay = true;
             spell.SetSingleIdealTemplate(GlyphRecognizer.GenerateDefaultTemplate(id), "Default Ideal");
@@ -224,6 +283,7 @@ namespace Alchemy.SpellDrawing
             if (!TimeScaleService.IsMenuPaused)
             {
                 TickManaRegen();
+                TickHeatReport();
             }
 
             if (TimeScaleService.IsMenuPaused || _input == null || _input.IsUIMode)
@@ -398,22 +458,14 @@ namespace Alchemy.SpellDrawing
 
             if (_finalMatchBuffer.isRecognized && _finalMatchBuffer.bestSpell != null)
             {
-                SpellData recognized = _finalMatchBuffer.bestSpell;
-                if (!TrySpendMana(recognized.drawManaCost))
-                {
-                    EmitFeedback($"Not enough mana! ({Mathf.CeilToInt(recognized.drawManaCost)})", new Color(0.45f, 0.6f, 1f), 1.0f);
-                    AudioManager.Instance.PlaySfx("rune_fizzle", 0.75f, 0.05f);
-                    return;
-                }
-
-                activeSpell = recognized;
+                activeSpell = _finalMatchBuffer.bestSpell;
                 activeBoostMultiplier = _finalMatchBuffer.boostMultiplier;
                 lastPrecisionPercent = _finalMatchBuffer.precisionPercent;
                 lastDrawDuration = _finalMatchBuffer.drawDurationSeconds;
 
                 WandStateChanged?.Invoke();
                 EmitFeedback(
-                    $"{activeSpell.displayName} ready ({_finalMatchBuffer.boostMultiplier:F1}x) -{Mathf.CeilToInt(activeSpell.drawManaCost)} mana",
+                    $"{activeSpell.displayName} ready ({_finalMatchBuffer.boostMultiplier:F1}x)",
                     activeSpell.spellColor,
                     1.25f);
                 AudioManager.Instance.PlaySfx("rune_success", 0.85f, 0.03f);
@@ -456,14 +508,18 @@ namespace Alchemy.SpellDrawing
                 return;
             }
 
-            if (!TrySpendMana(activeSpell.shootManaCost))
+            float cost = CurrentShootCost(activeSpell);
+            if (!TrySpendMana(cost))
             {
-                EmitFeedback($"Not enough mana! ({Mathf.CeilToInt(activeSpell.shootManaCost)})", new Color(0.45f, 0.6f, 1f), 1.0f);
+                EmitFeedback($"Not enough mana! ({Mathf.CeilToInt(cost)})", new Color(0.45f, 0.6f, 1f), 1.0f);
                 AudioManager.Instance.PlaySfx("wand_empty", 0.7f, 0.05f);
                 return;
             }
 
             _nextShotTime = Time.time + activeSpell.shotCooldown;
+            _heat[activeSpell] = (GetHeat(activeSpell) + heatPerShot, Time.time);
+            _lastShotSpell = activeSpell;
+            WandStateChanged?.Invoke();
 
             if (activeSpell.castClip != null)
             {

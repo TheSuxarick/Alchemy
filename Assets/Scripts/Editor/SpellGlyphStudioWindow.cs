@@ -107,7 +107,6 @@ namespace Alchemy.Editor
             spell.displayName = displayName;
             spell.spellColor = color;
             spell.description = desc;
-            spell.drawManaCost = 10f;
             spell.shootManaCost = 15f;
             spell.pinnedToOverlay = true;
 
@@ -232,8 +231,7 @@ namespace Alchemy.Editor
 
                 GUILayout.Space(6);
                 EditorGUILayout.LabelField("Stats & Animation", EditorStyles.boldLabel);
-                _selectedSpell.drawManaCost = EditorGUILayout.Slider("Draw Mana Cost", _selectedSpell.drawManaCost, 0f, 100f);
-                _selectedSpell.shootManaCost = EditorGUILayout.Slider("Shoot Mana Cost", _selectedSpell.shootManaCost, 0f, 100f);
+                _selectedSpell.shootManaCost = EditorGUILayout.Slider("Base Shoot Mana Cost",_selectedSpell.shootManaCost, 0f, 100f);
                 _selectedSpell.shotCooldown = EditorGUILayout.Slider("Shot Cooldown (s)", _selectedSpell.shotCooldown, 0f, 3f);
                 _selectedSpell.projectileSpeed = EditorGUILayout.Slider("Speed", _selectedSpell.projectileSpeed, 3f, 35f);
                 _selectedSpell.projectileScale = EditorGUILayout.Slider("Size", _selectedSpell.projectileScale, 0.25f, 3.0f);

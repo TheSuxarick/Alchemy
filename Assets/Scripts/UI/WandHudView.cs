@@ -35,6 +35,8 @@ namespace Alchemy.UI
         private static readonly Color LiquidMidColor = new Color32(0x6A, 0x95, 0xF2, 255);
         private static readonly Color LiquidSurfaceColor = new Color32(0xA9, 0xC6, 0xFF, 255);
 
+        private static readonly Color HeatPillColor = new Color32(0xE8, 0x4A, 0x3A, 255);
+
         private static Sprite _globeOuterSprite;
         private static Sprite _globeRingSprite;
         private static Sprite _globeInnerSprite;
@@ -53,6 +55,7 @@ namespace Alchemy.UI
         private Image _orbOuterRing;
         private RectTransform _liquidRect;
         private RectTransform _costLine;
+        private Image _pillBorder;
         private TextMeshProUGUI _chargeCountLabel;
         private GameObject _pillRoot;
         private RectTransform _pillRect;
@@ -235,6 +238,7 @@ namespace Alchemy.UI
 
             // Top Active Element Pill Tag
             Image pillBorder = UiBuilderUtility.CreatePanel("ActiveSpellPill", _orbRoot, new Color(1f, 1f, 1f, 0.25f));
+            _pillBorder = pillBorder;
             _pillRoot = pillBorder.gameObject;
             _pillRect = pillBorder.rectTransform;
             _pillRect.anchorMin = _pillRect.anchorMax = new Vector2(0.5f, 1f);
@@ -306,11 +310,12 @@ namespace Alchemy.UI
             // Tick marking the shoot cost: liquid above the line = the next shot is affordable.
             if (_costLine != null)
             {
-                bool showLine = hasSpell && activeSpell.shootManaCost > 0f;
+                float nextCost = hasSpell ? _spells.CurrentShootCost(activeSpell) : 0f;
+                bool showLine = hasSpell && nextCost > 0f;
                 _costLine.gameObject.SetActive(showLine);
                 if (showLine)
                 {
-                    int costRow = Mathf.Clamp(Mathf.RoundToInt(activeSpell.shootManaCost / maxMana * GlobeInnerRows), 1, GlobeInnerRows);
+                    int costRow = Mathf.Clamp(Mathf.RoundToInt(nextCost / maxMana * GlobeInnerRows), 1, GlobeInnerRows);
                     float y = (GlobeBottomRows + costRow) / (float)GlobePx;
                     _costLine.anchorMin = new Vector2(0f, y);
                     _costLine.anchorMax = new Vector2(1f, y);
@@ -327,7 +332,19 @@ namespace Alchemy.UI
 
             if (hasSpell)
             {
+                // Variety feedback on the pill: "-50%" right after switching, "xN.N" while the spell is heated.
+                float repeatMult = _spells.RepeatCostMultiplier(activeSpell);
+                float heatFactor = Mathf.InverseLerp(1f, Mathf.Max(1.01f, _spells.maxCostMultiplier), repeatMult);
                 string tag = activeSpell.displayName.ToUpperInvariant();
+                if (_spells.IsFreshSwitch(activeSpell))
+                {
+                    tag += $" -{Mathf.RoundToInt((1f - _spells.freshSwitchCostMultiplier) * 100f)}%";
+                }
+                else if (repeatMult > 1.05f)
+                {
+                    tag += $" x{repeatMult:0.0}";
+                }
+                _pillBorder.color = Color.Lerp(new Color(1f, 1f, 1f, 0.25f), HeatPillColor, heatFactor);
                 float pillW = Mathf.Max(OrbSize + 8f, tag.Length * 9.5f + 18f);
                 _pillRect.sizeDelta = new Vector2(pillW, 22f);
                 _pillLabel.text = tag;

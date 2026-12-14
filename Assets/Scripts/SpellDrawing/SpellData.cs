@@ -72,10 +72,7 @@ namespace Alchemy.SpellDrawing
         public Color spellColor = new Color(1f, 0.35f, 0.15f, 1f);
 
         [Header("Wand & Casting")]
-        [Tooltip("Mana spent once to create (draw) this spell and load it into the wand. Should be lower than Shoot Mana Cost.")]
-        [Min(0f)]
-        public float drawManaCost = 10f;
-        [Tooltip("Mana spent on every shot of this spell. Cheaper spells let the player keep firing longer.")]
+        [Tooltip("Base mana per shot (drawing a spell is free). Rises when the spell is repeated, halves on the first shot after switching spells.")]
         [Min(0f)]
         public float shootManaCost = 15f;
         [Tooltip("Minimum seconds between two shots of this spell.")]
