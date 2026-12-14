@@ -271,7 +271,7 @@ namespace Alchemy.Gameplay
         private void FixedUpdate()
         {
             if (IsDeadOrDespawned) return;
-            Rb.MovePosition(Rb.position + (_moveVel + KnockbackVel) * Time.fixedDeltaTime);
+            Rb.MovePosition(ClampToMap(Rb.position + (_moveVel + KnockbackVel) * Time.fixedDeltaTime));
         }
 
         public override void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier)

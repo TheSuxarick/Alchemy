@@ -268,6 +268,17 @@ namespace Alchemy.Gameplay
         {
         }
 
+        private const float FallbackMapHalfExtent = 22.5f;
+
+        /// <summary>Keeps a movement target inside the playable map, using the same limit as the player.</summary>
+        protected Vector2 ClampToMap(Vector2 position)
+        {
+            float half = PlayerCtrl != null ? PlayerCtrl.mapBoundsHalfExtent : FallbackMapHalfExtent;
+            position.x = Mathf.Clamp(position.x, -half, half);
+            position.y = Mathf.Clamp(position.y, -half, half);
+            return position;
+        }
+
         /// <summary>Rolls the coin drop. Called once when the enemy dies.</summary>
         protected virtual void DropLoot()
         {

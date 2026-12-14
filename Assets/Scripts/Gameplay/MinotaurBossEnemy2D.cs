@@ -564,7 +564,7 @@ namespace Alchemy.Gameplay
         {
             if (IsDeadOrDespawned) return;
 
-            Rb.MovePosition(Rb.position + (_moveVel + KnockbackVel) * Time.fixedDeltaTime);
+            Rb.MovePosition(ClampToMap(Rb.position + (_moveVel + KnockbackVel) * Time.fixedDeltaTime));
 
             if (PlayerCtrl != null && _contactCooldown <= 0f)
             {

@@ -157,7 +157,7 @@ namespace Alchemy.Gameplay
                 transform.localScale = Vector3.Lerp(transform.localScale, Vector3.one, fdt * 10f);
             }
 
-            Rb.MovePosition(Rb.position + (moveVel + KnockbackVel) * fdt);
+            Rb.MovePosition(ClampToMap(Rb.position + (moveVel + KnockbackVel) * fdt));
         }
 
         public override void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier)
