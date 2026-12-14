@@ -19,6 +19,7 @@ namespace Alchemy.UI
         private const float SlotSpacing = 6f;
         private const float BottomMargin = 12f;
         private const float GapFromGlobe = 12f;
+        private const float CoinIconSize = 32f;
 
         private static readonly Color CountColor = new Color32(0x4A, 0x2E, 0x22, 255);
         private static readonly Color FallbackSlot = new Color(0.91f, 0.81f, 0.65f, 1f);
@@ -29,6 +30,7 @@ namespace Alchemy.UI
         private Image[] _slotFrames;
         private RawImage[] _icons;
         private TextMeshProUGUI[] _counts;
+        private TextMeshProUGUI _coinLabel;
 
         public void Initialize(RectTransform parent, PlayerInventory inventory)
         {
@@ -38,7 +40,9 @@ namespace Alchemy.UI
             BuildHierarchy(parent);
             _inventory.Changed += Refresh;
             _inventory.SelectionChanged += OnSelectionChanged;
+            _inventory.CoinsChanged += OnCoinsChanged;
             Refresh();
+            OnCoinsChanged(_inventory.Coins);
         }
 
         private void OnDestroy()
@@ -46,6 +50,12 @@ namespace Alchemy.UI
             if (_inventory == null) return;
             _inventory.Changed -= Refresh;
             _inventory.SelectionChanged -= OnSelectionChanged;
+            _inventory.CoinsChanged -= OnCoinsChanged;
+        }
+
+        private void OnCoinsChanged(int coins)
+        {
+            if (_coinLabel != null) _coinLabel.text = coins.ToString();
         }
 
         private void OnSelectionChanged(int index)
@@ -89,6 +99,33 @@ namespace Alchemy.UI
                 UiBuilderUtility.StretchFull(labelRt, 4f);
                 _counts[i] = label;
             }
+
+            BuildCoinCounter(root);
+        }
+
+        // Coin icon + total above the first slot.
+        private void BuildCoinCounter(RectTransform root)
+        {
+            ItemData coin = CoinPickup2D.CoinItem;
+            float x = 0f;
+
+            if (coin != null && coin.HasIcon)
+            {
+                RawImage icon = UiBuilderUtility.CreateRawImage("CoinIcon", root, coin.iconSheet, coin.IconUv);
+                RectTransform iconRt = icon.rectTransform;
+                iconRt.anchorMin = iconRt.anchorMax = new Vector2(0f, 1f);
+                iconRt.pivot = new Vector2(0f, 0f);
+                iconRt.anchoredPosition = new Vector2(0f, 4f);
+                iconRt.sizeDelta = new Vector2(CoinIconSize, CoinIconSize);
+                x = CoinIconSize + 4f;
+            }
+
+            _coinLabel = UiBuilderUtility.CreateLabel("CoinCount", root, "0", 24f, Color.white, TextAlignmentOptions.MidlineLeft);
+            RectTransform labelRt = _coinLabel.rectTransform;
+            labelRt.anchorMin = labelRt.anchorMax = new Vector2(0f, 1f);
+            labelRt.pivot = new Vector2(0f, 0f);
+            labelRt.anchoredPosition = new Vector2(x, 4f);
+            labelRt.sizeDelta = new Vector2(120f, CoinIconSize);
         }
 
         private void Refresh()

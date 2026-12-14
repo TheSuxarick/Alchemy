@@ -22,7 +22,9 @@ namespace Alchemy.Gameplay
 
         public int SlotCount => _slots.Length;
         public int SelectedIndex { get; private set; }
+        public int Coins { get; private set; }
 
+        public event Action<int> CoinsChanged;
         public event Action Changed;
         public event Action<int> SelectionChanged;
 
@@ -61,6 +63,13 @@ namespace Alchemy.Gameplay
 
             if (remaining != amount) Changed?.Invoke();
             return remaining;
+        }
+
+        public void AddCoins(int amount)
+        {
+            if (amount <= 0) return;
+            Coins += amount;
+            CoinsChanged?.Invoke(Coins);
         }
 
         /// <summary>Removes up to <paramref name="amount"/> from a slot. Returns false if the slot is empty.</summary>

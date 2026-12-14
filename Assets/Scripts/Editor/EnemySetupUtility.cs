@@ -471,6 +471,7 @@ namespace Alchemy.Editor
             lib.bossAnnounce = SlicePvfx("explosions/fire-nova", "lit", "pvfx_boss_nova_");
             lib.bossPortal = SlicePvfx("shadow/void-implosion", "lit", "pvfx_boss_portal_");
             lib.playerHeal = SlicePvfx("holy/holy-heal", "lit", "pvfx_player_heal_");
+            lib.coinPickup = SlicePvfx("ui/coin-pickup", "lit", "pvfx_coin_pickup_");
 
             lib.axeCleave = SlicePvfx("melee/axe-smear", "lit", "pvfx_axe_cleave_");
             lib.groundSlam = SlicePvfx("impacts/ground-slam", "lit", "pvfx_ground_slam_");

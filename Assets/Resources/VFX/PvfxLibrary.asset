@@ -97,6 +97,17 @@ MonoBehaviour:
   - {fileID: -860653860, guid: 8e644873ad290e64eaee712280da6713, type: 3}
   - {fileID: 723799593, guid: 8e644873ad290e64eaee712280da6713, type: 3}
   - {fileID: -1613594267, guid: 8e644873ad290e64eaee712280da6713, type: 3}
+  coinPickup:
+  - {fileID: -1980425849, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: -612045548, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: -74792268, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: 548034499, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: -648232, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: -186492691, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: 1175456703, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: 2029244521, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: -580496328, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
+  - {fileID: -1475801189, guid: 65cac547a61977e4da4db4a8090a91a1, type: 3}
   axeCleave:
   - {fileID: 1974185529, guid: 104f46dcc70737848a7cec06f09b8834, type: 3}
   - {fileID: -1315372289, guid: 104f46dcc70737848a7cec06f09b8834, type: 3}

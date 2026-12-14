@@ -31,6 +31,12 @@ namespace Alchemy.Gameplay
         protected Color BaseSpriteColor = Color.white;
         protected bool IsDeadOrDespawned;
 
+        [Header("Loot")]
+        [Tooltip("Chance (0-1) that this enemy drops coins when it dies.")]
+        [Range(0f, 1f)] public float coinDropChance = 0.35f;
+        [Min(0)] public int coinDropMin = 1;
+        [Min(0)] public int coinDropMax = 1;
+
         public event Action<Enemy2D> Defeated;
 
         protected virtual float BurnDamagePerTick => 6f;
@@ -248,6 +254,7 @@ namespace Alchemy.Gameplay
                 AudioManager.Instance.PlaySfx(DeathSfxName, 0.8f, 0.08f);
             }
 
+            DropLoot();
             OnBeforeDespawnOnDeath();
 
             Action<Enemy2D> callback = Defeated;
@@ -259,6 +266,18 @@ namespace Alchemy.Gameplay
 
         protected virtual void OnBeforeDespawnOnDeath()
         {
+        }
+
+        /// <summary>Rolls the coin drop. Called once when the enemy dies.</summary>
+        protected virtual void DropLoot()
+        {
+            if (coinDropChance <= 0f || coinDropMax <= 0 || UnityEngine.Random.value > coinDropChance) return;
+
+            int count = UnityEngine.Random.Range(Mathf.Min(coinDropMin, coinDropMax), coinDropMax + 1);
+            if (count > 0)
+            {
+                CoinPickup2D.SpawnBurst(transform.position, count);
+            }
         }
     }
 }

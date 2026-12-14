@@ -84,6 +84,9 @@ namespace Alchemy.Gameplay
             currentHealth = maxHealth;
             mass = 9.0f;
             headPopupOffsetY = 1.75f;
+            coinDropChance = 1f;
+            coinDropMin = 8;
+            coinDropMax = 12;
 
             _baseCleaveDamage = cleaveDamage;
             _baseSlamDamage = slamDamage;

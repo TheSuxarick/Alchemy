@@ -34,6 +34,9 @@ namespace Alchemy.Gameplay
         public Sprite[] bossPortal;
         public Sprite[] playerHeal;
 
+        [Header("Loot")]
+        public Sprite[] coinPickup;
+
         [Header("Minotaur & Combat VFX")]
         public Sprite[] axeCleave;
         public Sprite[] groundSlam;
