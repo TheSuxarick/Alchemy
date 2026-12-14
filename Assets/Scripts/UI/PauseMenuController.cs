@@ -38,6 +38,9 @@ namespace Alchemy.UI
         [SerializeField] private Color pipEmpty = new Color(0.42f, 0.29f, 0.17f, 0.3f);
         [SerializeField] private RuneSprite[] runeSprites;
 
+        [Header("Save")]
+        [SerializeField] private SaveBookController saveBook;
+
         [Header("Confirm page")]
         [SerializeField] private TMP_Text confirmTitle;
         [SerializeField] private TMP_Text confirmLine1;
@@ -125,6 +128,7 @@ namespace Alchemy.UI
         private void OnCancelPressed()
         {
             if (!_paused || TimeScaleService.IsOtherMenuOpen(this)) return;
+            if (saveBook != null && saveBook.IsOpen) return;
             if (mainPage != null && mainPage.activeSelf) Resume();
             else ShowMain();
         }
@@ -151,6 +155,18 @@ namespace Alchemy.UI
                 _input?.SetGameplayMode();
             }
             AudioManager.Instance.PlayUi("ui_resume");
+        }
+
+        /// <summary>Opens the save book over the pause book so the run can be written into a page.</summary>
+        public void SaveGame()
+        {
+            AudioManager.Instance.PlayUi("ui_click");
+            SaveGameService saves = GameplayContext.Current != null ? GameplayContext.Current.Saves : null;
+            if (saveBook == null || saves == null) return;
+            // Pause saves always hold the run as it was when the last wave ended.
+            int wave = saves.CheckpointWave;
+            string caption = wave > 0 ? $"SAVE AS  ·  END OF WAVE {wave}" : "SAVE AS  ·  START OF WAVE 1";
+            saveBook.OpenForSave(saves.SaveInto, saves.PageName, caption);
         }
 
         public void ShowMain()
