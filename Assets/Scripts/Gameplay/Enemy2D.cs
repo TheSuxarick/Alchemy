@@ -39,9 +39,21 @@ namespace Alchemy.Gameplay
         [Tooltip("Mana the player regains instantly when this enemy dies (small baseline; orbs give the rest).")]
         [Min(0f)] public float manaOnKill = 2f;
         [Tooltip("Chance (0-1) that this enemy drops mana orbs when it dies.")]
-        [Range(0f, 1f)] public float manaOrbDropChance = 0.35f;
+        [Range(0f, 1f)] public float manaOrbDropChance = 0.6f;
         [Min(0)] public int manaOrbMin = 1;
         [Min(0)] public int manaOrbMax = 1;
+
+        [Header("Loot Scaling By Health")]
+        [Tooltip("Tougher enemies (higher max HP) drop more coins and mana orbs.")]
+        public bool scaleLootWithHealth = true;
+        [Tooltip("Max HP that counts as a 'normal' enemy. Drop chances scale by maxHealth / this.")]
+        [Min(1f)] public float lootReferenceHealth = 60f;
+        [Tooltip("One extra coin for every this much max HP.")]
+        [Min(1f)] public float healthPerExtraCoin = 60f;
+        [Min(0)] public int maxExtraCoins = 10;
+        [Tooltip("One extra mana orb for every this much max HP.")]
+        [Min(1f)] public float healthPerExtraManaOrb = 50f;
+        [Min(0)] public int maxExtraManaOrbs = 8;
 
         public event Action<Enemy2D> Defeated;
 
@@ -292,27 +304,36 @@ namespace Alchemy.Gameplay
             GameplayContext ctx = GameplayContext.Current;
             if (ctx != null && ctx.SpellController != null)
             {
-                ctx.SpellController.RestoreMana(manaOnKill);
+                float hpScale = scaleLootWithHealth ? Mathf.Max(1f, maxHealth / lootReferenceHealth) : 1f;
+                ctx.SpellController.RestoreMana(manaOnKill * hpScale);
             }
         }
 
-        /// <summary>Rolls the coin drop. Called once when the enemy dies.</summary>
+        /// <summary>
+        /// Rolls coin and mana orb drops. Called once when the enemy dies.
+        /// With <see cref="scaleLootWithHealth"/>, beefier enemies are more likely to drop and drop more.
+        /// </summary>
         protected virtual void DropLoot()
         {
             GameplayContext ctx = GameplayContext.Current;
-            float chance = coinDropChance + (ctx != null && ctx.Buffs != null ? ctx.Buffs.CoinDropChanceBonus : 0f);
+            float hpScale = scaleLootWithHealth ? Mathf.Max(1f, maxHealth / lootReferenceHealth) : 1f;
+            int extraCoins = scaleLootWithHealth ? Mathf.Min(maxExtraCoins, Mathf.FloorToInt(maxHealth / healthPerExtraCoin)) : 0;
+            int extraOrbs = scaleLootWithHealth ? Mathf.Min(maxExtraManaOrbs, Mathf.FloorToInt(maxHealth / healthPerExtraManaOrb)) : 0;
+
+            float chance = coinDropChance * hpScale + (ctx != null && ctx.Buffs != null ? ctx.Buffs.CoinDropChanceBonus : 0f);
             if (chance > 0f && coinDropMax > 0 && UnityEngine.Random.value <= chance)
             {
-                int coins = UnityEngine.Random.Range(Mathf.Min(coinDropMin, coinDropMax), coinDropMax + 1);
+                int coins = UnityEngine.Random.Range(Mathf.Min(coinDropMin, coinDropMax), coinDropMax + 1) + extraCoins;
                 if (coins > 0)
                 {
                     LootPickup2D.SpawnBurst(transform.position, coins, LootKind.Coin);
                 }
             }
 
-            if (manaOrbDropChance > 0f && manaOrbMax > 0 && UnityEngine.Random.value <= manaOrbDropChance)
+            float orbChance = manaOrbDropChance * hpScale;
+            if (orbChance > 0f && manaOrbMax > 0 && UnityEngine.Random.value <= orbChance)
             {
-                int orbs = UnityEngine.Random.Range(Mathf.Min(manaOrbMin, manaOrbMax), manaOrbMax + 1);
+                int orbs = UnityEngine.Random.Range(Mathf.Min(manaOrbMin, manaOrbMax), manaOrbMax + 1) + extraOrbs;
                 if (orbs > 0)
                 {
                     LootPickup2D.SpawnBurst(transform.position, orbs, LootKind.ManaOrb);
