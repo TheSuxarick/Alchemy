@@ -28,7 +28,7 @@ namespace Alchemy.UI
         private const float CloseDelaySeconds = 0.9f;
         private const int RerollCost = 10;
 
-        private static readonly Color BackdropColor = new Color32(0x11, 0x13, 0x1B, 255);
+        private static readonly Color BackdropColor = new Color32(0x11, 0x13, 0x1B, 242);
         private static readonly Color Cream = new Color32(0xF3, 0xE5, 0xC2, 255);
         private static readonly Color Muted = new Color32(0xA9, 0xB1, 0xC8, 255);
         private static readonly Color Ink = new Color32(0x4A, 0x2E, 0x22, 255);
