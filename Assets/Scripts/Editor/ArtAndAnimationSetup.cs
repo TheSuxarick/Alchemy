@@ -98,18 +98,22 @@ namespace Alchemy.Editor
         // ------------------------------------------------------------------
         // 1. SPROUT LANDS PLAYER (192x192 -> 48x48 grid, 4 cols x 4 rows) + SWIMMING (384x384 -> 8x8)
         // ------------------------------------------------------------------
+        private const string CatCharSheetPath = "Assets/Art/Characters/cat_player_48.png";
+
         private static void SetupSproutPlayer()
         {
-            if (!File.Exists(SproutCharSheetPath))
+            string sheetPath = File.Exists(CatCharSheetPath) ? CatCharSheetPath : SproutCharSheetPath;
+            if (!File.Exists(sheetPath))
             {
-                Debug.LogWarning($"[Alchemy] Sprout character sheet not found at {SproutCharSheetPath}");
+                Debug.LogWarning($"[Alchemy] Player character sheet not found at {sheetPath}");
                 return;
             }
 
-            var rects = BuildGridRects("SproutPlayer", 192, 192, 48, 48, new Vector2(0.5f, 0.35f));
-            SliceTexture(SproutCharSheetPath, rects, ppu: 16f);
+            bool isCat = sheetPath == CatCharSheetPath;
+            var rects = BuildGridRects(isCat ? "CatPlayer48" : "SproutPlayer", 192, 192, 48, 48, new Vector2(0.5f, 0.35f));
+            SliceTexture(sheetPath, rects, ppu: isCat ? 32f : 16f);
 
-            var sprites = LoadOrderedSprites(SproutCharSheetPath, "SproutPlayer_");
+            var sprites = LoadOrderedSprites(sheetPath, isCat ? "CatPlayer48_" : "SproutPlayer_");
             if (sprites.Count < 16)
             {
                 Debug.LogWarning($"[Alchemy] Expected 16 Sprout character frames, got {sprites.Count}");
@@ -151,7 +155,36 @@ namespace Alchemy.Editor
 
             // Swimming animations from Ocean Pack/swimming.png (384x384 -> 8 cols x 8 rows of 48x48)
             // Rows 0..3 = SwimIdle (Down, Up, Left, Right), Rows 4..7 = SwimMove (Down, Up, Left, Right)
-            if (File.Exists(SproutSwimSheetPath))
+            if (isCat)
+            {
+                var swimIdleState = CreateDirectionalBlendState(ctrl, root, "SwimIdle", idleDown, idleUp, idleLeft, idleRight);
+                var swimMoveState = CreateDirectionalBlendState(ctrl, root, "SwimMove", walkDown, walkUp, walkLeft, walkRight);
+
+                var idleToSwim = idleState.AddTransition(swimIdleState);
+                idleToSwim.hasExitTime = false; idleToSwim.duration = 0f;
+                idleToSwim.AddCondition(AnimatorConditionMode.If, 0f, "IsSwimming");
+
+                var swimToIdle = swimIdleState.AddTransition(idleState);
+                swimToIdle.hasExitTime = false; swimToIdle.duration = 0f;
+                swimToIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsSwimming");
+
+                var walkToSwim = walkState.AddTransition(swimMoveState);
+                walkToSwim.hasExitTime = false; walkToSwim.duration = 0f;
+                walkToSwim.AddCondition(AnimatorConditionMode.If, 0f, "IsSwimming");
+
+                var swimToWalk = swimMoveState.AddTransition(walkState);
+                swimToWalk.hasExitTime = false; swimToWalk.duration = 0f;
+                swimToWalk.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsSwimming");
+
+                var swimIdleToMove = swimIdleState.AddTransition(swimMoveState);
+                swimIdleToMove.hasExitTime = false; swimIdleToMove.duration = 0f;
+                swimIdleToMove.AddCondition(AnimatorConditionMode.If, 0f, "IsMoving");
+
+                var swimMoveToIdle = swimMoveState.AddTransition(swimIdleState);
+                swimMoveToIdle.hasExitTime = false; swimMoveToIdle.duration = 0f;
+                swimMoveToIdle.AddCondition(AnimatorConditionMode.IfNot, 0f, "IsMoving");
+            }
+            else if (File.Exists(SproutSwimSheetPath))
             {
                 var swimRects = BuildGridRects("SproutSwim", 384, 384, 48, 48, new Vector2(0.5f, 0.35f));
                 SliceTexture(SproutSwimSheetPath, swimRects, ppu: 16f);

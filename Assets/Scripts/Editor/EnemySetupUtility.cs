@@ -245,9 +245,9 @@ namespace Alchemy.Editor
             string baseArt = $"Assets/Art/Enemies/Mage/{element}";
             if (!Directory.Exists(baseArt)) return;
 
-            AnimationClip idleClip = BuildClipFromFolder($"{baseArt}/Idle", $"Mage_{element}_Idle", 7f, loop: true, ppu: 42f);
-            AnimationClip walkClip = BuildClipFromFolder($"{baseArt}/Walk", $"Mage_{element}_Walk", 9f, loop: true, ppu: 42f);
-            AnimationClip attackClip = BuildClipFromFolder($"{baseArt}/Attack", $"Mage_{element}_Attack", 10f, loop: false, ppu: 42f);
+            AnimationClip idleClip = BuildClipFromFolder($"{baseArt}/Idle", $"Mage_{element}_Idle", 7f, loop: true, ppu: 21f);
+            AnimationClip walkClip = BuildClipFromFolder($"{baseArt}/Walk", $"Mage_{element}_Walk", 9f, loop: true, ppu: 21f);
+            AnimationClip attackClip = BuildClipFromFolder($"{baseArt}/Attack", $"Mage_{element}_Attack", 10f, loop: false, ppu: 21f);
 
             string ctrlPath = $"{AnimOutDir}/Mage_{element}.controller";
             var controller = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
