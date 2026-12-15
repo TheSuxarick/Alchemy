@@ -78,6 +78,10 @@ namespace Alchemy.Gameplay
         public static event Action<BossHudSnapshot> BossHudChanged;
         public static event Action<WaveBannerPayload> WaveBannerRequested;
         public static event Action<WaveRewardRequest> WaveRewardRequested;
+        public static event Action<PlayerController2D> PlayerDied;
+
+        /// <summary>True when a death screen is listening; without one the player respawns instead.</summary>
+        public static bool HasPlayerDiedListener => PlayerDied != null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
@@ -87,6 +91,12 @@ namespace Alchemy.Gameplay
             BossHudChanged = null;
             WaveBannerRequested = null;
             WaveRewardRequested = null;
+            PlayerDied = null;
+        }
+
+        public static void PublishPlayerDied(PlayerController2D player)
+        {
+            PlayerDied?.Invoke(player);
         }
 
         /// <summary>Returns false when no UI is listening, so the caller should not wait.</summary>

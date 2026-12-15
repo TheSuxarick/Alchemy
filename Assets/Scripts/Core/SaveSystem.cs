@@ -153,6 +153,16 @@ namespace Alchemy.Core
             PendingName = PendingLoad?.name;
         }
 
+        /// <summary>
+        /// Restarts the running page from <paramref name="checkpoint"/> (death screen "Try again"). Keeps the
+        /// active slot and page name so later autosaves still land on the same page.
+        /// </summary>
+        public static void BeginRetry(SaveSlotData checkpoint, string pageName)
+        {
+            PendingLoad = checkpoint;
+            PendingName = pageName;
+        }
+
         /// <summary>Starts a fresh run that will save into <paramref name="slot"/>.</summary>
         public static void BeginNewGame(int slot)
         {

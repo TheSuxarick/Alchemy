@@ -65,7 +65,10 @@ namespace Alchemy.Gameplay
 
         public bool IsDashing => _dashTimeRemaining > 0f;
         public bool IsSwimming => _isSwimming;
-        public bool IsInvincible => IsDashing || _invincibilityTimer > 0f;
+        public bool IsInvincible => IsDead || IsDashing || _invincibilityTimer > 0f;
+
+        /// <summary>True once health hit zero and a death screen took over; the player stops moving and taking hits.</summary>
+        public bool IsDead { get; private set; }
         public float DashCooldownNormalized => dashCooldown > 0f ? Mathf.Clamp01(_dashCooldownRemaining / dashCooldown) : 0f;
         public Vector3 WandTipWorldPosition => _wandTip != null ? _wandTip.position : transform.position;
 
@@ -236,6 +239,13 @@ namespace Alchemy.Gameplay
 
         private void Update()
         {
+            if (IsDead)
+            {
+                _moveInput = Vector2.zero;
+                _dashRequested = false;
+                return;
+            }
+
             Vector2 move = _input != null ? _input.Move : Vector2.zero;
             bool dashPressed = _dashRequested;
             _dashRequested = false;
@@ -321,6 +331,8 @@ namespace Alchemy.Gameplay
 
         private void FixedUpdate()
         {
+            if (IsDead) return;
+
             float currentMoveSpeed = _isSwimming ? moveSpeed * swimSpeedMultiplier : moveSpeed;
             Vector2 velocity = _dashTimeRemaining > 0f
                 ? _dashDirection * _activeDashSpeed
@@ -350,8 +362,22 @@ namespace Alchemy.Gameplay
             Vector2 kbDir = hitDirection.sqrMagnitude > 0.001f ? hitDirection.normalized : Vector2.down;
             _damageKnockbackVel = kbDir * 7.5f;
 
+            if (currentHealth <= 0f && GameplayEvents.HasPlayerDiedListener)
+            {
+                IsDead = true;
+                _dashTimeRemaining = 0f;
+                _damageKnockbackVel = Vector2.zero;
+                _moveInput = Vector2.zero;
+                _rb.linearVelocity = Vector2.zero;
+                AudioManager.Instance.PlaySfx("player_hurt", 1f, 0f);
+                NotifyHealthChanged();
+                GameplayEvents.PublishPlayerDied(this);
+                return true;
+            }
+
             if (currentHealth <= 0f)
             {
+                // No death screen in this scene: fall back to respawning at the centre.
                 currentHealth = maxHealth;
                 _rb.position = Vector2.zero;
                 transform.position = Vector3.zero;

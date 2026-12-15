@@ -85,6 +85,24 @@ namespace Alchemy.Gameplay
             _playSeconds += Time.deltaTime;
         }
 
+        /// <summary>Total play time of this page, including earlier sessions.</summary>
+        public float PlaySeconds => _playSeconds;
+
+        /// <summary>
+        /// Queues the last checkpoint (end of the last cleared wave) to be restored when the scene reloads.
+        /// Returns the wave the retried run will start at.
+        /// </summary>
+        public int PrepareRetry()
+        {
+            if (_checkpoint == null) _checkpoint = Capture(ResumeWave - 1);
+            SaveSlotData data = JsonUtility.FromJson<SaveSlotData>(JsonUtility.ToJson(_checkpoint));
+            data.playSeconds = _playSeconds;
+            data.health = data.maxHealth; // a retry starts on full health
+            data.name = PageName;
+            SaveSystem.BeginRetry(data, data.name);
+            return data.wave + 1;
+        }
+
         /// <summary>Waves cleared in the state the pause menu saves (the end of the last cleared wave).</summary>
         public int CheckpointWave => _checkpoint != null ? _checkpoint.wave : Mathf.Max(0, ResumeWave - 1);
 
