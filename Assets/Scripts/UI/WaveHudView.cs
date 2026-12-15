@@ -146,7 +146,9 @@ namespace Alchemy.UI
         {
             if (_waveManager == null || _hudWaveTitle == null) return;
 
-            _hudWaveTitle.text = $"WAVE {_waveManager.CurrentWave}";
+            _hudWaveTitle.text = _waveManager.IsEndless
+                ? $"WAVE {_waveManager.CurrentWave}"
+                : $"WAVE {_waveManager.CurrentWave} / {_waveManager.totalWaves}";
 
             switch (_waveManager.CurrentPhase)
             {
@@ -162,6 +164,11 @@ namespace Alchemy.UI
 
                 case WaveManager2D.WavePhase.Intermission:
                     UpdateIntermissionCountdownText(force: true);
+                    break;
+
+                case WaveManager2D.WavePhase.Victory:
+                    _lastDisplayedTenths = -1;
+                    _hudPhaseSub.text = "ALL WAVES CLEARED";
                     break;
             }
         }

@@ -110,6 +110,10 @@ namespace Alchemy.Gameplay
         public static event Action<WaveRewardRequest> WaveRewardRequested;
         public static event Action<PlayerController2D> PlayerDied;
         public static event Action<ShopPromptSnapshot> ShopPromptChanged;
+        public static event Action<int> RunWon;
+
+        /// <summary>True once the final wave has been cleared in this scene; the death screen stays closed after it.</summary>
+        public static bool IsRunWon { get; private set; }
 
         /// <summary>True when a death screen is listening; without one the player respawns instead.</summary>
         public static bool HasPlayerDiedListener => PlayerDied != null;
@@ -125,6 +129,20 @@ namespace Alchemy.Gameplay
             WaveRewardRequested = null;
             PlayerDied = null;
             ShopPromptChanged = null;
+            RunWon = null;
+            IsRunWon = false;
+        }
+
+        /// <summary>Called by the wave manager when the last wave is cleared.</summary>
+        public static void PublishRunWon(int wavesCleared)
+        {
+            IsRunWon = true;
+            RunWon?.Invoke(wavesCleared);
+        }
+
+        internal static void ResetRunWon()
+        {
+            IsRunWon = false;
         }
 
         public static void PublishPlayerDied(PlayerController2D player)

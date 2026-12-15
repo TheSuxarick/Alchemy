@@ -284,7 +284,7 @@ namespace Alchemy.UI
 
         private void OnPlayerDied(PlayerController2D player)
         {
-            if (_open) return;
+            if (_open || GameplayEvents.IsRunWon) return;
 
             GameplayContext ctx = GameplayContext.Current;
             _player = player;

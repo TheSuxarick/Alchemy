@@ -6,7 +6,8 @@ using UnityEngine;
 namespace Alchemy.Gameplay
 {
     /// <summary>
-    /// Infinite wave & boss encounter coordinator.
+    /// Wave & boss encounter coordinator. The run is won once <see cref="totalWaves"/> waves are cleared
+    /// (0 keeps it endless).
     /// Completely decoupled from OnGUI, uses <see cref="WorldMapService"/> for real Tilemap land/water/obstacle
     /// spawn validation, pools enemies via <see cref="EnemySpawner"/>, tracks defeats via <see cref="Enemy2D.Defeated"/>
     /// events, and registers any pre-placed scene enemies into Wave 1.
@@ -17,7 +18,8 @@ namespace Alchemy.Gameplay
         {
             WaveCombat,
             BossPhase,
-            Intermission
+            Intermission,
+            Victory
         }
 
         private static readonly MageElement[] AllMageElements =
@@ -34,10 +36,18 @@ namespace Alchemy.Gameplay
         public Vector2 bossGladeCenter = new Vector2(16.5f, 0f);
         public float intermissionSeconds = 4.0f;
 
+        [Header("Run Length")]
+        [Tooltip("Clearing this wave wins the run and opens the victory screen. 0 = endless.")]
+        [Min(0)] public int totalWaves = 10;
+        [Tooltip("Seconds between the final boss falling and the victory screen.")]
+        public float victoryDelaySeconds = 1.6f;
+
         public int CurrentWave { get; private set; } = 1;
         public WavePhase CurrentPhase { get; private set; } = WavePhase.Intermission;
         public int ActiveEnemyCount => _activeEnemies.Count;
         public float IntermissionRemaining => Mathf.Max(0f, _intermissionTimer);
+        public bool IsEndless => totalWaves <= 0;
+        public bool IsFinalWave => !IsEndless && CurrentWave >= totalWaves;
 
         public event Action StateChanged;
 
@@ -47,6 +57,8 @@ namespace Alchemy.Gameplay
         private float _intermissionTimer;
         private bool _started;
         private bool _awaitingReward;
+        private float _victoryTimer;
+        private bool _victoryPublished;
 
         public void InjectDependencies(PlayerController2D player, WorldMapService worldMap)
         {
@@ -92,6 +104,8 @@ namespace Alchemy.Gameplay
             ResolveDependencies();
             GameplayContext ctx = GameplayContext.Current;
             int firstWave = ctx != null && ctx.Saves != null ? ctx.Saves.ResumeWave : 1;
+            if (!IsEndless) firstWave = Mathf.Min(firstWave, totalWaves);
+            GameplayEvents.ResetRunWon();
             StartWave(firstWave, absorbPrePlacedSceneEnemies: true);
         }
 
@@ -140,7 +154,18 @@ namespace Alchemy.Gameplay
                 case WavePhase.BossPhase:
                     if (_activeEnemies.Count == 0)
                     {
-                        CompleteWaveAndStartIntermission();
+                        if (IsFinalWave) CompleteRun();
+                        else CompleteWaveAndStartIntermission();
+                    }
+                    break;
+
+                case WavePhase.Victory:
+                    if (_victoryPublished) break;
+                    _victoryTimer -= Time.deltaTime;
+                    if (_victoryTimer <= 0f && (_player == null || !_player.IsDead))
+                    {
+                        _victoryPublished = true;
+                        GameplayEvents.PublishRunWon(CurrentWave);
                     }
                     break;
 
@@ -196,7 +221,7 @@ namespace Alchemy.Gameplay
 
             var lib = PvfxVfxLibrary.Instance;
             GameplayEvents.PublishWaveBanner(new WaveBannerPayload(
-                $"WAVE {CurrentWave}",
+                IsEndless ? $"WAVE {CurrentWave}" : IsFinalWave ? $"FINAL WAVE {CurrentWave}" : $"WAVE {CurrentWave} / {totalWaves}",
                 $"{totalSlimes} Slimes · {totalMages} Elemental Mages",
                 new Color(0.45f, 0.9f, 1f),
                 2.4f,
@@ -289,6 +314,36 @@ namespace Alchemy.Gameplay
                 OnWaveRewardClosed));
             if (!_awaitingReward) Autosave();
 
+            StateChanged?.Invoke();
+        }
+
+        /// <summary>The final boss is down: no reward or intermission, the victory screen follows a short beat.</summary>
+        private void CompleteRun()
+        {
+            ResolveDependencies();
+            CurrentPhase = WavePhase.Victory;
+            _victoryTimer = victoryDelaySeconds;
+            _victoryPublished = false;
+
+            if (_player != null)
+            {
+                _player.SpawnHeadPopup("VICTORY!", new Color(1f, 0.85f, 0.4f), 18);
+                var libHeal = PvfxVfxLibrary.Instance;
+                if (libHeal != null && libHeal.playerHeal != null)
+                {
+                    SpellImpactVfx.Spawn(_player.transform.position, libHeal.playerHeal, 15f, 1.8f);
+                }
+            }
+
+            var lib = PvfxVfxLibrary.Instance;
+            GameplayEvents.PublishWaveBanner(new WaveBannerPayload(
+                "ALL WAVES CLEARED!",
+                "The Minotaur's line is broken",
+                new Color(1f, 0.85f, 0.4f),
+                Mathf.Max(0.8f, victoryDelaySeconds),
+                lib != null ? lib.waveStart : null));
+
+            AudioManager.Instance.PlaySfx("rune_success", 1f, 0.1f);
             StateChanged?.Invoke();
         }
 
