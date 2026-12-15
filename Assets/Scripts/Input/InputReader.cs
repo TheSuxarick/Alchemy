@@ -148,6 +148,22 @@ namespace Alchemy.Input
 
         public InputActionAsset GetActionAsset() => _actions?.asset;
 
+        /// <summary>Keyboard key that opens the grimoire, as shown on screen (honours rebinds). Falls back to "E".</summary>
+        public string GetToggleGrimoireKeyLabel()
+        {
+            if (_actions == null) return "E";
+            InputAction action = _actions.Player.ToggleGrimoire;
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                InputBinding binding = action.bindings[i];
+                if (binding.isComposite || binding.isPartOfComposite) continue;
+                if (!binding.effectivePath.StartsWith("<Keyboard>", StringComparison.Ordinal)) continue;
+                string label = action.GetBindingDisplayString(i);
+                if (!string.IsNullOrEmpty(label)) return label.ToUpperInvariant();
+            }
+            return "E";
+        }
+
         public void SaveBindingOverrides()
         {
             if (_actions == null) return;

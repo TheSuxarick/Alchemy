@@ -135,6 +135,13 @@ namespace Alchemy.UI
             UiBuilderUtility.StretchFull(shopRect, 0f);
             shopGo.GetComponent<ShopPromptView>().Initialize(shopRect);
 
+            // Layer 8: Bottom-right [E] grimoire hint (same wooden/parchment frame as the shop prompt)
+            var bookGo = new GameObject("BookHintLayer", typeof(RectTransform), typeof(BookHintView));
+            var bookRect = bookGo.GetComponent<RectTransform>();
+            bookRect.SetParent(rootRect, false);
+            UiBuilderUtility.StretchFull(bookRect, 0f);
+            bookGo.GetComponent<BookHintView>().Initialize(bookRect);
+
             UpdateVisibilityForPause(TimeScaleService.IsMenuPaused);
         }
     }

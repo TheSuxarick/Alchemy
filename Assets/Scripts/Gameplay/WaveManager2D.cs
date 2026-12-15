@@ -202,6 +202,11 @@ namespace Alchemy.Gameplay
             _awaitingReward = false;
             _victoryPublished = false;
             _intermissionTimer = 0f;
+
+            // Count the skipped waves as cleared so pause saves and autosaves match the jump.
+            GameplayContext ctx = GameplayContext.Current;
+            if (ctx != null && ctx.Saves != null) ctx.Saves.SaveAfterWave(target - 1);
+
             StartWave(target, absorbPrePlacedSceneEnemies: false);
             return CurrentWave;
         }
