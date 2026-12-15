@@ -116,6 +116,20 @@ namespace Alchemy.Gameplay
         /// <summary>The player ignores damage while dead, dashing, or in post-hit i-frames.</summary>
         public bool IsInvincible => IsDead || IsDashing || _invincibilityTimer > 0f;
 
+        /// <summary>Dev cheat: while true the player takes no damage. Turning it on also refills health.</summary>
+        public bool IsGodMode { get; private set; }
+
+        /// <summary>Turns the god-mode cheat on or off; enabling it restores full health.</summary>
+        public void SetGodMode(bool enabled)
+        {
+            IsGodMode = enabled;
+            if (enabled && !IsDead)
+            {
+                currentHealth = maxHealth;
+                NotifyHealthChanged();
+            }
+        }
+
         /// <summary>True once health hit zero and a death screen took over; the player stops moving and taking hits.</summary>
         public bool IsDead { get; private set; }
         /// <summary>Dash cooldown left, from 1 (just dashed) to 0 (ready). Used by the HUD.</summary>
@@ -534,7 +548,7 @@ namespace Alchemy.Gameplay
         /// </summary>
         public bool TakeDamage(float damage, Vector2 hitDirection)
         {
-            if (IsInvincible || damage <= 0f) return false;
+            if (IsInvincible || IsGodMode || damage <= 0f) return false;
 
             currentHealth = Mathf.Max(0f, currentHealth - damage);
             _invincibilityTimer = invincibilityDuration;

@@ -7,6 +7,7 @@ using Alchemy.Input;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Alchemy.UI
@@ -61,6 +62,7 @@ namespace Alchemy.UI
             _commands["killEveryone"] = CmdKillEveryone;
             _commands["setWave"] = CmdSetWave;
             _commands["showWinScreen"] = CmdShowWinScreen;
+            _commands["hesoyami"] = CmdHesoyami;
 
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -215,7 +217,73 @@ namespace Alchemy.UI
             }
         }
 
-        private string CmdHelp(string[] args) => "Commands: killEveryone, setWave <n>, showWinScreen, clear, help";
+        /// <summary>Tab completes the command name: a single match is filled in, several fill their common prefix and are listed.</summary>
+        private void Update()
+        {
+            if (!_open || _field == null || !_field.isFocused) return;
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.tabKey.wasPressedThisFrame) Autocomplete();
+        }
+
+        private void Autocomplete()
+        {
+            string text = _field.text ?? string.Empty;
+            string prefix = text.TrimStart();
+            // Only the command name is completed, not its arguments.
+            if (prefix.IndexOf(' ') >= 0) return;
+
+            var matches = new List<string>();
+            foreach (string name in _commands.Keys)
+            {
+                if (name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) matches.Add(name);
+            }
+            if (matches.Count == 0) return;
+            matches.Sort(StringComparer.OrdinalIgnoreCase);
+
+            string completed;
+            if (matches.Count == 1)
+            {
+                completed = matches[0] + " ";
+            }
+            else
+            {
+                completed = CommonPrefix(matches);
+                // Nothing more to fill in: show the candidates instead.
+                if (completed.Length <= prefix.Length) AppendLog(string.Join("  ", matches));
+                if (completed.Length < prefix.Length) completed = prefix;
+            }
+
+            _field.text = completed;
+            _field.caretPosition = completed.Length;
+            _field.selectionAnchorPosition = completed.Length;
+            _field.selectionFocusPosition = completed.Length;
+        }
+
+        private static string CommonPrefix(List<string> words)
+        {
+            string first = words[0];
+            int length = first.Length;
+            for (int i = 1; i < words.Count; i++)
+            {
+                int j = 0;
+                while (j < length && j < words[i].Length && char.ToLowerInvariant(words[i][j]) == char.ToLowerInvariant(first[j])) j++;
+                length = j;
+            }
+            return first.Substring(0, length);
+        }
+
+        private string CmdHelp(string[] args) => "Commands: killEveryone, setWave <n>, showWinScreen, hesoyami, clear, help  (Tab completes)";
+
+        private string CmdHesoyami(string[] args)
+        {
+            PlayerController2D player = GameplayContext.Current != null ? GameplayContext.Current.Player : null;
+            if (player == null) player = FindAnyObjectByType<PlayerController2D>();
+            if (player == null) return "No player in this scene.";
+            if (player.IsDead) return "The player is dead.";
+
+            player.SetGodMode(!player.IsGodMode);
+            return player.IsGodMode ? "Infinite health ON." : "Infinite health OFF.";
+        }
 
         private string CmdClear(string[] args)
         {
