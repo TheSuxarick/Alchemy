@@ -54,6 +54,24 @@ namespace Alchemy.Gameplay
             _worldMap = worldMap;
         }
 
+        /// <summary>Returns the closest living enemy in the current wave, or null if none remain.</summary>
+        public Enemy2D GetNearestActiveEnemy(Vector2 fromPosition)
+        {
+            Enemy2D best = null;
+            float bestDistSq = float.MaxValue;
+            foreach (Enemy2D enemy in _activeEnemies)
+            {
+                if (enemy == null || !enemy.IsAlive) continue;
+                float distSq = ((Vector2)enemy.transform.position - fromPosition).sqrMagnitude;
+                if (distSq < bestDistSq)
+                {
+                    bestDistSq = distSq;
+                    best = enemy;
+                }
+            }
+            return best;
+        }
+
         private void Start()
         {
             GameplayContext.EnsureForActiveScene();

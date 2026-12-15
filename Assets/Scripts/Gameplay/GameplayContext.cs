@@ -127,6 +127,12 @@ namespace Alchemy.Gameplay
                 WaveManager.InjectDependencies(Player, WorldMap);
             }
 
+            if (Player != null && WaveManager != null && FindAnyObjectByType<NearestEnemyPointer>() == null)
+            {
+                var ptrGo = new GameObject("[NearestEnemyPointer]");
+                ptrGo.AddComponent<NearestEnemyPointer>().Initialize(Player, WaveManager);
+            }
+
             Inventory = new PlayerInventory();
 
             Buffs = new PlayerBuffs();
