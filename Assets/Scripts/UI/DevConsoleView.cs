@@ -22,8 +22,8 @@ namespace Alchemy.UI
 
         private static bool _hookRegistered;
 
-        private readonly Dictionary<string, Func<string>> _commands =
-            new Dictionary<string, Func<string>>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, Func<string[], string>> _commands =
+            new Dictionary<string, Func<string[], string>>(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> _log = new List<string>();
         private readonly StringBuilder _sb = new StringBuilder();
 
@@ -59,6 +59,8 @@ namespace Alchemy.UI
             _commands["help"] = CmdHelp;
             _commands["clear"] = CmdClear;
             _commands["killEveryone"] = CmdKillEveryone;
+            _commands["setWave"] = CmdSetWave;
+            _commands["showWinScreen"] = CmdShowWinScreen;
 
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -198,10 +200,13 @@ namespace Alchemy.UI
             if (line.Length == 0) return;
 
             AppendLog("> " + line);
-            string name = line.Split(' ')[0];
-            if (_commands.TryGetValue(name, out Func<string> command))
+            string[] parts = line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            string name = parts[0];
+            if (_commands.TryGetValue(name, out Func<string[], string> command))
             {
-                string result = command();
+                string[] args = new string[parts.Length - 1];
+                Array.Copy(parts, 1, args, 0, args.Length);
+                string result = command(args);
                 if (!string.IsNullOrEmpty(result)) AppendLog(result);
             }
             else
@@ -210,16 +215,45 @@ namespace Alchemy.UI
             }
         }
 
-        private string CmdHelp() => "Commands: killEveryone, clear, help";
+        private string CmdHelp(string[] args) => "Commands: killEveryone, setWave <n>, showWinScreen, clear, help";
 
-        private string CmdClear()
+        private string CmdClear(string[] args)
         {
             _log.Clear();
             RefreshLog();
             return null;
         }
 
-        private string CmdKillEveryone()
+        private string CmdSetWave(string[] args)
+        {
+            if (args.Length != 1 || !int.TryParse(args[0], out int wave) || wave < 1)
+            {
+                return "Usage: setWave <n>  (n >= 1)";
+            }
+
+            WaveManager2D waves = GameplayContext.Current != null ? GameplayContext.Current.WaveManager : null;
+            if (waves == null) waves = FindAnyObjectByType<WaveManager2D>();
+            if (waves == null) return "No wave manager in this scene.";
+
+            int started = waves.JumpToWave(wave);
+            return started == wave
+                ? $"Killed everyone, started wave {started}."
+                : $"Killed everyone, started wave {started} (clamped from {wave}).";
+        }
+
+        private string CmdShowWinScreen(string[] args)
+        {
+            WaveManager2D waves = GameplayContext.Current != null ? GameplayContext.Current.WaveManager : null;
+            if (waves == null) waves = FindAnyObjectByType<WaveManager2D>();
+            if (waves == null) return "No wave manager in this scene.";
+
+            // Close first so the console's pause release doesn't override the victory screen's UI mode.
+            SetOpen(false);
+            waves.ForceWin();
+            return "Run won.";
+        }
+
+        private string CmdKillEveryone(string[] args)
         {
             Enemy2D[] enemies = FindObjectsByType<Enemy2D>(FindObjectsInactive.Exclude);
             int killed = 0;

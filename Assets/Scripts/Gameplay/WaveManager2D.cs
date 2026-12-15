@@ -180,6 +180,49 @@ namespace Alchemy.Gameplay
             }
         }
 
+        /// <summary>
+        /// Debug jump: kills every living enemy without letting their deaths advance the wave,
+        /// then starts <paramref name="waveNumber"/> from its combat phase. Returns the wave actually started.
+        /// </summary>
+        public int JumpToWave(int waveNumber)
+        {
+            if (!_started) return CurrentWave;
+
+            int target = Mathf.Max(1, waveNumber);
+            if (!IsEndless) target = Mathf.Min(target, totalWaves);
+
+            KillAllWithoutProgress();
+            _awaitingReward = false;
+            _victoryPublished = false;
+            _intermissionTimer = 0f;
+            StartWave(target, absorbPrePlacedSceneEnemies: false);
+            return CurrentWave;
+        }
+
+        /// <summary>Debug: kills every enemy, ends the run as won and shows the victory screen right away.</summary>
+        public void ForceWin()
+        {
+            if (!_started || _victoryPublished) return;
+
+            KillAllWithoutProgress();
+            _awaitingReward = false;
+            CurrentPhase = WavePhase.Victory;
+            _victoryPublished = true;
+            StateChanged?.Invoke();
+            GameplayEvents.PublishRunWon(IsEndless ? CurrentWave : totalWaves);
+        }
+
+        // Unsubscribes first so the kills don't trigger boss/intermission transitions, then kills every living enemy.
+        private void KillAllWithoutProgress()
+        {
+            ClearEnemySubscriptions();
+            Enemy2D[] enemies = FindObjectsByType<Enemy2D>(FindObjectsInactive.Exclude);
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (enemies[i] != null && enemies[i].IsAlive) enemies[i].Kill();
+            }
+        }
+
         private void StartWave(int waveNumber, bool absorbPrePlacedSceneEnemies)
         {
             ResolveDependencies();
