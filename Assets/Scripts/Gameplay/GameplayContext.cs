@@ -26,6 +26,7 @@ namespace Alchemy.Gameplay
         public PlayerBuffs Buffs { get; private set; }
         public SaveGameService Saves { get; private set; }
 
+        // Clears static data when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
         {
@@ -33,6 +34,7 @@ namespace Alchemy.Gameplay
             _sceneHookRegistered = false;
         }
 
+        // Hooks into scene loading so a context is made for every gameplay scene.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void RegisterSceneBootstrap()
         {
@@ -44,11 +46,13 @@ namespace Alchemy.Gameplay
             EnsureForActiveScene();
         }
 
+        // Runs after each scene loads.
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             EnsureForActiveScene();
         }
 
+        // Finds or creates the context for this scene (only in gameplay scenes).
         public static GameplayContext EnsureForActiveScene()
         {
             if (Current != null) return Current;
@@ -77,6 +81,7 @@ namespace Alchemy.Gameplay
 
         private bool _initialized;
 
+        // Keeps only one context alive and sets it up.
         private void Awake()
         {
             if (Current != null && Current != this)
@@ -88,6 +93,7 @@ namespace Alchemy.Gameplay
             InitializeIfNeeded();
         }
 
+        // Clears the boss HUD and the static reference when the scene ends.
         private void OnDestroy()
         {
             if (Current == this)
@@ -97,6 +103,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Finds all main systems in the scene once and connects them together.
         private void InitializeIfNeeded()
         {
             if (_initialized) return;
@@ -145,6 +152,7 @@ namespace Alchemy.Gameplay
             GameplayEvents.PublishContextReady(this);
         }
 
+        // Gives the player more max health when a max-health buff is picked.
         private void OnBuffApplied(BuffEffect effect, float amount, string spellId)
         {
             if (effect == BuffEffect.MaxHealth && Player != null)

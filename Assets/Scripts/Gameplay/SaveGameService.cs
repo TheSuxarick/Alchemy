@@ -30,6 +30,7 @@ namespace Alchemy.Gameplay
         /// <summary>Wave the run should start at: 1 for a new run, last cleared wave + 1 when continuing.</summary>
         public int ResumeWave { get; private set; } = 1;
 
+        // Loads the chosen save (buffs, coins, items, health) into the new run.
         public void Initialize(GameplayContext ctx)
         {
             _ctx = ctx;
@@ -74,12 +75,14 @@ namespace Alchemy.Gameplay
             SaveSystem.ConsumePendingLoad();
         }
 
+        // Makes the first checkpoint of the run.
         private void Start()
         {
             // The run's first checkpoint: a new run at wave 1, or the page it was loaded from.
             if (_checkpoint == null) _checkpoint = Capture(ResumeWave - 1);
         }
 
+        // Counts play time.
         private void Update()
         {
             _playSeconds += Time.deltaTime;

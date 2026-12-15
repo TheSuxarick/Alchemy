@@ -26,12 +26,14 @@ namespace Alchemy.Gameplay
         private bool _playerInRange;
         private int _lastShownCoins = -1;
 
+        // Clears static data when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
         {
             _activePromptShop = null;
         }
 
+        // Sets which item the shop sells and its price.
         public void Configure(string resourcePath, int coinPrice)
         {
             itemResourcePath = resourcePath;
@@ -41,6 +43,7 @@ namespace Alchemy.Gameplay
             if (_playerInRange) PublishPrompt();
         }
 
+        // Sets draw order and loads the item.
         private void Awake()
         {
             _sr = GetComponent<SpriteRenderer>();
@@ -51,6 +54,7 @@ namespace Alchemy.Gameplay
             ResolveItem();
         }
 
+        // Starts listening for the interact key.
         private void OnEnable()
         {
             _input = InputReader.Instance;
@@ -60,6 +64,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Stops listening and hides the prompt.
         private void OnDisable()
         {
             if (_input != null)
@@ -74,6 +79,7 @@ namespace Alchemy.Gameplay
             _playerInRange = false;
         }
 
+        // Checks if the player is close and shows or hides the shop prompt.
         private void Update()
         {
             GameplayContext ctx = GameplayContext.Current;
@@ -106,6 +112,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Loads the item to sell if it is not loaded yet.
         private void ResolveItem()
         {
             if (itemOverride != null)
@@ -119,6 +126,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Sends item name, price and coins to the shop prompt UI.
         private void PublishPrompt()
         {
             ResolveItem();
@@ -141,6 +149,7 @@ namespace Alchemy.Gameplay
                 uv));
         }
 
+        // Buys one item if the player is close and has enough coins.
         private void OnInteractPressed()
         {
             if (!_playerInRange || TimeScaleService.IsMenuPaused) return;

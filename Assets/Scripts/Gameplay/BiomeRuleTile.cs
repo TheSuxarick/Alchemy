@@ -10,6 +10,7 @@ namespace Alchemy.Gameplay
     [CreateAssetMenu(fileName = "NewBiomeRuleTile", menuName = "Alchemy/Biome Rule Tile")]
     public class BiomeRuleTile : RuleTile
     {
+        // Treats every biome tile as "the same tile", so different biomes join without gaps.
         public override bool RuleMatch(int neighbor, TileBase other)
         {
             switch (neighbor)

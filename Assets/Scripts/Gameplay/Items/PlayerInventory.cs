@@ -28,11 +28,13 @@ namespace Alchemy.Gameplay
         public event Action Changed;
         public event Action<int> SelectionChanged;
 
+        // Creates an empty inventory with the given number of slots.
         public PlayerInventory(int slotCount = DefaultSlotCount)
         {
             _slots = new Slot[Mathf.Max(1, slotCount)];
         }
 
+        // Returns the slot at this index (empty if out of range).
         public Slot GetSlot(int index)
         {
             return index >= 0 && index < _slots.Length ? _slots[index] : default;
@@ -65,6 +67,7 @@ namespace Alchemy.Gameplay
             return remaining;
         }
 
+        // Adds coins.
         public void AddCoins(int amount)
         {
             if (amount <= 0) return;
@@ -105,6 +108,7 @@ namespace Alchemy.Gameplay
             return false;
         }
 
+        // Selects a hotbar slot.
         public void Select(int index)
         {
             int clamped = Mathf.Clamp(index, 0, _slots.Length - 1);

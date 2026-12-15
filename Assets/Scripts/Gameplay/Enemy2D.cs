@@ -66,6 +66,7 @@ namespace Alchemy.Gameplay
         protected virtual string DeathSfxName => "slime_death";
         protected virtual string ShatterSfxName => "slime_shatter";
 
+        // Gets physics, sprite and animator components and sets up the body.
         protected virtual void Awake()
         {
             Rb = GetComponent<Rigidbody2D>();
@@ -83,17 +84,20 @@ namespace Alchemy.Gameplay
             if (Anim == null) Anim = gameObject.AddComponent<Animator>();
         }
 
+        // Finds the player.
         protected virtual void Start()
         {
             ResolvePlayerReference();
         }
 
+        // Sets which player this enemy chases.
         public void InjectPlayer(PlayerController2D player)
         {
             PlayerCtrl = player;
             PlayerTransform = player != null ? player.transform : null;
         }
 
+        // Finds the player if we do not have it yet.
         protected void ResolvePlayerReference()
         {
             if (PlayerCtrl != null) return;
@@ -108,6 +112,7 @@ namespace Alchemy.Gameplay
             if (found != null) InjectPlayer(found);
         }
 
+        // Resets health, status and visuals when taken from the pool.
         public virtual void OnSpawnedFromPool()
         {
             IsDeadOrDespawned = false;
@@ -123,6 +128,7 @@ namespace Alchemy.Gameplay
             NotifyHealthChanged();
         }
 
+        // Stops the enemy when it goes back to the pool.
         public virtual void OnReturnedToPool()
         {
             IsDeadOrDespawned = true;
@@ -133,6 +139,7 @@ namespace Alchemy.Gameplay
             if (Rb != null) Rb.linearVelocity = Vector2.zero;
         }
 
+        // Every frame: hit flash, burn damage, knockback slow-down, then enemy logic and color.
         protected virtual void Update()
         {
             if (IsDeadOrDespawned) return;
@@ -162,10 +169,12 @@ namespace Alchemy.Gameplay
             UpdateSortingAndTint();
         }
 
+        // Per-frame logic for each enemy type (override in child classes).
         protected virtual void OnEnemyUpdate(float dt)
         {
         }
 
+        // Deals one tick of burn damage (no hit sound or push).
         protected virtual void ApplyBurnTickDamage(float burnDamage)
         {
             // Burn DoT deals silent fire damage without re-triggering impact hit SFX or knockback,
@@ -181,6 +190,7 @@ namespace Alchemy.Gameplay
                 playHitFeedback: false);
         }
 
+        // Draws lower enemies in front and updates sprite color.
         protected virtual void UpdateSortingAndTint()
         {
             if (Sr == null) return;
@@ -188,6 +198,7 @@ namespace Alchemy.Gameplay
             Sr.color = EvaluateSpriteColor();
         }
 
+        // Red during hit flash, otherwise the status color.
         protected virtual Color EvaluateSpriteColor()
         {
             if (HitFlashTimer > 0f)
@@ -197,8 +208,10 @@ namespace Alchemy.Gameplay
             return Status.EvaluateStatusTint(BaseSpriteColor, Time.time);
         }
 
+        // Each enemy type decides how a player spell hurts it.
         public abstract void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier);
 
+        // Takes plain physical damage (for example a thrown rock).
         public virtual bool TakeImpactDamage(float damage, Vector2 hitDirection, float knockbackSpeed)
         {
             if (IsDeadOrDespawned || damage <= 0f) return false;
@@ -216,6 +229,7 @@ namespace Alchemy.Gameplay
             return true;
         }
 
+        // Main damage code: lowers health, pushes back, shows the number, and kills if health is 0.
         protected void ApplyDamageInternal(
             float finalDamage,
             Vector2 hitDirection,
@@ -253,6 +267,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Plays death effect and sound, drops loot, tells the wave, and returns to the pool.
         protected virtual void HandleDeath(Vector2 hitDirection, bool shatterOnDeath, bool isElectric)
         {
             if (IsDeadOrDespawned) return;
@@ -293,6 +308,7 @@ namespace Alchemy.Gameplay
             return true;
         }
 
+        // Extra cleanup right before a dead enemy is removed (override if needed).
         protected virtual void OnBeforeDespawnOnDeath()
         {
         }
@@ -308,6 +324,7 @@ namespace Alchemy.Gameplay
             return position;
         }
 
+        // Gives the player some mana back on kill.
         private void RefundMana()
         {
             if (manaOnKill <= 0f) return;

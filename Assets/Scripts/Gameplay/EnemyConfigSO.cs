@@ -63,6 +63,7 @@ namespace Alchemy.Gameplay
         public EnemyConfigSO mageConfig;
         public EnemyConfigSO minotaurConfig;
 
+        // Returns the mage prefab for the given element.
         public ElementalMageEnemy2D GetMagePrefab(MageElement element)
         {
             return element switch

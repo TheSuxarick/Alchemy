@@ -10,6 +10,7 @@ namespace Alchemy.Gameplay
 
         private static BuffData[] _all;
 
+        // Clears the loaded list when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
@@ -25,6 +26,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // How likely each rarity is to be rolled (bigger = more common).
         private static int Weight(BuffRarity rarity)
         {
             switch (rarity)

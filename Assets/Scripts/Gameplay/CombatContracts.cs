@@ -10,6 +10,7 @@ namespace Alchemy.Gameplay
     /// </summary>
     public interface ISpellTarget
     {
+        // Called when a player spell hits this object.
         void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier);
     }
 
@@ -20,6 +21,7 @@ namespace Alchemy.Gameplay
     public interface IDamageable
     {
         bool IsAlive { get; }
+        // Deals damage with a push. Returns true if the hit was applied.
         bool TakeImpactDamage(float damage, Vector2 hitDirection, float knockbackSpeed);
     }
 
@@ -41,6 +43,7 @@ namespace Alchemy.Gameplay
         public bool IsBurning => BurnTimeRemaining > 0f;
         public bool IsStunned => StunTimeRemaining > 0f;
 
+        // Clears all status effects.
         public void Reset()
         {
             WetLevel = 0f;
@@ -135,12 +138,14 @@ namespace Alchemy.Gameplay
             return wetLightningMult;
         }
 
+        // Returns how much to slow movement when wet (1 = normal speed).
         public float GetMovementSpeedMultiplier(float maxSlowFactor = 0.45f)
         {
             if (WetLevel <= 0.05f) return 1f;
             return Mathf.Lerp(1f, 1f - maxSlowFactor, Mathf.Clamp01(WetLevel));
         }
 
+        // Returns the sprite color for the current status (stun flash, burn flicker, wet blue).
         public Color EvaluateStatusTint(Color baseColor, float time)
         {
             if (StunTimeRemaining > 0f)

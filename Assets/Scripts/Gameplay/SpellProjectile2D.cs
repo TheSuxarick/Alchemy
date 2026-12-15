@@ -33,6 +33,7 @@ namespace Alchemy.Gameplay
         private int _frameIndex;
         private bool _hasImpacted;
 
+        // Shoots a player spell projectile.
         public static void SpawnFromSpell(
             Vector3 spawnPos,
             Vector2 direction,
@@ -62,6 +63,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Shoots an enemy projectile that looks like a spell (slower, hurts the player).
         public static void SpawnEnemyFromSpell(
             Vector3 spawnPos,
             Vector2 direction,
@@ -93,6 +95,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Shoots a simple enemy orb. Player air spells can knock it away.
         public static void SpawnEnemySpore(
             Vector3 spawnPos,
             Vector2 direction,
@@ -123,6 +126,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Takes a projectile from the pool and sets its look, size, speed, damage and life time.
         public static SpellProjectile2D Spawn(
             Vector3 spawnPos,
             Vector2 direction,
@@ -182,6 +186,7 @@ namespace Alchemy.Gameplay
             return proj;
         }
 
+        // Builds a new projectile object when the pool is empty.
         private static SpellProjectile2D CreateProjectileTemplate()
         {
             var go = new GameObject("SpellProjectile");
@@ -201,6 +206,7 @@ namespace Alchemy.Gameplay
             return proj;
         }
 
+        // Caches the components.
         private void Awake()
         {
             if (_sr == null) _sr = GetComponent<SpriteRenderer>();
@@ -208,6 +214,7 @@ namespace Alchemy.Gameplay
             if (_rb == null) _rb = GetComponent<Rigidbody2D>();
         }
 
+        // Resets all state when taken from the pool.
         public void OnSpawnedFromPool()
         {
             _elapsed = 0f;
@@ -221,6 +228,7 @@ namespace Alchemy.Gameplay
             _impactFrames = null;
         }
 
+        // Clears references when going back to the pool.
         public void OnReturnedToPool()
         {
             _hasImpacted = true;
@@ -230,6 +238,7 @@ namespace Alchemy.Gameplay
             if (_sr != null) _sr.sprite = null;
         }
 
+        // Moves forward, plays the flight animation, and ends when its time is up.
         private void Update()
         {
             if (_hasImpacted) return;
@@ -256,6 +265,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // On hit: enemy shots hurt the player, player shots hurt targets.
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (_hasImpacted || other == null) return;
@@ -288,6 +298,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Plays the hit sound and effect, then returns to the pool.
         private void TriggerImpactAndDespawn()
         {
             if (_hasImpacted) return;
@@ -328,6 +339,7 @@ namespace Alchemy.Gameplay
         private float _timer;
         private int _index;
 
+        // Plays a one-time sprite animation at a position (taken from the pool).
         public static void Spawn(Vector3 position, Sprite[] frames, float fps, float scale)
         {
             if (frames == null || frames.Length == 0) return;
@@ -347,6 +359,7 @@ namespace Alchemy.Gameplay
             vfx._sr.sortingOrder = 16;
         }
 
+        // Builds a new effect object when the pool is empty.
         private static SpellImpactVfx CreateTemplate()
         {
             var go = new GameObject("SpellImpactVFX");
@@ -356,23 +369,27 @@ namespace Alchemy.Gameplay
             return vfx;
         }
 
+        // Caches the sprite renderer.
         private void Awake()
         {
             if (_sr == null) _sr = GetComponent<SpriteRenderer>();
         }
 
+        // Restarts the animation when taken from the pool.
         public void OnSpawnedFromPool()
         {
             _timer = 0f;
             _index = 0;
         }
 
+        // Clears frames when going back to the pool.
         public void OnReturnedToPool()
         {
             _frames = null;
             if (_sr != null) _sr.sprite = null;
         }
 
+        // Plays the frames once, then returns to the pool.
         private void Update()
         {
             if (_frames == null || _frames.Length == 0)

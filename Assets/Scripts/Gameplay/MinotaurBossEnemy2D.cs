@@ -72,12 +72,14 @@ namespace Alchemy.Gameplay
         protected override float KnockbackDamping => 8.0f;
         protected override bool CanBeStunned => false;
 
+        // Clears the cached animator when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticCache()
         {
             _cachedBossController = null;
         }
 
+        // Sets boss health, size, loot, animator and warning visuals.
         protected override void Awake()
         {
             maxHealth = 720f;
@@ -117,12 +119,14 @@ namespace Alchemy.Gameplay
             EnsureTelegraphVisuals();
         }
 
+        // Resets the fight state when taken from the pool.
         public override void OnSpawnedFromPool()
         {
             base.OnSpawnedFromPool();
             ResetBossCombatState();
         }
 
+        // Hides the boss HUD and warnings when going back to the pool.
         public override void OnReturnedToPool()
         {
             if (!isSummonedEcho)
@@ -135,6 +139,7 @@ namespace Alchemy.Gameplay
             base.OnReturnedToPool();
         }
 
+        // Puts every fight value back to the start (phase 1, full heals, base damage).
         private void ResetBossCombatState()
         {
             _state = BossState.Idle;
@@ -162,6 +167,7 @@ namespace Alchemy.Gameplay
             HideTelegraphs();
         }
 
+        // Sets health and damage for this wave. An "echo" is a smaller, weaker copy.
         public void ConfigureForWave(int waveNumber, WaveManager2D manager, bool asEcho = false)
         {
             ResetBossCombatState();
@@ -196,6 +202,7 @@ namespace Alchemy.Gameplay
             PublishHudState();
         }
 
+        // Counts down timers, runs the boss AI and updates animation.
         protected override void OnEnemyUpdate(float dt)
         {
             if (_armorBrokenTimer > 0f)
@@ -217,11 +224,13 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Burn damage ignores the boss armor.
         protected override void ApplyBurnTickDamage(float burnDamage)
         {
             TakeBossDamage(burnDamage, Vector2.zero, 0f, bypassArmor: true, new Color(1f, 0.45f, 0.15f), playHitAudio: false);
         }
 
+        // Picks the sprite color for hit, cracked armor, phase 2, wet or echo.
         protected override Color EvaluateSpriteColor()
         {
             if (HitFlashTimer > 0f) return new Color(1f, 0.45f, 0.45f, 1f);
@@ -232,6 +241,7 @@ namespace Alchemy.Gameplay
             return Color.white;
         }
 
+        // Boss AI: wakes up when the player is close, chases, then does each attack step by step.
         private void UpdateBossStateMachine(float dt)
         {
             _moveVel = Vector2.zero;
@@ -435,6 +445,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Chooses the next move: heal or summon (phase 2), else cleave, charge or slam.
         private void PickNextAttack(float dist, Vector2 toPlayer)
         {
             _lockedDir = toPlayer.sqrMagnitude > 0.001f ? toPlayer.normalized : Vector2.left;
@@ -481,12 +492,14 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Goes back to chasing and waits before the next attack.
         private void EnterChaseCooldown()
         {
             _state = BossState.Chase;
             _attackCooldown = _isPhase2 ? 1.1f : 1.75f;
         }
 
+        // Hits the player if close and shoots a fan of shockwaves forward.
         private void ExecuteAxeCleave()
         {
             AudioManager.Instance.PlaySfx("spell_air_cast", 0.9f, -0.22f);
@@ -527,6 +540,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Hits the player if close and shoots shockwaves in a circle.
         private void ExecuteEarthshakerSlam()
         {
             AudioManager.Instance.PlaySfx("env_rock_crack", 1.0f, -0.15f);
@@ -564,6 +578,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Moves the boss and hurts the player on touch (more while charging).
         private void FixedUpdate()
         {
             if (IsDeadOrDespawned) return;
@@ -586,6 +601,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Takes physical damage (armor still blocks part of it).
         public override bool TakeImpactDamage(float damage, Vector2 hitDirection, float knockbackSpeed)
         {
             if (IsDeadOrDespawned || damage <= 0f) return false;
@@ -600,6 +616,7 @@ namespace Alchemy.Gameplay
             return true;
         }
 
+        // Takes spell damage. Lightning stops healing; earth or wet+lightning cracks armor.
         public override void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier)
         {
             if (IsDeadOrDespawned) return;
@@ -662,6 +679,7 @@ namespace Alchemy.Gameplay
             spell.OnCustomHit(gameObject, hitDirection, boost);
         }
 
+        // Boss damage code: armor cuts damage by 40%, enters phase 2 at half health, dies at 0.
         private void TakeBossDamage(
             float amount,
             Vector2 hitDirection,
@@ -710,6 +728,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Hides warnings and the boss HUD on death.
         protected override void OnBeforeDespawnOnDeath()
         {
             HideTelegraphs();
@@ -719,6 +738,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Sends health and armor state to the boss health bar.
         private void PublishHudState()
         {
             if (isSummonedEcho) return;
@@ -735,6 +755,7 @@ namespace Alchemy.Gameplay
             GameplayEvents.PublishBossHud(new BossHudSnapshot(true, currentHealth, maxHealth, armorState));
         }
 
+        // Starts the angry second phase and summons slimes.
         private void EnterPhase2()
         {
             _isPhase2 = true;
@@ -752,6 +773,7 @@ namespace Alchemy.Gameplay
             PublishHudState();
         }
 
+        // Spawns a weaker boss copy next to the boss.
         private void SpawnSummonedEcho()
         {
             Vector3 spawnPos = transform.position + new Vector3(Random.value > 0.5f ? 2.6f : -2.6f, -1.2f, 0f);
@@ -776,6 +798,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Spawns a few slimes next to the boss.
         private void SummonMinionSlimes(int count)
         {
             int wave = _waveManager != null ? _waveManager.CurrentWave : 1;
@@ -795,12 +818,14 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Hides the attack warning shapes.
         private void HideTelegraphs()
         {
             if (_slamTelegraphSr != null) _slamTelegraphSr.enabled = false;
             if (_chargeLaneSr != null) _chargeLaneSr.enabled = false;
         }
 
+        // Finds or creates the slam circle and charge lane warning shapes.
         private void EnsureTelegraphVisuals()
         {
             Transform existingSlam = transform.Find("SlamTelegraph");

@@ -38,6 +38,7 @@ namespace Alchemy.Gameplay
             new[] { C(140, 92, 84), C(186, 118, 90), C(214, 150, 108), C(232, 178, 128), C(242, 202, 156) },   // autumn orange
         };
 
+        // Short helper to make a solid color.
         private static Color32 C(byte r, byte g, byte b) => new Color32(r, g, b, 255);
 
         // Hand-drawn tumble frames, 6x5 pixels, authored top row first.
@@ -108,6 +109,7 @@ namespace Alchemy.Gameplay
 
         public float CurrentWindSpeed { get; private set; }
 
+        // Hooks into scene loading so wind is added to gameplay scenes.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
@@ -116,8 +118,10 @@ namespace Alchemy.Gameplay
             TryCreateFor(SceneManager.GetActiveScene());
         }
 
+        // Runs after each scene loads.
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => TryCreateFor(scene);
 
+        // Adds the wind object if the scene has a "WorldGrid" and no wind yet.
         private static void TryCreateFor(Scene scene)
         {
             if (!scene.IsValid() || !scene.isLoaded) return;
@@ -129,6 +133,7 @@ namespace Alchemy.Gameplay
             go.AddComponent<WindAmbience2D>();
         }
 
+        // Builds leaf sprites, makes all leaf and line objects, and adds some leaves at start.
         private void Awake()
         {
             _gustSeed = Random.value * 100f;
@@ -175,6 +180,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Frees the material, textures and sprites made at runtime.
         private void OnDestroy()
         {
             if (_lineMaterial != null) Destroy(_lineMaterial);
@@ -189,6 +195,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Changes wind strength over time (gusts) and spawns and moves leaves and lines.
         private void Update()
         {
             if (_cam == null)
@@ -227,6 +234,7 @@ namespace Alchemy.Gameplay
 
         // ---------- Leaves ----------
 
+        // Turns on a free leaf at the screen edge (or anywhere on start) with random look.
         private void SpawnLeaf(bool prewarm)
         {
             int slot = -1;
@@ -287,6 +295,7 @@ namespace Alchemy.Gameplay
             leaf.Tr.gameObject.SetActive(true);
         }
 
+        // Moves leaves with the wind, flips through tumble frames, fades them, and hides them when done.
         private void UpdateLeaves(float dt, float t)
         {
             GetViewRect(out Vector2 min, out Vector2 max);
@@ -334,6 +343,7 @@ namespace Alchemy.Gameplay
 
         // ---------- Wind lines ----------
 
+        // Turns on a free wind line at a random spot.
         private void SpawnLine()
         {
             int slot = -1;
@@ -362,6 +372,7 @@ namespace Alchemy.Gameplay
             UpdateLineShape(ref line);
         }
 
+        // Ages wind lines and hides them when done.
         private void UpdateLines(float dt)
         {
             for (int i = 0; i < _lines.Length; i++)
@@ -381,6 +392,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Draws the wavy line (sometimes with a curl) and fades it in and out.
         private void UpdateLineShape(ref WindLine line)
         {
             Vector2 dir = windDirection.normalized;
@@ -430,6 +442,7 @@ namespace Alchemy.Gameplay
 
         // ---------- Helpers ----------
 
+        // Returns the world area the camera can see.
         private void GetViewRect(out Vector2 min, out Vector2 max)
         {
             if (_cam == null)
@@ -446,6 +459,7 @@ namespace Alchemy.Gameplay
             max = new Vector2(c.x + w, c.y + h);
         }
 
+        // Makes the small pixel leaf sprites from the text drawings and color palettes.
         private void BuildLeafSprites()
         {
             _leafSprites = new Sprite[LeafPalettes.Length, LeafFrames.Length];

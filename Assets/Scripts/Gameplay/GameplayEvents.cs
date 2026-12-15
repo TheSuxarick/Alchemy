@@ -118,6 +118,7 @@ namespace Alchemy.Gameplay
         /// <summary>True when a death screen is listening; without one the player respawns instead.</summary>
         public static bool HasPlayerDiedListener => PlayerDied != null;
 
+        // Clears all events and state when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState()
         {
@@ -140,11 +141,13 @@ namespace Alchemy.Gameplay
             RunWon?.Invoke(wavesCleared);
         }
 
+        // Marks the run as not won again.
         internal static void ResetRunWon()
         {
             IsRunWon = false;
         }
 
+        // Tells the UI the player died.
         public static void PublishPlayerDied(PlayerController2D player)
         {
             PlayerDied?.Invoke(player);
@@ -158,34 +161,40 @@ namespace Alchemy.Gameplay
             return true;
         }
 
+        // Tells listeners the gameplay context is ready.
         internal static void PublishContextReady(GameplayContext context)
         {
             ContextReady?.Invoke(context);
         }
 
+        // Sends new boss health/armor info to the boss HUD.
         public static void PublishBossHud(BossHudSnapshot snapshot)
         {
             CurrentBossSnapshot = snapshot;
             BossHudChanged?.Invoke(snapshot);
         }
 
+        // Hides the boss HUD.
         public static void ClearBossHud()
         {
             CurrentBossSnapshot = default;
             BossHudChanged?.Invoke(default);
         }
 
+        // Asks the UI to show a wave banner.
         public static void PublishWaveBanner(WaveBannerPayload banner)
         {
             WaveBannerRequested?.Invoke(banner);
         }
 
+        // Sends shop info to the shop prompt UI.
         public static void PublishShopPrompt(ShopPromptSnapshot snapshot)
         {
             CurrentShopPrompt = snapshot;
             ShopPromptChanged?.Invoke(snapshot);
         }
 
+        // Hides the shop prompt.
         public static void ClearShopPrompt()
         {
             CurrentShopPrompt = default;

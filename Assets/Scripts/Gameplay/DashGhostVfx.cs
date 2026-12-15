@@ -17,6 +17,7 @@ namespace Alchemy.Gameplay
         private float _elapsed;
         private float _duration;
 
+        // Shows a fading copy of the player sprite at the given spot (taken from the pool).
         public static void Spawn(Vector3 position, Vector3 scale, Sprite sprite, bool flipX, int sortingOrder, Color tint)
         {
             if (sprite == null) return;
@@ -37,6 +38,7 @@ namespace Alchemy.Gameplay
             ghost._duration = DefaultDuration;
         }
 
+        // Builds a new ghost object when the pool is empty.
         private static DashGhostVfx CreateInstance()
         {
             var go = new GameObject("DashGhost");
@@ -46,21 +48,25 @@ namespace Alchemy.Gameplay
             return vfx;
         }
 
+        // Caches the sprite renderer.
         private void Awake()
         {
             if (_sr == null) _sr = GetComponent<SpriteRenderer>();
         }
 
+        // Resets the fade timer when reused from the pool.
         public void OnSpawnedFromPool()
         {
             _elapsed = 0f;
         }
 
+        // Clears the sprite when going back to the pool.
         public void OnReturnedToPool()
         {
             if (_sr != null) _sr.sprite = null;
         }
 
+        // Fades the ghost out and returns it to the pool when done.
         private void Update()
         {
             _elapsed += Time.deltaTime;

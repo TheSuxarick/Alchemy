@@ -123,6 +123,7 @@ namespace Alchemy.Gameplay
         /// <summary>World position where spells spawn: the wand tip, or the player's position if the wand isn't built.</summary>
         public Vector3 WandTipWorldPosition => _wandTip != null ? _wandTip.position : transform.position;
 
+        // Sets up health, physics and builds the player visuals.
         private void Awake()
         {
             // Start at full health; damage/heal popups appear this far above the player.
@@ -147,6 +148,7 @@ namespace Alchemy.Gameplay
         // Health restored per second while the regeneration lasts.
         private float _healthRegenRate;
 
+        // Starts listening to dash, potion and spell events.
         private void OnEnable()
         {
             // Listen to the input actions this class handles.
@@ -158,12 +160,14 @@ namespace Alchemy.Gameplay
             BindSpellController(_spellController);
         }
 
+        // Makes sure the gameplay context exists.
         private void Start()
         {
             // Make sure the scene's GameplayContext (inventory etc.) exists.
             GameplayContext.EnsureForActiveScene();
         }
 
+        // Stops listening to all input and spell events.
         private void OnDisable()
         {
             // Unsubscribe everything subscribed in OnEnable so no events fire into a disabled player.

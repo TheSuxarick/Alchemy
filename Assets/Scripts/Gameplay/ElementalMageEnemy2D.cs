@@ -40,6 +40,7 @@ namespace Alchemy.Gameplay
         protected override float BurnTickInterval => 0.55f;
         protected override float KnockbackDamping => 7.0f;
 
+        // Clears cached spells and animators when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticCaches()
         {
@@ -47,6 +48,7 @@ namespace Alchemy.Gameplay
             CachedElementControllers.Clear();
         }
 
+        // Sets mage health, physics, collider and visuals.
         protected override void Awake()
         {
             if (maxHealth <= 0f || Mathf.Approximately(maxHealth, 100f))
@@ -67,12 +69,14 @@ namespace Alchemy.Gameplay
             ConfigureElementVisualsAndSpell();
         }
 
+        // Gives a random delay before the first cast.
         protected override void Start()
         {
             base.Start();
             _cooldownTimer = Random.Range(0.6f, 1.4f);
         }
 
+        // Resets movement, casting and visuals when taken from the pool.
         public override void OnSpawnedFromPool()
         {
             base.OnSpawnedFromPool();
@@ -83,6 +87,7 @@ namespace Alchemy.Gameplay
             ConfigureElementVisualsAndSpell();
         }
 
+        // Stops movement and casting when going back to the pool.
         public override void OnReturnedToPool()
         {
             base.OnReturnedToPool();
@@ -90,6 +95,7 @@ namespace Alchemy.Gameplay
             CancelWindup();
         }
 
+        // Changes the mage element (fire, lightning, water, darkness).
         public void InitializeElement(MageElement targetElement)
         {
             if (element != targetElement)
@@ -100,6 +106,7 @@ namespace Alchemy.Gameplay
             ConfigureElementVisualsAndSpell();
         }
 
+        // Loads the spell and animator for the element and colors the cast ring.
         private void ConfigureElementVisualsAndSpell()
         {
             if (castSpell == null)
@@ -130,6 +137,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Returns the color of the mage element.
         private Color GetElementColor()
         {
             if (castSpell != null) return castSpell.spellColor;
@@ -142,6 +150,7 @@ namespace Alchemy.Gameplay
             };
         }
 
+        // Returns the spell flag of its own element (it is immune to it).
         private SpellAttributeFlags GetOwnElementFlag()
         {
             return element switch
@@ -154,6 +163,7 @@ namespace Alchemy.Gameplay
             };
         }
 
+        // Runs the AI and updates the walk animation.
         protected override void OnEnemyUpdate(float dt)
         {
             UpdateAi(dt);
@@ -164,6 +174,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Keeps a safe distance from the player, then charges and casts a spell.
         private void UpdateAi(float dt)
         {
             _moveVel = Vector2.zero;
@@ -235,12 +246,14 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Stops a cast that is charging.
         private void CancelWindup()
         {
             _isWindingUp = false;
             if (_telegraphRing != null) _telegraphRing.enabled = false;
         }
 
+        // Shoots the element spell at the player.
         private void FireElementalSpell()
         {
             Vector2 aimDir = PlayerTransform != null
@@ -268,12 +281,14 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Moves the mage body.
         private void FixedUpdate()
         {
             if (IsDeadOrDespawned) return;
             Rb.MovePosition(ClampToMap(Rb.position + (_moveVel + KnockbackVel) * Time.fixedDeltaTime));
         }
 
+        // Takes spell damage, but is immune to its own element.
         public override void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier)
         {
             if (IsDeadOrDespawned) return;
@@ -319,6 +334,7 @@ namespace Alchemy.Gameplay
             spell.OnCustomHit(gameObject, hitDirection, boost);
         }
 
+        // Finds or creates the ring shown while charging a cast.
         private void EnsureTelegraphRing()
         {
             Transform existing = transform.Find("CastTelegraph");

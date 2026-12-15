@@ -26,6 +26,7 @@ namespace Alchemy.Gameplay
         private static ElementalMageEnemy2D[] _fallbackMageTemplates;
         private static MinotaurBossEnemy2D _fallbackBossTemplate;
 
+        // Clears all caches when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ClearCaches()
         {
@@ -38,6 +39,7 @@ namespace Alchemy.Gameplay
             _fallbackBossTemplate = null;
         }
 
+        // Loads the enemy catalog once.
         private static EnemyCatalogSO GetCatalog()
         {
             if (!_catalogSearched)
@@ -48,6 +50,7 @@ namespace Alchemy.Gameplay
             return _catalog;
         }
 
+        // Spawns a slime from the pool with health based on the wave.
         public static SlimeEnemy2D SpawnSlime(Vector3 position, int variantIndex, int waveNumber)
         {
             PoolService pool = PoolService.Instance;
@@ -80,6 +83,7 @@ namespace Alchemy.Gameplay
             return slime;
         }
 
+        // Spawns a mage of an element with health based on the wave.
         public static ElementalMageEnemy2D SpawnMage(Vector3 position, MageElement element, int waveNumber)
         {
             PoolService pool = PoolService.Instance;
@@ -107,6 +111,7 @@ namespace Alchemy.Gameplay
             return mage;
         }
 
+        // Spawns the Minotaur boss (or a weaker "echo" copy).
         public static MinotaurBossEnemy2D SpawnMinotaur(Vector3 position, int waveNumber, WaveManager2D waveManager, bool asEcho)
         {
             PoolService pool = PoolService.Instance;
@@ -127,6 +132,7 @@ namespace Alchemy.Gameplay
             return boss;
         }
 
+        // Loads the slime color animators once.
         private static RuntimeAnimatorController[] GetSlimeControllers()
         {
             if (_cachedSlimeControllers != null) return _cachedSlimeControllers;
@@ -141,6 +147,7 @@ namespace Alchemy.Gameplay
             return _cachedSlimeControllers;
         }
 
+        // Makes a hidden parent object for backup enemy templates.
         private static Transform EnsureTemplateRoot()
         {
             if (_templateRoot != null) return _templateRoot;
@@ -150,6 +157,7 @@ namespace Alchemy.Gameplay
             return _templateRoot;
         }
 
+        // Gets the slime prefab from the catalog, or makes a backup template.
         private static SlimeEnemy2D ResolveSlimePrefab(int variantIndex)
         {
             EnemyCatalogSO catalog = GetCatalog();
@@ -180,6 +188,7 @@ namespace Alchemy.Gameplay
             return _fallbackSlimeTemplates[idx];
         }
 
+        // Gets the mage prefab from the catalog, or makes a backup template.
         private static ElementalMageEnemy2D ResolveMagePrefab(MageElement element)
         {
             EnemyCatalogSO catalog = GetCatalog();
@@ -208,6 +217,7 @@ namespace Alchemy.Gameplay
             return _fallbackMageTemplates[idx];
         }
 
+        // Gets the boss prefab from the catalog, or makes a backup template.
         private static MinotaurBossEnemy2D ResolveMinotaurPrefab()
         {
             EnemyCatalogSO catalog = GetCatalog();

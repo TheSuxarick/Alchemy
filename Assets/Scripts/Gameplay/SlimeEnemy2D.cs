@@ -28,12 +28,14 @@ namespace Alchemy.Gameplay
         protected override float BurnDamagePerTick => 5f;
         protected override float BurnTickInterval => 0.45f;
 
+        // Clears the cached animator when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticCache()
         {
             _defaultGreenAnimator = null;
         }
 
+        // Sets slime health, popup height and collider size.
         protected override void Awake()
         {
             if (maxHealth <= 0f || Mathf.Approximately(maxHealth, 100f))
@@ -49,12 +51,14 @@ namespace Alchemy.Gameplay
             ApplyAnimatorController();
         }
 
+        // Starts the hop timer at a random point so slimes do not hop together.
         protected override void Start()
         {
             base.Start();
             _hopCycleTimer = Random.Range(0f, hopPauseDuration + hopLeapDuration);
         }
 
+        // Resets size, hop and animator when taken from the pool.
         public override void OnSpawnedFromPool()
         {
             base.OnSpawnedFromPool();
@@ -64,6 +68,7 @@ namespace Alchemy.Gameplay
             ApplyAnimatorController();
         }
 
+        // Changes the slime color/animation.
         public void SetAnimatorController(RuntimeAnimatorController controller)
         {
             if (controller != null)
@@ -73,6 +78,7 @@ namespace Alchemy.Gameplay
             ApplyAnimatorController();
         }
 
+        // Puts the animator on the slime (green by default).
         private void ApplyAnimatorController()
         {
             if (animatorController == null)
@@ -90,6 +96,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Hops toward the player with a squash and stretch, and hurts the player on touch.
         private void FixedUpdate()
         {
             if (IsDeadOrDespawned) return;
@@ -160,6 +167,7 @@ namespace Alchemy.Gameplay
             Rb.MovePosition(ClampToMap(Rb.position + (moveVel + KnockbackVel) * fdt));
         }
 
+        // Takes spell damage with element effects (wet, burn, stun, push).
         public override void ApplySpellHit(SpellData spell, Vector2 hitDirection, float boostMultiplier)
         {
             if (IsDeadOrDespawned) return;

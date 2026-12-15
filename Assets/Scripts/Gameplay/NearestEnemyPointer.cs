@@ -20,6 +20,7 @@ namespace Alchemy.Gameplay
         private WaveManager2D _waves;
         private SpriteRenderer _sr;
 
+        // Gives the pointer the player and wave manager to follow.
         public void Initialize(PlayerController2D player, WaveManager2D waves)
         {
             _player = player;
@@ -27,6 +28,7 @@ namespace Alchemy.Gameplay
             EnsureSpriteRenderer();
         }
 
+        // Creates the sprite renderer and loads the arrow sprite.
         private void EnsureSpriteRenderer()
         {
             if (_sr != null) return;
@@ -49,6 +51,7 @@ namespace Alchemy.Gameplay
             _sr.enabled = false;
         }
 
+        // Places the arrow around the player, pointing at the nearest enemy (only when few enemies are left).
         private void LateUpdate()
         {
             if (_sr == null) EnsureSpriteRenderer();

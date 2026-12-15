@@ -66,6 +66,7 @@ namespace Alchemy.Gameplay
 
         public float WetLevel => _wetLevel;
 
+        // Caches components and sets the draw order.
         private void Awake()
         {
             _sr = GetComponent<SpriteRenderer>();
@@ -73,6 +74,7 @@ namespace Alchemy.Gameplay
             UpdateYSortingOrder();
         }
 
+        // Starts the idle animation at a random frame so objects do not move in sync.
         private void Start()
         {
             if (_animator != null && _animator.runtimeAnimatorController != null)
@@ -81,11 +83,13 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Frees the burn texture when destroyed.
         private void OnDestroy()
         {
             ReleaseRuntimeBurnAssets();
         }
 
+        // Deletes the runtime texture and sprite made for burning.
         private void ReleaseRuntimeBurnAssets()
         {
             if (_runtimeSprite != null)
@@ -100,6 +104,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Draws lower objects in front.
         private void UpdateYSortingOrder()
         {
             if (sortByY && _sr != null)
@@ -109,6 +114,7 @@ namespace Alchemy.Gameplay
         }
 
 #if UNITY_EDITOR
+        // Updates draw order in the editor when values change.
         private void OnValidate()
         {
             if (_sr == null) _sr = GetComponent<SpriteRenderer>();
@@ -116,6 +122,7 @@ namespace Alchemy.Gameplay
         }
 #endif
 
+        // Reacts to a spell: air pushes, water wets, fire burns, lightning/earth break it.
         public void ApplySpellHit(SpellData spell, Vector2 hitDir, float boostMultiplier)
         {
             if (spell == null || _isFalling || _hasFallen) return;
@@ -207,6 +214,7 @@ namespace Alchemy.Gameplay
             spell.OnCustomHit(gameObject, normDir, boost);
         }
 
+        // Starts the tree falling (frame animation, or a simple tip-over).
         private void BeginTreeFall(Vector2 hitDir)
         {
             _isFalling = true;
@@ -234,6 +242,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Every frame: sliding (can hit enemies), sway back, drying, and burning.
         private void Update()
         {
             if (_hasFallen) return;
@@ -322,6 +331,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Plays the fall, then leaves a stump or removes the tree.
         private void UpdateTreeFall(float dt)
         {
             if (fallFrames != null && fallFrames.Length > 0 && _sr != null)
@@ -388,6 +398,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Copies the sprite into an editable texture so pixels can burn.
         private void EnsureRuntimeBurnTexture()
         {
             if (_runtimeTex != null || _sr == null || _sr.sprite == null) return;
@@ -438,6 +449,7 @@ namespace Alchemy.Gameplay
             _sr.sprite = _runtimeSprite;
         }
 
+        // Sets a few random pixels on fire to start the burn.
         private void SeedInitialFirePixels()
         {
             if (_pixelBurnStage == null) return;
@@ -455,6 +467,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Grows the area that has burning pixels (so we only check that area).
         private void ExpandActiveBurnBounds(int x, int y)
         {
             if (x < _burnMinX) _burnMinX = x;
@@ -463,6 +476,7 @@ namespace Alchemy.Gameplay
             if (y > _burnMaxY) _burnMaxY = y;
         }
 
+        // Burns pixels step by step (orange, red, black, gone) and spreads fire. Destroys the object when all burned.
         private void StepPixelBurn()
         {
             if (_runtimeTex == null || _pixelBurnStage == null || _burnMaxX < _burnMinX) return;
@@ -546,6 +560,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Maybe sets a nearby pixel on fire.
         private void TrySpreadToNeighbor(int nx, int ny, float chance)
         {
             if (nx < 0 || nx >= _texW || ny < 0 || ny >= _texH) return;
@@ -576,6 +591,7 @@ namespace Alchemy.Gameplay
         private float _lifetime;
         private Color _initialTint;
 
+        // Breaks a sprite into small pieces that fly away.
         public static void Spawn(SpriteRenderer sourceRenderer, Vector2 hitDir, bool isElectric)
         {
             if (sourceRenderer == null || sourceRenderer.sprite == null) return;
@@ -616,6 +632,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Builds a new shard object when the pool is empty.
         private static PixelShatterVfx CreateTemplate()
         {
             var go = new GameObject("PixelShard");
@@ -625,21 +642,25 @@ namespace Alchemy.Gameplay
             return vfx;
         }
 
+        // Caches the sprite renderer.
         private void Awake()
         {
             if (_sr == null) _sr = GetComponent<SpriteRenderer>();
         }
 
+        // Resets the timer when taken from the pool.
         public void OnSpawnedFromPool()
         {
             _elapsed = 0f;
         }
 
+        // Clears the sprite when going back to the pool.
         public void OnReturnedToPool()
         {
             if (_sr != null) _sr.sprite = null;
         }
 
+        // Moves, bounces, spins and fades the shard, then returns it to the pool.
         private void Update()
         {
             float dt = Time.deltaTime;

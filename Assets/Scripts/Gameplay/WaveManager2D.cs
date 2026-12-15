@@ -60,6 +60,7 @@ namespace Alchemy.Gameplay
         private float _victoryTimer;
         private bool _victoryPublished;
 
+        // Gives the wave manager the player and the map.
         public void InjectDependencies(PlayerController2D player, WorldMapService worldMap)
         {
             _player = player;
@@ -84,6 +85,7 @@ namespace Alchemy.Gameplay
             return best;
         }
 
+        // Starts the first wave if not started yet.
         private void Start()
         {
             GameplayContext.EnsureForActiveScene();
@@ -93,6 +95,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Sets map size and boss spot, then starts the first wave (or the saved wave).
         public void Initialize(int widthTiles, int heightTiles, Vector2 gladeCenter)
         {
             if (_started) return;
@@ -109,6 +112,7 @@ namespace Alchemy.Gameplay
             StartWave(firstWave, absorbPrePlacedSceneEnemies: true);
         }
 
+        // Adds an enemy to this wave and listens for its death.
         public void RegisterSpawnedEnemy(Enemy2D enemy)
         {
             if (enemy == null || !enemy.IsAlive) return;
@@ -120,6 +124,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Same as above, but from a GameObject.
         public void RegisterSpawnedEnemy(GameObject enemyGo)
         {
             if (enemyGo != null && enemyGo.TryGetComponent(out Enemy2D enemy))
@@ -128,6 +133,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Removes a dead enemy from the wave list.
         private void OnEnemyDefeated(Enemy2D enemy)
         {
             if (enemy != null)
@@ -138,6 +144,7 @@ namespace Alchemy.Gameplay
             StateChanged?.Invoke();
         }
 
+        // Moves the wave forward: enemies -> boss -> break (or victory) -> next wave.
         private void Update()
         {
             if (!_started) return;
@@ -223,6 +230,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Spawns slimes and mages for this wave and shows the wave banner.
         private void StartWave(int waveNumber, bool absorbPrePlacedSceneEnemies)
         {
             ResolveDependencies();
@@ -274,6 +282,7 @@ namespace Alchemy.Gameplay
             StateChanged?.Invoke();
         }
 
+        // Spawns the Minotaur boss with some helper enemies.
         private void StartBossPhase()
         {
             ResolveDependencies();
@@ -315,6 +324,7 @@ namespace Alchemy.Gameplay
             StateChanged?.Invoke();
         }
 
+        // Heals the player, shows the reward screen and starts the break before the next wave.
         private void CompleteWaveAndStartIntermission()
         {
             ResolveDependencies();
@@ -390,6 +400,7 @@ namespace Alchemy.Gameplay
             StateChanged?.Invoke();
         }
 
+        // Called when the reward screen closes: saves and shortens the break.
         private void OnWaveRewardClosed()
         {
             _awaitingReward = false;
@@ -398,12 +409,14 @@ namespace Alchemy.Gameplay
             StateChanged?.Invoke();
         }
 
+        // Saves the game after a cleared wave.
         private void Autosave()
         {
             GameplayContext ctx = GameplayContext.Current;
             if (ctx != null && ctx.Saves != null) ctx.Saves.SaveAfterWave(CurrentWave);
         }
 
+        // Picks a walkable spot for the boss, away from the player.
         private Vector3 PickBossSpawnPosition(Vector3 playerPos)
         {
             Vector2 preferred = Vector2.Distance(playerPos, bossGladeCenter) >= 6.5f
@@ -423,6 +436,7 @@ namespace Alchemy.Gameplay
             return new Vector3(preferred.x, preferred.y, 0f);
         }
 
+        // Spawns some slimes at valid spots.
         private void SpawnSlimes(int count, Vector2? nearPoint, float minPlayerDist)
         {
             Vector2 playerPos = _player != null ? (Vector2)_player.transform.position : Vector2.zero;
@@ -435,6 +449,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Spawns some mages at valid spots with mixed elements.
         private void SpawnMages(int count, Vector2? nearPoint, float minPlayerDist)
         {
             Vector2 playerPos = _player != null ? (Vector2)_player.transform.position : Vector2.zero;
@@ -448,6 +463,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Finds a spawn spot (uses the map if we have it, else random).
         private Vector2 FindSpawnPos(Vector2 playerPos, float minPlayerDist, Vector2? nearPoint, float clearanceRadius)
         {
             if (_worldMap != null)
@@ -460,6 +476,7 @@ namespace Alchemy.Gameplay
             return new Vector2(UnityEngine.Random.Range(-halfW, halfW), UnityEngine.Random.Range(-halfH, halfH));
         }
 
+        // Finds the player and map if they are missing.
         private void ResolveDependencies()
         {
             if (GameplayContext.Current != null)
@@ -472,6 +489,7 @@ namespace Alchemy.Gameplay
             if (_worldMap == null) _worldMap = FindAnyObjectByType<WorldMapService>();
         }
 
+        // Stops listening to all enemies and clears the list.
         private void ClearEnemySubscriptions()
         {
             foreach (Enemy2D enemy in _activeEnemies)
@@ -484,6 +502,7 @@ namespace Alchemy.Gameplay
             _activeEnemies.Clear();
         }
 
+        // Cleans up enemy listeners.
         private void OnDestroy()
         {
             ClearEnemySubscriptions();

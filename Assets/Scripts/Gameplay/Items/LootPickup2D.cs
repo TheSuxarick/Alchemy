@@ -73,6 +73,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Clears cached items and sprites when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
@@ -98,6 +99,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Returns (and caches) the sprite for a coin or mana orb.
         private static Sprite GetSprite(LootKind kind)
         {
             if (kind == LootKind.ManaOrb)
@@ -113,6 +115,7 @@ namespace Alchemy.Gameplay
             return _coinSprite;
         }
 
+        // Cuts the item icon out of its sprite sheet.
         private static Sprite BuildSprite(ItemData item, string spriteName)
         {
             if (item == null || !item.HasIcon) return null;
@@ -125,6 +128,7 @@ namespace Alchemy.Gameplay
             return sprite;
         }
 
+        // Builds a new pickup object with a shadow and a visual.
         private static LootPickup2D CreateInstance()
         {
             var go = new GameObject("CoinPickup");
@@ -148,6 +152,7 @@ namespace Alchemy.Gameplay
             return coin;
         }
 
+        // Starts the pop-out jump in a random direction.
         private void Launch(Vector3 origin, Sprite sprite, LootKind kind)
         {
             _kind = kind;
@@ -172,17 +177,20 @@ namespace Alchemy.Gameplay
             ApplyVisual();
         }
 
+        // Resets the age when reused from the pool.
         public void OnSpawnedFromPool()
         {
             _age = 0f;
         }
 
+        // Clears references when going back to the pool.
         public void OnReturnedToPool()
         {
             if (_visualSr != null) _visualSr.sprite = null;
             _player = null;
         }
 
+        // Moves the jump/bounce, handles despawn time and pickup.
         private void Update()
         {
             float dt = Time.deltaTime;
@@ -224,6 +232,7 @@ namespace Alchemy.Gameplay
             ApplyVisual();
         }
 
+        // Picks up when touching the player, or pulls toward the player when close.
         private void TickPlayerInteraction(float dt)
         {
             if (_player == null || !_landed) return;
@@ -244,6 +253,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Gives coins or mana, plays effect and sound, then removes the pickup.
         private void Collect()
         {
             GameplayContext ctx = GameplayContext.Current;
@@ -276,6 +286,7 @@ namespace Alchemy.Gameplay
             PoolService.ReturnOrDestroy(gameObject);
         }
 
+        // Updates position, spin/pulse, shadow size and blinking.
         private void ApplyVisual()
         {
             transform.position = new Vector3(_ground.x, _ground.y, 0f);

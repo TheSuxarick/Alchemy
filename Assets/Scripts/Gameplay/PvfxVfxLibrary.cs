@@ -21,6 +21,7 @@ namespace Alchemy.Gameplay
             }
         }
 
+        // Forgets the cached library when play mode restarts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ClearCache()
         {

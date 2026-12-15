@@ -29,11 +29,13 @@ namespace Alchemy.Gameplay
 
         public bool HasTilemaps => _hasTilemaps;
 
+        // Finds the tilemaps on start.
         private void Awake()
         {
             RefreshTilemaps();
         }
 
+        // Finds the water, ground and bridge tilemaps under "WorldGrid".
         public void RefreshTilemaps()
         {
             _waterTilemap = null;
@@ -57,6 +59,7 @@ namespace Alchemy.Gameplay
             _hasTilemaps = _waterTilemap != null && _groundTilemap != null;
         }
 
+        // True if this spot is water (not ground, bridge or ice).
         public bool IsPositionInWater(Vector2 worldPos)
         {
             if (!_hasTilemaps) return false;
@@ -72,6 +75,7 @@ namespace Alchemy.Gameplay
             return !IsIceTile(waterTile);
         }
 
+        // True if this spot is land (or ice) and has no obstacle nearby.
         public bool IsWalkableLand(Vector2 worldPos, float clearanceRadius = 0.42f)
         {
             if (_hasTilemaps)
@@ -99,6 +103,7 @@ namespace Alchemy.Gameplay
             return true;
         }
 
+        // Finds a random walkable spot far enough from the player (or near a given point).
         public Vector2 FindValidSpawnPoint(
             Vector2 playerPos,
             float minPlayerDist,
@@ -157,6 +162,7 @@ namespace Alchemy.Gameplay
             return anchor;
         }
 
+        // Moves a position to the closest walkable spot if it is not walkable.
         public Vector3 ClampToWalkableNear(Vector3 desiredPos, float maxSearchRadius = 3.5f)
         {
             Vector2 pos2D = desiredPos;
@@ -179,6 +185,7 @@ namespace Alchemy.Gameplay
             return desiredPos;
         }
 
+        // True if the tile is ice (checks its name once, then caches it).
         private bool IsIceTile(TileBase tile)
         {
             EntityId id = tile.GetEntityId();
