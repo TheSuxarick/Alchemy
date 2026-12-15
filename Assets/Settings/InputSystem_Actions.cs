@@ -163,6 +163,36 @@ namespace Alchemy.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Interact"",
+                    ""type"": ""Button"",
+                    ""id"": ""a1b2c3d4-1111-4444-8888-100000000001"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""UseHealPotion"",
+                    ""type"": ""Button"",
+                    ""id"": ""a1b2c3d4-1111-4444-8888-100000000002"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""UseManaPotion"",
+                    ""type"": ""Button"",
+                    ""id"": ""a1b2c3d4-1111-4444-8888-100000000003"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -427,6 +457,50 @@ namespace Alchemy.Input
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
                     ""action"": ""ToggleGrimoire"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b1b2c3d4-2222-4444-8888-200000000001"",
+                    ""path"": ""<Keyboard>/f"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""Interact"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b1b2c3d4-2222-4444-8888-200000000002"",
+                    ""path"": ""<Gamepad>/buttonWest"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""Interact"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b1b2c3d4-2222-4444-8888-200000000003"",
+                    ""path"": ""<Keyboard>/1"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""UseHealPotion"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b1b2c3d4-2222-4444-8888-200000000004"",
+                    ""path"": ""<Keyboard>/2"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Keyboard&Mouse"",
+                    ""action"": ""UseManaPotion"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1063,6 +1137,9 @@ namespace Alchemy.Input
             m_Player_Cast = m_Player.FindAction("Cast", throwIfNotFound: true);
             m_Player_Pause = m_Player.FindAction("Pause", throwIfNotFound: true);
             m_Player_ToggleGrimoire = m_Player.FindAction("ToggleGrimoire", throwIfNotFound: true);
+            m_Player_Interact = m_Player.FindAction("Interact", throwIfNotFound: true);
+            m_Player_UseHealPotion = m_Player.FindAction("UseHealPotion", throwIfNotFound: true);
+            m_Player_UseManaPotion = m_Player.FindAction("UseManaPotion", throwIfNotFound: true);
             // UI
             m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
             m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1164,6 +1241,9 @@ namespace Alchemy.Input
         private readonly InputAction m_Player_Cast;
         private readonly InputAction m_Player_Pause;
         private readonly InputAction m_Player_ToggleGrimoire;
+        private readonly InputAction m_Player_Interact;
+        private readonly InputAction m_Player_UseHealPotion;
+        private readonly InputAction m_Player_UseManaPotion;
         /// <summary>
         /// Provides access to input actions defined in input action map "Player".
         /// </summary>
@@ -1203,6 +1283,18 @@ namespace Alchemy.Input
             /// Provides access to the underlying input action "Player/ToggleGrimoire".
             /// </summary>
             public InputAction @ToggleGrimoire => m_Wrapper.m_Player_ToggleGrimoire;
+            /// <summary>
+            /// Provides access to the underlying input action "Player/Interact".
+            /// </summary>
+            public InputAction @Interact => m_Wrapper.m_Player_Interact;
+            /// <summary>
+            /// Provides access to the underlying input action "Player/UseHealPotion".
+            /// </summary>
+            public InputAction @UseHealPotion => m_Wrapper.m_Player_UseHealPotion;
+            /// <summary>
+            /// Provides access to the underlying input action "Player/UseManaPotion".
+            /// </summary>
+            public InputAction @UseManaPotion => m_Wrapper.m_Player_UseManaPotion;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -1250,6 +1342,15 @@ namespace Alchemy.Input
                 @ToggleGrimoire.started += instance.OnToggleGrimoire;
                 @ToggleGrimoire.performed += instance.OnToggleGrimoire;
                 @ToggleGrimoire.canceled += instance.OnToggleGrimoire;
+                @Interact.started += instance.OnInteract;
+                @Interact.performed += instance.OnInteract;
+                @Interact.canceled += instance.OnInteract;
+                @UseHealPotion.started += instance.OnUseHealPotion;
+                @UseHealPotion.performed += instance.OnUseHealPotion;
+                @UseHealPotion.canceled += instance.OnUseHealPotion;
+                @UseManaPotion.started += instance.OnUseManaPotion;
+                @UseManaPotion.performed += instance.OnUseManaPotion;
+                @UseManaPotion.canceled += instance.OnUseManaPotion;
             }
 
             /// <summary>
@@ -1282,6 +1383,15 @@ namespace Alchemy.Input
                 @ToggleGrimoire.started -= instance.OnToggleGrimoire;
                 @ToggleGrimoire.performed -= instance.OnToggleGrimoire;
                 @ToggleGrimoire.canceled -= instance.OnToggleGrimoire;
+                @Interact.started -= instance.OnInteract;
+                @Interact.performed -= instance.OnInteract;
+                @Interact.canceled -= instance.OnInteract;
+                @UseHealPotion.started -= instance.OnUseHealPotion;
+                @UseHealPotion.performed -= instance.OnUseHealPotion;
+                @UseHealPotion.canceled -= instance.OnUseHealPotion;
+                @UseManaPotion.started -= instance.OnUseManaPotion;
+                @UseManaPotion.performed -= instance.OnUseManaPotion;
+                @UseManaPotion.canceled -= instance.OnUseManaPotion;
             }
 
             /// <summary>
@@ -1642,6 +1752,27 @@ namespace Alchemy.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnToggleGrimoire(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Interact" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnInteract(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "UseHealPotion" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnUseHealPotion(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "UseManaPotion" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnUseManaPotion(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

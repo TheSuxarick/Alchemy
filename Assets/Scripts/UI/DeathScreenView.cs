@@ -295,7 +295,6 @@ namespace Alchemy.UI
             int coins = ctx != null && ctx.Inventory != null ? ctx.Inventory.Coins : 0;
             int blessings = ctx != null && ctx.Buffs != null ? ctx.Buffs.History.Count : 0;
             float seconds = saves != null ? saves.PlaySeconds : Time.timeSinceLevelLoad;
-            int retryWave = saves != null ? saves.CheckpointWave + 1 : 1;
             string page = saves != null ? saves.PageName : null;
 
             _stats[0].Target = wave;
@@ -306,10 +305,8 @@ namespace Alchemy.UI
             _subtitle.text = string.IsNullOrEmpty(page)
                 ? "The ink runs dry. Your spell is unwritten."
                 : $"The ink runs dry on <color=#F3E5C2>{page}</color>.";
-            _retry.Label.text = $"Try again  ·  Wave {retryWave}";
-            _hint.text = retryWave > 1
-                ? $"Try again rewinds to the end of wave {retryWave - 1}, with its coins and blessings"
-                : "Try again starts the run over from wave 1";
+            _retry.Label.text = "Try again  ·  Wave 1";
+            _hint.text = "Try again starts the run over from wave 1";
 
             _open = true;
             _leaving = false;
@@ -346,7 +343,8 @@ namespace Alchemy.UI
             AudioManager.Instance.PlayUi("ui_click");
 
             GameplayContext ctx = GameplayContext.Current;
-            if (ctx != null && ctx.Saves != null) ctx.Saves.PrepareRetry();
+            string pageName = ctx != null && ctx.Saves != null ? ctx.Saves.PageName : SaveSystem.PendingName;
+            SaveSystem.BeginRetry(null, pageName);
             PrefsSaveScheduler.FlushNow();
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }

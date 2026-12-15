@@ -51,6 +51,21 @@ namespace Alchemy.UI
             _underSprite = LoadBarSprite("UI/MinotaurHealthBar/mino_health_under");
             _progressSprite = LoadBarSprite("UI/MinotaurHealthBar/mino_health_progress");
             _overSprite = LoadBarSprite("UI/MinotaurHealthBar/mino_health_over");
+
+            // Align the full-canvas (160x64) MINOTAUR text overlay to the exact sub-rect of under (5,25,150,34)
+            if (_underSprite != null && _overSprite != null &&
+                _overSprite.texture != null &&
+                _overSprite.rect.size != _underSprite.rect.size &&
+                _overSprite.texture.width >= _underSprite.rect.xMax &&
+                _overSprite.texture.height >= _underSprite.rect.yMax)
+            {
+                _overSprite = Sprite.Create(
+                    _overSprite.texture,
+                    _underSprite.rect,
+                    new Vector2(0.5f, 0.5f),
+                    _underSprite.pixelsPerUnit);
+                _overSprite.hideFlags = HideFlags.HideAndDontSave;
+            }
         }
 
         private static Sprite LoadBarSprite(string resourcePath)
@@ -87,7 +102,11 @@ namespace Alchemy.UI
                 UiBuilderUtility.StretchFull(under.rectTransform, 0f);
 
                 _progressFill = UiBuilderUtility.CreatePanel("Progress", rootRt, Color.white, _progressSprite);
-                UiBuilderUtility.StretchFull(_progressFill.rectTransform, 0f);
+                RectTransform progRt = _progressFill.rectTransform;
+                progRt.anchorMin = new Vector2(3f / 150f, 2f / 34f);
+                progRt.anchorMax = new Vector2(147f / 150f, 16f / 34f);
+                progRt.offsetMin = Vector2.zero;
+                progRt.offsetMax = Vector2.zero;
                 _progressFill.type = Image.Type.Filled;
                 _progressFill.fillMethod = Image.FillMethod.Horizontal;
                 _progressFill.fillOrigin = (int)Image.OriginHorizontal.Left;
@@ -101,8 +120,8 @@ namespace Alchemy.UI
                 lblRt.anchorMin = new Vector2(0f, 0f);
                 lblRt.anchorMax = new Vector2(1f, 0f);
                 lblRt.pivot = new Vector2(0.5f, 0f);
-                lblRt.offsetMin = new Vector2(0f, 2f);
-                lblRt.offsetMax = new Vector2(0f, 22f);
+                lblRt.offsetMin = new Vector2(0f, -18f);
+                lblRt.offsetMax = new Vector2(0f, 2f);
             }
             else
             {

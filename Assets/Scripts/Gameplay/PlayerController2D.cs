@@ -89,10 +89,15 @@ namespace Alchemy.Gameplay
             BuildCharacterAndWandVisuals();
         }
 
+        private float _healthRegenTimer;
+        private float _healthRegenRate;
+
         private void OnEnable()
         {
             _input = InputReader.Instance;
             _input.DashPressed += OnDashPressed;
+            _input.UseHealPotionPressed += OnUseHealPotionPressed;
+            _input.UseManaPotionPressed += OnUseManaPotionPressed;
             BindSpellController(_spellController);
         }
 
@@ -106,8 +111,51 @@ namespace Alchemy.Gameplay
             if (_input != null)
             {
                 _input.DashPressed -= OnDashPressed;
+                _input.UseHealPotionPressed -= OnUseHealPotionPressed;
+                _input.UseManaPotionPressed -= OnUseManaPotionPressed;
             }
             UnbindSpellController();
+        }
+
+        /// <summary>Restores full health immediately and grants passive health regeneration for <paramref name="durationSeconds"/>.</summary>
+        public void RestoreFullHealthAndBoostRegen(float durationSeconds = 30f, float regenPerSecond = 5f)
+        {
+            currentHealth = maxHealth;
+            _healthRegenTimer = Mathf.Max(_healthRegenTimer, durationSeconds);
+            _healthRegenRate = Mathf.Max(_healthRegenRate, regenPerSecond);
+            NotifyHealthChanged();
+        }
+
+        private void OnUseHealPotionPressed()
+        {
+            if (IsDead || TimeScaleService.IsMenuPaused) return;
+            PlayerInventory inv = GameplayContext.Current != null ? GameplayContext.Current.Inventory : null;
+            if (inv == null || !inv.TryConsumeItem("heal_potion")) return;
+
+            RestoreFullHealthAndBoostRegen(30f, 5f);
+            SpawnHeadPopup("Full HP + Regen 30s!", new Color(0.45f, 1f, 0.55f), 15);
+            AudioManager.Instance.PlaySfx("player_respawn", 0.7f, 0.1f);
+            var lib = PvfxVfxLibrary.Instance;
+            if (lib != null && lib.playerHeal != null)
+            {
+                SpellImpactVfx.Spawn(transform.position, lib.playerHeal, 15f, 1.8f);
+            }
+        }
+
+        private void OnUseManaPotionPressed()
+        {
+            if (IsDead || TimeScaleService.IsMenuPaused || _spellController == null) return;
+            PlayerInventory inv = GameplayContext.Current != null ? GameplayContext.Current.Inventory : null;
+            if (inv == null || !inv.TryConsumeItem("mana_potion")) return;
+
+            _spellController.RestoreFullManaAndDoubleRegen(30f);
+            SpawnHeadPopup("Full Mana + 2x Regen 30s!", new Color(0.45f, 0.82f, 1f), 15);
+            AudioManager.Instance.PlaySfx("player_respawn", 0.8f, 0.2f);
+            var lib = PvfxVfxLibrary.Instance;
+            if (lib != null && lib.playerHeal != null)
+            {
+                SpellImpactVfx.Spawn(transform.position, lib.playerHeal, 15f, 1.6f);
+            }
         }
 
         /// <summary>Raises max health (wave-reward buff) and grants the same amount as current health.</summary>
@@ -255,6 +303,20 @@ namespace Alchemy.Gameplay
 
             if (_dashCooldownRemaining > 0f) _dashCooldownRemaining -= dt;
             if (_invincibilityTimer > 0f) _invincibilityTimer -= dt;
+
+            if (_healthRegenTimer > 0f)
+            {
+                _healthRegenTimer = Mathf.Max(0f, _healthRegenTimer - dt);
+                if (currentHealth < maxHealth && _healthRegenRate > 0f)
+                {
+                    int before = Mathf.CeilToInt(currentHealth);
+                    currentHealth = Mathf.Min(maxHealth, currentHealth + _healthRegenRate * dt);
+                    if (Mathf.CeilToInt(currentHealth) != before || Mathf.Approximately(currentHealth, maxHealth))
+                    {
+                        NotifyHealthChanged();
+                    }
+                }
+            }
 
             if (_damageKnockbackVel.sqrMagnitude > 0.01f)
             {

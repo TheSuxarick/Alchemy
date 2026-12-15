@@ -61,6 +61,9 @@ namespace Alchemy.Input
         public event Action CastCanceled;
         public event Action PausePressed;
         public event Action ToggleGrimoirePressed;
+        public event Action InteractPressed;
+        public event Action UseHealPotionPressed;
+        public event Action UseManaPotionPressed;
         public event Action CancelPressed;
         public event Action CloseGrimoirePressed;
 
@@ -216,6 +219,30 @@ namespace Alchemy.Input
             if (context.performed && !IsDrawHeld && Time.frameCount != _modeSwitchFrame)
             {
                 ToggleGrimoirePressed?.Invoke();
+            }
+        }
+
+        public void OnInteract(InputAction.CallbackContext context)
+        {
+            if (context.performed && !IsDrawHeld && Time.frameCount != _modeSwitchFrame)
+            {
+                InteractPressed?.Invoke();
+            }
+        }
+
+        public void OnUseHealPotion(InputAction.CallbackContext context)
+        {
+            if (context.performed && !IsDrawHeld && Time.frameCount != _modeSwitchFrame)
+            {
+                UseHealPotionPressed?.Invoke();
+            }
+        }
+
+        public void OnUseManaPotion(InputAction.CallbackContext context)
+        {
+            if (context.performed && !IsDrawHeld && Time.frameCount != _modeSwitchFrame)
+            {
+                UseManaPotionPressed?.Invoke();
             }
         }
 

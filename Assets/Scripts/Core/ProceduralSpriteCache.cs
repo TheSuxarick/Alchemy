@@ -294,34 +294,58 @@ namespace Alchemy.Core
         {
             if (_bossSlamTelegraphSprite != null) return _bossSlamTelegraphSprite;
 
-            const int size = 48;
+            const int size = 512;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
             {
-                name = "Proc_BossSlamTelegraph",
-                filterMode = FilterMode.Point,
+                name = "Proc_BossSlamTelegraph_HD",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave
             };
 
-            Vector2 c = new Vector2(23.5f, 23.5f);
+            float center = (size - 1) * 0.5f;
+            float outerR = 248f;
+            float ringInnerR = 230f;
+            float innerRingR = 164f;
             var pixels = new Color32[size * size];
-            Color32 ring = new Color32(255, 56, 38, 217);
-            Color32 fill = new Color32(255, 64, 38, 56);
-            Color32 clear = new Color32(0, 0, 0, 0);
 
             for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
                 {
-                    float d = Vector2.Distance(new Vector2(x, y), c);
-                    if (d >= 20f && d <= 23f) pixels[y * size + x] = ring;
-                    else if (d < 20f) pixels[y * size + x] = fill;
-                    else pixels[y * size + x] = clear;
+                    float dx = x - center;
+                    float dy = y - center;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+
+                    if (d > outerR + 2f)
+                    {
+                        pixels[y * size + x] = new Color32(0, 0, 0, 0);
+                        continue;
+                    }
+
+                    // Smooth anti-aliased outer edge
+                    float outerEdgeAlpha = Mathf.Clamp01((outerR + 1.5f - d) / 2.5f);
+                    float ringMask = Mathf.Clamp01((d - (ringInnerR - 2f)) / 3f) * outerEdgeAlpha;
+
+                    // Subtle inner concentric ring
+                    float innerRingDist = Mathf.Abs(d - innerRingR);
+                    float innerRingMask = Mathf.Clamp01(1f - innerRingDist / 3f) * 0.45f;
+
+                    // Radial gradient fill (richer toward the rim)
+                    float t = Mathf.Clamp01(d / ringInnerR);
+                    float fillAlpha = Mathf.Lerp(0.14f, 0.34f, t * t) * outerEdgeAlpha;
+
+                    float totalAlpha = Mathf.Clamp01(Mathf.Max(fillAlpha, Mathf.Max(ringMask * 0.90f, innerRingMask)));
+                    Color col = Color.Lerp(new Color(1f, 0.25f, 0.14f), new Color(1f, 0.42f, 0.18f), ringMask);
+                    col.a = totalAlpha;
+                    pixels[y * size + x] = col;
                 }
             }
 
             tex.SetPixels32(pixels);
             tex.Apply();
-            _bossSlamTelegraphSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 24f);
+            // 512 / 256 = 2.0 world units diameter (matches previous 48 / 24 = 2.0)
+            _bossSlamTelegraphSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 256f);
             _bossSlamTelegraphSprite.hideFlags = HideFlags.HideAndDontSave;
             return _bossSlamTelegraphSprite;
         }
@@ -330,32 +354,44 @@ namespace Alchemy.Core
         {
             if (_bossChargeLaneSprite != null) return _bossChargeLaneSprite;
 
-            const int w = 64;
-            const int h = 16;
+            const int w = 512;
+            const int h = 128;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
-                name = "Proc_BossChargeLane",
-                filterMode = FilterMode.Point,
+                name = "Proc_BossChargeLane_HD",
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave
             };
 
             var pixels = new Color32[w * h];
-            Color32 edgeCol = new Color32(255, 64, 38, 204);
-            Color32 fillCol = new Color32(255, 89, 38, 71);
-
             for (int y = 0; y < h; y++)
             {
-                bool edge = y <= 1 || y >= h - 2;
-                Color32 c = edge ? edgeCol : fillCol;
+                float ny = (y / (float)(h - 1)) * 2f - 1f; // -1..1
+                float absY = Mathf.Abs(ny);
+                float edgeAlpha = Mathf.Clamp01((1f - absY) / 0.04f);
+                float borderBand = Mathf.Clamp01((absY - 0.84f) / 0.05f) * edgeAlpha;
+
                 for (int x = 0; x < w; x++)
                 {
+                    float nx = x / (float)(w - 1);
+                    float endFade = Mathf.Clamp01(nx / 0.04f) * Mathf.Clamp01((1f - nx) / 0.06f);
+
+                    // Subtle directional chevrons pointing right
+                    float chevronPhase = Mathf.Repeat(nx * 5f - absY * 0.55f, 1f);
+                    float chevron = (chevronPhase > 0.72f && chevronPhase < 0.86f && absY < 0.78f) ? 0.22f : 0f;
+
+                    float alpha = Mathf.Clamp01(Mathf.Max(borderBand * 0.88f, (0.26f + chevron) * edgeAlpha)) * endFade;
+                    Color c = Color.Lerp(new Color(1f, 0.30f, 0.15f), new Color(1f, 0.48f, 0.20f), borderBand);
+                    c.a = alpha;
                     pixels[y * w + x] = c;
                 }
             }
 
             tex.SetPixels32(pixels);
             tex.Apply();
-            _bossChargeLaneSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.05f, 0.5f), 16f);
+            // 512 / 128 = 4.0 world units wide, 128 / 128 = 1.0 world unit tall (matches previous 64 / 16 = 4.0)
+            _bossChargeLaneSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.05f, 0.5f), 128f);
             _bossChargeLaneSprite.hideFlags = HideFlags.HideAndDontSave;
             return _bossChargeLaneSprite;
         }

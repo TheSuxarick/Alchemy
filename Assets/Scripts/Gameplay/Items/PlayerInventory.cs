@@ -93,6 +93,18 @@ namespace Alchemy.Gameplay
             return true;
         }
 
+        /// <summary>Finds and consumes one unit of an item by its <see cref="ItemData.itemId"/>.</summary>
+        public bool TryConsumeItem(string itemId)
+        {
+            if (string.IsNullOrEmpty(itemId)) return false;
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i].IsEmpty || _slots[i].item.itemId != itemId) continue;
+                return TryRemove(i, 1);
+            }
+            return false;
+        }
+
         public void Select(int index)
         {
             int clamped = Mathf.Clamp(index, 0, _slots.Length - 1);

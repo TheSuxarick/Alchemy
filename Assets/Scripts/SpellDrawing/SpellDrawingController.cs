@@ -230,12 +230,28 @@ namespace Alchemy.SpellDrawing
             RestoreMana(EffectiveMaxMana * manaRefillOnWaveClear);
         }
 
+        private float _manaRegenBoostTimer;
+
+        /// <summary>Restores full mana immediately and doubles mana regeneration for <paramref name="durationSeconds"/>.</summary>
+        public void RestoreFullManaAndDoubleRegen(float durationSeconds = 30f)
+        {
+            currentMana = EffectiveMaxMana;
+            _manaRegenBoostTimer = Mathf.Max(_manaRegenBoostTimer, durationSeconds);
+            ReportMana(force: true);
+        }
+
         private void TickManaRegen()
         {
+            if (_manaRegenBoostTimer > 0f)
+            {
+                _manaRegenBoostTimer = Mathf.Max(0f, _manaRegenBoostTimer - Time.deltaTime);
+            }
+
             float cap = EffectiveMaxMana;
             if (currentMana >= cap || manaRegenPerSecond <= 0f) return;
             if (Time.time - _lastManaSpendTime < manaRegenDelay) return;
-            currentMana = Mathf.Min(cap, currentMana + manaRegenPerSecond * Time.deltaTime);
+            float multiplier = _manaRegenBoostTimer > 0f ? 2f : 1f;
+            currentMana = Mathf.Min(cap, currentMana + manaRegenPerSecond * multiplier * Time.deltaTime);
             ReportMana(force: false);
         }
 
