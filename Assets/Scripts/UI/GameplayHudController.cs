@@ -128,6 +128,13 @@ namespace Alchemy.UI
                 hotbarGo.GetComponent<ItemHotbarView>().Initialize(hotbarRect, context.Inventory);
             }
 
+            // Layer 7: Bottom-center shop interaction prompt (menu-styled frame + PixelifySans font)
+            var shopGo = new GameObject("ShopPromptLayer", typeof(RectTransform), typeof(ShopPromptView));
+            var shopRect = shopGo.GetComponent<RectTransform>();
+            shopRect.SetParent(rootRect, false);
+            UiBuilderUtility.StretchFull(shopRect, 0f);
+            shopGo.GetComponent<ShopPromptView>().Initialize(shopRect);
+
             UpdateVisibilityForPause(TimeScaleService.IsMenuPaused);
         }
     }

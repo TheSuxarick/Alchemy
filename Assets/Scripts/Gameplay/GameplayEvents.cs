@@ -66,6 +66,35 @@ namespace Alchemy.Gameplay
         }
     }
 
+    public readonly struct ShopPromptSnapshot
+    {
+        public readonly bool IsVisible;
+        public readonly string ItemName;
+        public readonly string Description;
+        public readonly int Price;
+        public readonly int PlayerCoins;
+        public readonly Texture IconTexture;
+        public readonly Rect IconUv;
+
+        public ShopPromptSnapshot(
+            bool isVisible,
+            string itemName,
+            string description,
+            int price,
+            int playerCoins,
+            Texture iconTexture,
+            Rect iconUv)
+        {
+            IsVisible = isVisible;
+            ItemName = itemName;
+            Description = description;
+            Price = price;
+            PlayerCoins = playerCoins;
+            IconTexture = iconTexture;
+            IconUv = iconUv;
+        }
+    }
+
     /// <summary>
     /// Decoupled event hub bridging Gameplay systems (Context, Boss, Waves) to uGUI views in Alchemy.UI
     /// without introducing a circular assembly dependency from Gameplay -> UI.
@@ -73,12 +102,14 @@ namespace Alchemy.Gameplay
     public static class GameplayEvents
     {
         public static BossHudSnapshot CurrentBossSnapshot { get; private set; }
+        public static ShopPromptSnapshot CurrentShopPrompt { get; private set; }
 
         public static event Action<GameplayContext> ContextReady;
         public static event Action<BossHudSnapshot> BossHudChanged;
         public static event Action<WaveBannerPayload> WaveBannerRequested;
         public static event Action<WaveRewardRequest> WaveRewardRequested;
         public static event Action<PlayerController2D> PlayerDied;
+        public static event Action<ShopPromptSnapshot> ShopPromptChanged;
 
         /// <summary>True when a death screen is listening; without one the player respawns instead.</summary>
         public static bool HasPlayerDiedListener => PlayerDied != null;
@@ -87,11 +118,13 @@ namespace Alchemy.Gameplay
         private static void ResetStaticState()
         {
             CurrentBossSnapshot = default;
+            CurrentShopPrompt = default;
             ContextReady = null;
             BossHudChanged = null;
             WaveBannerRequested = null;
             WaveRewardRequested = null;
             PlayerDied = null;
+            ShopPromptChanged = null;
         }
 
         public static void PublishPlayerDied(PlayerController2D player)
@@ -127,6 +160,18 @@ namespace Alchemy.Gameplay
         public static void PublishWaveBanner(WaveBannerPayload banner)
         {
             WaveBannerRequested?.Invoke(banner);
+        }
+
+        public static void PublishShopPrompt(ShopPromptSnapshot snapshot)
+        {
+            CurrentShopPrompt = snapshot;
+            ShopPromptChanged?.Invoke(snapshot);
+        }
+
+        public static void ClearShopPrompt()
+        {
+            CurrentShopPrompt = default;
+            ShopPromptChanged?.Invoke(default);
         }
     }
 }
