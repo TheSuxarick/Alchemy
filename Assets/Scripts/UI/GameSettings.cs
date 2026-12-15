@@ -20,7 +20,28 @@ namespace Alchemy.UI
             {
                 PlayerPrefs.SetInt(FullscreenKey, value ? 1 : 0);
                 PrefsSaveScheduler.MarkDirty();
-                Screen.fullScreen = value;
+                ApplyFullscreen(value);
+            }
+        }
+
+        /// <summary>
+        /// Setting <c>Screen.fullScreen</c> alone keeps the current resolution, so leaving fullscreen gave a
+        /// borderless screen-sized window and entering it from a small window stayed small. Set the mode and
+        /// resolution together instead: native desktop size when fullscreen, a centered 2/3-size window otherwise.
+        /// </summary>
+        private static void ApplyFullscreen(bool on)
+        {
+            int nativeW = Display.main.systemWidth;
+            int nativeH = Display.main.systemHeight;
+            if (on)
+            {
+                Screen.SetResolution(nativeW, nativeH, FullScreenMode.FullScreenWindow);
+            }
+            else
+            {
+                int w = Mathf.RoundToInt(nativeW * 2f / 3f);
+                int h = Mathf.RoundToInt(nativeH * 2f / 3f);
+                Screen.SetResolution(w, h, FullScreenMode.Windowed);
             }
         }
 
@@ -48,7 +69,7 @@ namespace Alchemy.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void ApplySaved()
         {
-            if (PlayerPrefs.HasKey(FullscreenKey)) Screen.fullScreen = PlayerPrefs.GetInt(FullscreenKey) == 1;
+            if (PlayerPrefs.HasKey(FullscreenKey)) ApplyFullscreen(PlayerPrefs.GetInt(FullscreenKey) == 1);
             if (PlayerPrefs.HasKey(VSyncKey)) QualitySettings.vSyncCount = PlayerPrefs.GetInt(VSyncKey);
         }
     }
