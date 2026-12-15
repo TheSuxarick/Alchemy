@@ -9,7 +9,7 @@ namespace Alchemy.Input
     /// Centralized input service wrapping <see cref="InputSystem_Actions"/>.
     /// Owns Gameplay vs UI action map switching, drawing-mode guards, and binding override persistence.
     /// </summary>
-    public sealed class InputReader : MonoBehaviour, InputSystem_Actions.IPlayerActions, InputSystem_Actions.IUIActions
+    public sealed class InputReader : MonoBehaviour, InputSystem_Actions.IPlayerActions, InputSystem_Actions.IUIActions, InputSystem_Actions.IDebugActions
     {
         public const string BindingOverridesPrefsKey = "InputBindingOverrides";
 
@@ -66,6 +66,7 @@ namespace Alchemy.Input
         public event Action UseManaPotionPressed;
         public event Action CancelPressed;
         public event Action CloseGrimoirePressed;
+        public event Action ToggleConsolePressed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetDomainState()
@@ -87,7 +88,11 @@ namespace Alchemy.Input
             _actions = new InputSystem_Actions();
             _actions.Player.SetCallbacks(this);
             _actions.UI.SetCallbacks(this);
+            _actions.Debug.SetCallbacks(this);
             LoadBindingOverrides();
+
+            // The Debug map stays enabled in both Gameplay and UI modes.
+            _actions.Debug.Enable();
 
             SetGameplayMode();
         }
@@ -101,6 +106,7 @@ namespace Alchemy.Input
             {
                 _actions.Player.RemoveCallbacks(this);
                 _actions.UI.RemoveCallbacks(this);
+                _actions.Debug.RemoveCallbacks(this);
                 _actions.Disable();
                 _actions.Dispose();
                 _actions = null;
@@ -272,6 +278,16 @@ namespace Alchemy.Input
             if (context.performed && Time.frameCount != _modeSwitchFrame)
             {
                 CloseGrimoirePressed?.Invoke();
+            }
+        }
+
+        // --- IDebugActions ---
+
+        public void OnToggleConsole(InputAction.CallbackContext context)
+        {
+            if (context.performed && !IsDrawHeld)
+            {
+                ToggleConsolePressed?.Invoke();
             }
         }
     }

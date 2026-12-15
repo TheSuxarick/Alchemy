@@ -283,6 +283,16 @@ namespace Alchemy.Gameplay
             PoolService.ReturnOrDestroy(gameObject);
         }
 
+        /// <summary>Kills the enemy outright through the normal death path (loot, mana refund, wave tracking).</summary>
+        public bool Kill()
+        {
+            if (IsDeadOrDespawned) return false;
+            currentHealth = 0f;
+            NotifyHealthChanged();
+            HandleDeath(Vector2.up, shatterOnDeath: false, isElectric: false);
+            return true;
+        }
+
         protected virtual void OnBeforeDespawnOnDeath()
         {
         }
